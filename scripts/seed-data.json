@@ -1,0 +1,300 @@
+{
+  "atendentes": [
+    { "id": "mariana", "nome": "Mariana Lopes", "iniciais": "ML", "cargo": "Administradora", "respondidas": 2486, "tempoMedio": "2 min 10 s" },
+    { "id": "rafael", "nome": "Rafael Souza", "iniciais": "RS", "cargo": "Atendimento", "respondidas": 2103, "tempoMedio": "3 min 05 s" },
+    { "id": "julia", "nome": "Júlia Mendes", "iniciais": "JM", "cargo": "Atendimento", "respondidas": 1625, "tempoMedio": "2 min 42 s" }
+  ],
+  "metricasDiarias": [
+    { "dia": "01/12", "dataIso": "2026-12-01", "enviadas": 1210, "entregues": 1186, "lidas": 950, "respondidas": 598 },
+    { "dia": "02/12", "dataIso": "2026-12-02", "enviadas": 1340, "entregues": 1313, "lidas": 1054, "respondidas": 662 },
+    { "dia": "03/12", "dataIso": "2026-12-03", "enviadas": 1290, "entregues": 1264, "lidas": 1018, "respondidas": 641 },
+    { "dia": "04/12", "dataIso": "2026-12-04", "enviadas": 1480, "entregues": 1451, "lidas": 1170, "respondidas": 740 },
+    { "dia": "05/12", "dataIso": "2026-12-05", "enviadas": 1620, "entregues": 1588, "lidas": 1281, "respondidas": 812 },
+    { "dia": "06/12", "dataIso": "2026-12-06", "enviadas": 1590, "entregues": 1558, "lidas": 1254, "respondidas": 795 },
+    { "dia": "07/12", "dataIso": "2026-12-07", "enviadas": 1240, "entregues": 1215, "lidas": 978, "respondidas": 618 },
+    { "dia": "08/12", "dataIso": "2026-12-08", "enviadas": 1390, "entregues": 1362, "lidas": 1098, "respondidas": 692 },
+    { "dia": "09/12", "dataIso": "2026-12-09", "enviadas": 1320, "entregues": 1294, "lidas": 1044, "respondidas": 656 }
+  ],
+  "conversas": [
+    {
+      "id": "conv-1",
+      "contatoId": "ct-1",
+      "contato": "Ana Beatriz",
+      "iniciais": "AB",
+      "telefone": "+55 (11) 99124-3310",
+      "optIn": 1,
+      "status": "aguardando",
+      "atendente": "Rafael Souza",
+      "janelaRestante": "04h12",
+      "janelaPct": 18,
+      "janelaUrgente": 1,
+      "tags": ["Pedido #1842", "Entrega"],
+      "notas": ["Cliente pediu sem cebola na meia portuguesa."],
+      "mensagens": [
+        { "de": "minha", "texto": "Olá Ana Beatriz, recebemos seu pedido #1842. Previsão de entrega: 17h35.", "hora": "16:48", "estado": "lida" },
+        { "de": "cliente", "texto": "Obrigada! Consegue confirmar se foi sem cebola?", "hora": "16:51" },
+        { "de": "minha", "texto": "Confirmado com a cozinha, meia portuguesa sem cebola.", "hora": "16:53", "estado": "lida" },
+        { "de": "cliente", "texto": "O pedido 1842 já saiu para entrega?", "hora": "17:14" }
+      ]
+    },
+    {
+      "id": "conv-2",
+      "contatoId": "ct-2",
+      "contato": "Carlos Eduardo",
+      "iniciais": "CE",
+      "telefone": "+55 (11) 98210-4481",
+      "optIn": 1,
+      "status": "aberta",
+      "atendente": "Mariana Lopes",
+      "janelaRestante": "19h40",
+      "janelaPct": 82,
+      "janelaUrgente": 0,
+      "tags": ["Pedido novo", "Salão"],
+      "notas": ["Cliente frequente, prefere massa fina."],
+      "mensagens": [
+        { "de": "cliente", "texto": "Boa tarde! Já estão aceitando pedidos?", "hora": "17:04" },
+        { "de": "minha", "texto": "Boa tarde, Carlos! Sim, forno aceso. Qual sabor você gostaria hoje?", "hora": "17:06", "estado": "lida" },
+        { "de": "cliente", "texto": "Quero meia calabresa e meia margherita grande.", "hora": "17:09" }
+      ]
+    },
+    {
+      "id": "conv-3",
+      "contatoId": "ct-3",
+      "contato": "Fernanda Costa",
+      "iniciais": "FC",
+      "telefone": "+55 (11) 97445-1902",
+      "optIn": 1,
+      "status": "aberta",
+      "atendente": "Júlia Mendes",
+      "janelaRestante": "21h05",
+      "janelaPct": 88,
+      "janelaUrgente": 0,
+      "tags": ["Dúvida", "Pagamento"],
+      "notas": [],
+      "mensagens": [
+        { "de": "cliente", "texto": "Vocês aceitam vale-refeição na entrega?", "hora": "16:58" },
+        { "de": "minha", "texto": "Aceitamos Alelo, Sodexo e VR na maquininha da entrega. Quer ver o cardápio?", "hora": "17:00", "estado": "entregue", "tipo": "botoes", "botoes": ["Ver cardápio", "Fazer pedido"] }
+      ]
+    },
+    {
+      "id": "conv-4",
+      "contatoId": "ct-4",
+      "contato": "Bruno Oliveira",
+      "iniciais": "BO",
+      "telefone": "+55 (11) 96331-8820",
+      "optIn": 1,
+      "status": "aguardando",
+      "atendente": "Mariana Lopes",
+      "janelaRestante": "09h35",
+      "janelaPct": 40,
+      "janelaUrgente": 0,
+      "tags": ["Fiscal"],
+      "notas": ["Aguardando envio do CPF pelo cliente."],
+      "mensagens": [
+        { "de": "cliente", "texto": "Pode mandar a nota fiscal com CPF?", "hora": "16:38" },
+        { "de": "minha", "texto": "Claro, Bruno! Me envia o CPF que já anexo o PDF por aqui.", "hora": "16:41", "estado": "lida" }
+      ]
+    },
+    {
+      "id": "conv-5",
+      "contatoId": "ct-5",
+      "contato": "Patrícia Almeida",
+      "iniciais": "PA",
+      "telefone": "+55 (11) 99512-0047",
+      "optIn": 1,
+      "status": "resolvida",
+      "atendente": "Júlia Mendes",
+      "janelaRestante": "14h20",
+      "janelaPct": 60,
+      "janelaUrgente": 0,
+      "tags": ["Elogio", "Recorrente"],
+      "notas": ["Pedido #1836 concluído sem ocorrências."],
+      "mensagens": [
+        { "de": "minha", "texto": "Oi Patrícia, como estava o pedido #1836 da Forno Alto? Responda de 1 a 5.", "hora": "16:05", "estado": "lida" },
+        { "de": "cliente", "texto": "Nota 5! A borda veio certinha, obrigada!", "hora": "16:12" }
+      ]
+    },
+    {
+      "id": "conv-6",
+      "contatoId": "ct-6",
+      "contato": "Lucas Martins",
+      "iniciais": "LM",
+      "telefone": "+55 (11) 98801-5523",
+      "optIn": 1,
+      "status": "aberta",
+      "atendente": "Rafael Souza",
+      "janelaRestante": "16h50",
+      "janelaPct": 70,
+      "janelaUrgente": 0,
+      "tags": ["Alteração", "Entrega"],
+      "notas": ["Motoboy ainda não saiu; dá tempo de ajustar."],
+      "mensagens": [
+        { "de": "cliente", "texto": "Troca o endereço para Rua das Flores, 210.", "hora": "16:02" },
+        { "de": "minha", "texto": "Anotado, Lucas! Atualizei o pedido #1840 para Rua das Flores, 210.", "hora": "16:04", "estado": "enviada" }
+      ]
+    },
+    {
+      "id": "conv-7",
+      "contatoId": "ct-7",
+      "contato": "Renata Silva",
+      "iniciais": "RS",
+      "telefone": "+55 (11) 97119-6204",
+      "optIn": 1,
+      "status": "aguardando",
+      "atendente": "Júlia Mendes",
+      "janelaRestante": "02h18",
+      "janelaPct": 10,
+      "janelaUrgente": 1,
+      "tags": ["Cardápio", "Restrição"],
+      "notas": ["Enviar tabela de ingredientes atualizada."],
+      "mensagens": [
+        { "de": "cliente", "texto": "Tem opção sem lactose no cardápio novo?", "hora": "15:44" },
+        { "de": "minha", "texto": "Temos sim, Renata! Trabalhamos com queijo vegetal e marinara artesanal.", "hora": "15:47", "estado": "entregue", "tipo": "midia", "midia": "cardapio-sem-lactose.pdf · 420 KB" }
+      ]
+    },
+    {
+      "id": "conv-8",
+      "contatoId": "ct-8",
+      "contato": "Diego Ferreira",
+      "iniciais": "DF",
+      "telefone": "+55 (11) 99402-7715",
+      "optIn": 0,
+      "status": "resolvida",
+      "atendente": "Mariana Lopes",
+      "janelaRestante": "11h05",
+      "janelaPct": 46,
+      "janelaUrgente": 0,
+      "tags": ["Reserva", "Confirmado"],
+      "notas": ["Mesa para 6 pessoas no salão interno."],
+      "mensagens": [
+        { "de": "minha", "texto": "Diego, sua mesa para 6 pessoas hoje às 20h está confirmada na Forno Alto.", "hora": "15:16", "estado": "lida" },
+        { "de": "cliente", "texto": "Perfeito, confirmado para as 20h.", "hora": "15:20" }
+      ]
+    }
+  ],
+  "templates": [
+    {
+      "id": "tpl-1",
+      "nome": "pedido_confirmado",
+      "categoria": "Utilidade",
+      "idioma": "pt_BR",
+      "status": "aprovado",
+      "corpo": "Olá {{1}}, recebemos seu pedido #{{2}}. Previsão de entrega: {{3}}.",
+      "exemplos": ["Ana Beatriz", "1842", "17h35"],
+      "atualizado": "02/12/2026"
+    },
+    {
+      "id": "tpl-2",
+      "nome": "saiu_para_entrega",
+      "categoria": "Utilidade",
+      "idioma": "pt_BR",
+      "status": "aprovado",
+      "corpo": "{{1}}, sua pizza do pedido #{{2}} saiu do forno e está a caminho com {{3}}.",
+      "exemplos": ["Ana Beatriz", "1842", "Marcos (moto)"],
+      "atualizado": "02/12/2026"
+    },
+    {
+      "id": "tpl-3",
+      "nome": "pesquisa_pos_pedido",
+      "categoria": "Utilidade",
+      "idioma": "pt_BR",
+      "status": "aprovado",
+      "corpo": "Oi {{1}}, como estava o pedido #{{2}} da Forno Alto? Responda de 1 a 5.",
+      "exemplos": ["Patrícia", "1836"],
+      "atualizado": "01/12/2026"
+    },
+    {
+      "id": "tpl-4",
+      "nome": "codigo_acesso",
+      "categoria": "Autenticação",
+      "idioma": "pt_BR",
+      "status": "aprovado",
+      "corpo": "Seu código de verificação Forno Alto é {{1}}. Válido por {{2}} minutos.",
+      "exemplos": ["482910", "10"],
+      "atualizado": "28/11/2026"
+    },
+    {
+      "id": "tpl-5",
+      "nome": "promo_fim_de_semana",
+      "categoria": "Marketing",
+      "idioma": "pt_BR",
+      "status": "pendente",
+      "corpo": "{{1}}, sexta de forno a lenha: pizza grande + refrigerante por {{2}} até {{3}}.",
+      "exemplos": ["Carlos", "R$ 79,90", "22h"],
+      "atualizado": "09/12/2026"
+    },
+    {
+      "id": "tpl-6",
+      "nome": "oferta_relampago",
+      "categoria": "Marketing",
+      "idioma": "pt_BR",
+      "status": "rejeitado",
+      "corpo": "CORRE {{1}}! Só hoje desconto imperdível de {{2}} na Forno Alto!",
+      "exemplos": ["Cliente", "40%"],
+      "motivo": "Linguagem promocional excessiva (caixa alta e urgência artificial).",
+      "atualizado": "07/12/2026"
+    }
+  ],
+  "campanhas": [
+    {
+      "id": "camp-1",
+      "nome": "Promo do dia",
+      "template": "promo_fim_de_semana",
+      "lista": "Clientes opt-in (últimos 60 dias)",
+      "status": "concluida",
+      "data": "08/12/2026 18:00",
+      "enviadas": 1240,
+      "entregues": 1215,
+      "lidas": 987,
+      "respondidas": 214
+    },
+    {
+      "id": "camp-2",
+      "nome": "Cardápio novo",
+      "template": "pedido_confirmado",
+      "lista": "Clientes recorrentes (opt-in)",
+      "status": "concluida",
+      "data": "05/12/2026 17:30",
+      "enviadas": 860,
+      "entregues": 841,
+      "lidas": 655,
+      "respondidas": 128
+    },
+    {
+      "id": "camp-3",
+      "nome": "Pesquisa de satisfação",
+      "template": "pesquisa_pos_pedido",
+      "lista": "Pedidos entregues na semana",
+      "status": "concluida",
+      "data": "03/12/2026 11:00",
+      "enviadas": 420,
+      "entregues": 411,
+      "lidas": 302,
+      "respondidas": 96
+    }
+  ],
+  "automacoes": [
+    {
+      "id": "aut-1",
+      "nome": "Triagem de pedidos",
+      "gatilho": "pedido|cardápio|pizza",
+      "condicao": "Conversa sem atendente na janela de 24h (17:00–23:30)",
+      "resposta": "Olá! Bem-vindo à Pizzaria Forno Alto. Quer fazer um pedido, acompanhar entrega ou falar com nossa equipe?",
+      "transferirHumano": 1,
+      "atendenteDestino": "Rafael Souza",
+      "ativa": 1,
+      "ordem": 1
+    }
+  ],
+  "respostasRapidas": [
+    { "id": "rr-1", "atalho": "/cardapio", "titulo": "Enviar cardápio atual", "texto": "Confira nosso cardápio de hoje em fornoalto.exemplo/cardapio. Qual sabor você escolhe?" },
+    { "id": "rr-2", "atalho": "/prazo", "titulo": "Prazo médio de entrega", "texto": "Nosso prazo médio hoje está em 35 a 45 minutos após a confirmação do pedido." },
+    { "id": "rr-3", "atalho": "/pix", "titulo": "Chave Pix da loja", "texto": "Você pode pagar no Pix usando a chave demo pagamentos@fornoalto.exemplo e enviar o comprovante por aqui." }
+  ],
+  "webhookEventos": [
+    { "id": "evt-904", "tipo": "messages.status (read)", "origem": "Meta Cloud API", "status": 200, "hora": "17:19:42", "latenciaMs": 84, "payload": { "object": "whatsapp_business_account", "event": "messages.status", "status": "read", "message_id": "wamid.exemplo.1842.3" } },
+    { "id": "evt-903", "tipo": "messages.inbound (text)", "origem": "Meta Cloud API", "status": 200, "hora": "17:14:08", "latenciaMs": 91, "payload": { "object": "whatsapp_business_account", "event": "messages.inbound", "from": "+55 (11) 99124-3310", "text": "O pedido 1842 já saiu para entrega?" } },
+    { "id": "evt-902", "tipo": "messages.status (delivered)", "origem": "Meta Cloud API", "status": 200, "hora": "17:00:15", "latenciaMs": 78, "payload": { "object": "whatsapp_business_account", "event": "messages.status", "status": "delivered", "message_id": "wamid.exemplo.conv3.2" } },
+    { "id": "evt-901", "tipo": "template.status_update", "origem": "Meta Cloud API", "status": 200, "hora": "16:10:02", "latenciaMs": 112, "payload": { "object": "whatsapp_business_account", "event": "template.status_update", "template": "promo_fim_de_semana", "status": "pendente" } }
+  ]
+}

@@ -1,0 +1,366 @@
+/* ==========================================================================
+   VISTO — Ajustes finais do portão Gemini Neon + telas de Auth e Produção
+   ========================================================================== */
+
+/* 1. Inversão dos balões: cliente branco (hairline), empresa azul suave (#E3F0F7) */
+.bolha-cliente {
+  background: var(--surface);
+  border: 1px solid var(--linha-forte);
+  border-bottom-left-radius: var(--r-cauda);
+}
+.bolha-minha {
+  background: var(--visto-claro);
+  border: 1px solid #C2DFEE;
+  border-bottom-right-radius: var(--r-cauda);
+}
+.bolha-minha .bolha-btns {
+  border-top-color: #C2DFEE;
+}
+.bolha-minha .bolha-btn-item {
+  background: var(--surface);
+  border: 1px solid #B7D7EA;
+}
+
+/* 2 & 3. Badges de status em soft tint (sem preenchimento azul sólido) + família padronizada */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  font-size: var(--t-2);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  border-width: 1px;
+  border-style: solid;
+}
+.chip-aberta {
+  background: var(--surface);
+  color: var(--tinta);
+  border-color: var(--linha-forte);
+}
+.chip-resolvida,
+.chip-aprovado,
+.chip-concluida,
+.chip-ok {
+  background: var(--visto-claro);
+  color: var(--visto-escuro);
+  border-color: #B7D7EA;
+}
+.chip-pendente,
+.chip-agendada,
+.chip-teste,
+.chip-aguardando {
+  background: var(--ambar-fundo);
+  color: var(--ambar-escuro);
+  border-color: #E5C882;
+}
+.chip-rejeitado,
+.chip-erro,
+.chip-cancelada {
+  background: var(--perigo-fundo);
+  color: var(--perigo);
+  border-color: #F2B8B5;
+}
+.chip-rascunho,
+.chip-neutro {
+  background: var(--surface-soft);
+  color: var(--muted-forte);
+  border-color: var(--linha);
+}
+
+/* Rodapé de card padronizado em templates, campanhas, métricas e configurações */
+.card-foot,
+.tpl-card-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+/* 4. Filtros do inbox em uma única linha (desktop e mobile) */
+.inbox-wrap {
+  grid-template-columns: 400px minmax(0, 1fr) 280px;
+}
+.inbox-filters .filter-pills {
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+  mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+.inbox-filters .filter-pills::-webkit-scrollbar {
+  display: none;
+}
+.inbox-filters .filter-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 4px 7px;
+  font-size: 11px;
+}
+
+/* 6. Controles do compositor com ícones + botão de envio ghost */
+.composer-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.composer-icons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.composer-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted-forte);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.composer-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.composer-icon-btn:hover {
+  background: var(--surface-soft);
+  color: var(--tinta);
+  border-color: var(--linha);
+}
+.composer-icon-btn.active {
+  background: var(--visto-claro);
+  color: var(--visto-escuro);
+  border-color: #B7D7EA;
+}
+
+.btn-send-ghost {
+  background: transparent;
+  border: 1.5px solid var(--visto);
+  color: var(--visto-escuro);
+  font-weight: 600;
+}
+.btn-send-ghost:hover:not(:disabled),
+.btn-send-ghost:focus-visible {
+  background: var(--visto);
+  border-color: var(--visto);
+  color: #FFFFFF;
+}
+
+/* Aviso de janela de 24h fechada no compositor */
+.janela-fechada-bar {
+  background: var(--ambar-fundo);
+  border: 1px solid #E5C882;
+  color: var(--ambar-escuro);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: var(--t-1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 7. Uma seção escura (#1B2432) na landing para quebrar o ritmo claro */
+.land-section.dark-band {
+  background: var(--tinta);
+  color: #F2F5F8;
+  border-top: 1px solid #2A3648;
+  border-bottom: 1px solid #2A3648;
+}
+.land-section.dark-band h2,
+.land-section.dark-band h3 {
+  color: #FFFFFF;
+}
+.land-section.dark-band .sec-head p,
+.land-section.dark-band .muted {
+  color: #C2CDD9;
+}
+.land-section.dark-band .card-soft {
+  background: #243042;
+  border: 1px solid #354459;
+  color: #F2F5F8;
+}
+
+/* Seletor de período em Métricas */
+.period-select {
+  width: auto;
+  min-width: 210px;
+  min-height: 38px;
+  font-size: var(--t-1);
+  font-weight: 500;
+}
+
+/* Seção de produção trancada em Configurações */
+.prod-locked {
+  background: var(--surface-soft);
+  border: 1px dashed var(--linha-forte);
+  border-radius: var(--r-card);
+  padding: var(--s5);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.prod-locked input:disabled,
+.prod-locked button:disabled {
+  background: var(--nevoa);
+  color: var(--muted-forte);
+  border-color: var(--linha);
+  opacity: 0.85;
+}
+
+/* Auth pages (login, cadastro, recuperar) */
+.auth-body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--s6) var(--s4);
+}
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s5);
+}
+.auth-err {
+  display: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--perigo-fundo);
+  border: 1px solid #F2B8B5;
+  color: var(--perigo);
+  font-size: var(--t-1);
+}
+.auth-err.show {
+  display: block;
+}
+.auth-ok {
+  display: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--visto-claro);
+  border: 1px solid #B7D7EA;
+  color: var(--visto-escuro);
+  font-size: var(--t-1);
+}
+.auth-ok.show {
+  display: block;
+}
+
+/* Onboarding passos */
+.onb-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s3);
+}
+.onb-step {
+  background: var(--surface);
+  border: 1px solid var(--linha);
+  border-radius: var(--r-card);
+  padding: var(--s4);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.onb-step.atual {
+  border-color: var(--visto);
+  border-width: 2px;
+  background: var(--visto-claro);
+}
+.onb-step.feito {
+  border-color: var(--linha-forte);
+}
+.onb-step.bloqueado {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Conversa detalhada */
+.conv-deep {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr);
+  gap: var(--s5);
+  align-items: start;
+}
+.msg-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: var(--s3);
+}
+.msg-tab {
+  border: 1px solid var(--linha);
+  background: var(--surface-soft);
+  color: var(--muted-forte);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: var(--t-1);
+  font-weight: 600;
+  cursor: pointer;
+}
+.msg-tab.active {
+  background: var(--visto-claro);
+  border-color: var(--visto);
+  color: var(--visto-escuro);
+}
+
+/* Sugestão de resposta rápida com atalho / */
+.rr-popup {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--linha-forte);
+  border-radius: 10px;
+  box-shadow: var(--shadow-pop);
+  padding: 6px;
+  margin-bottom: 6px;
+  max-height: 180px;
+  overflow-y: auto;
+}
+.rr-popup.open {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rr-popup button {
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rr-popup button:hover {
+  background: var(--visto-claro);
+}
+
+/* Mobile ajustes extras */
+@media (max-width: 900px) {
+  .onb-steps,
+  .conv-deep {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .period-select {
+    width: 100%;
+  }
+}
