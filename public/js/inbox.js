@@ -5,24 +5,18 @@
 
   let conversas = [];
   let respostasRapidas = [];
-  let templatesAprovados = [];
   let filtroStatus = 'todas';
   let termoBusca = '';
   let ativaId = '';
   let modoNota = false;
 
   async function carregarDados() {
-    const [rConv, rAut, rTpl] = await Promise.all([
-      V.api('/api/conversas'),
-      V.api('/api/automacoes'),
-      V.api('/api/templates'),
-    ]);
+    const [rConv, rAut] = await Promise.all([V.api('/api/conversas'), V.api('/api/automacoes')]);
     if (rConv.ok) {
       conversas = rConv.conversas;
       if (!ativaId && conversas[0]) ativaId = conversas[0].id;
     }
     if (rAut.ok) respostasRapidas = rAut.respostasRapidas || [];
-    if (rTpl.ok) templatesAprovados = (rTpl.templates || []).filter((t) => t.status === 'aprovado');
     renderTudo();
   }
 
@@ -157,7 +151,7 @@
         const bCls = m.de === 'cliente' ? 'bolha-cliente' : 'bolha-minha';
         return `<div class="bolha-row ${cls}"><div class="bolha ${bCls}">
           ${m.midia ? `<div class="bolha-media"><span class="mono">${V.esc(m.midia)}</span></div>` : ''}
-          ${m.teste ? '<span class="bolha-selo-teste">TESTE</span>' : ''}${V.esc(m.texto)}
+          ${V.esc(m.texto)}
           ${m.botoes ? `<div class="bolha-btns">${m.botoes.map((bt) => `<span class="bolha-btn-item">${V.esc(bt)}</span>`).join('')}</div>` : ''}
           <div class="bolha-meta"><span>${V.esc(m.hora)}</span>${m.de === 'minha' ? V.ticksHtml(m.estado || 'lida', Boolean(m.animando)) : ''}</div>
         </div></div>`;
@@ -192,7 +186,6 @@
       V.toast('Digite uma mensagem antes de enviar.', 'err');
       return;
     }
-    if (!modoNota && !V.exigirModoTeste('Envio de mensagem pelo inbox')) return;
 
     const r = await V.api(`/api/conversas/${c.id}/mensagens`, {
       method: 'POST',
@@ -211,21 +204,8 @@
       await carregarDados();
       return;
     }
-    V.toast('Mensagem enviada (modo teste).');
+    V.toast('Mensagem enviada.');
     await carregarDados();
-    const convAtual = conversas.find((x) => x.id === c.id);
-    const ult = convAtual?.mensagens[convAtual.mensagens.length - 1];
-    if (ult) {
-      ult.animando = true;
-      renderChat();
-    }
-    setTimeout(async () => {
-      await V.api(`/api/mensagens/${r.id}/estado`, { method: 'PATCH', body: JSON.stringify({ estado: 'entregue' }) });
-    }, 300);
-    setTimeout(async () => {
-      await V.api(`/api/mensagens/${r.id}/estado`, { method: 'PATCH', body: JSON.stringify({ estado: 'lida' }) });
-      await carregarDados();
-    }, 700);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -263,20 +243,7 @@
 
     document.getElementById('btn-inserir-tpl')?.addEventListener('click', () => {
       const c = conversas.find((x) => x.id === ativaId) || conversas[0];
-      if (!c) return;
-      const tpl = templatesAprovados[0];
-      if (tpl && !c.janelaAberta) {
-        location.href = `/conversa/${c.id}?tipo=template`;
-        return;
-      }
-      inp.value = `Olá ${c.contato.split(' ')[0]}, seu pedido saiu do forno e está a caminho.`;
-      inp.focus();
-      V.toast('Template "saiu_para_entrega" preenchido.');
-    });
-
-    document.getElementById('btn-inserir-midia')?.addEventListener('click', () => {
-      const c = conversas.find((x) => x.id === ativaId) || conversas[0];
-      if (c) location.href = `/conversa/${c.id}?tipo=midia`;
+      if (c) location.href = `/conversa/${c.id}?tipo=template`;
     });
 
     document.getElementById('btn-inserir-nota')?.addEventListener('click', (e) => {

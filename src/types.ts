@@ -2,13 +2,20 @@ export interface Env {
   DB: D1Database;
   ASSETS?: Fetcher;
   APP_URL?: string;
-  APP_ENV?: string;
-  WHATSAPP_MODE?: string;
+  ALLOW_SIGNUP?: string;
   META_APP_ID?: string;
+  META_APP_SECRET?: string;
+  META_WABA_ID?: string;
   META_PHONE_NUMBER_ID?: string;
   META_ACCESS_TOKEN?: string;
-  META_WEBHOOK_SECRET?: string;
   META_WEBHOOK_VERIFY_TOKEN?: string;
+  META_GRAPH_BASE_URL?: string;
+  SMTP_HOST?: string;
+  SMTP_PORT?: string;
+  SMTP_SECURE?: string;
+  SMTP_USER?: string;
+  SMTP_PASS?: string;
+  SMTP_FROM?: string;
 }
 
 export interface UsuarioContext {
@@ -20,9 +27,10 @@ export interface UsuarioContext {
   empresaNome: string;
   empresaDesde: string;
   planoNome: string;
-  isDemo: boolean;
   authenticated: boolean;
 }
+
+export type PassoStatus = 'feito' | 'atual' | 'bloqueado';
 
 export interface ConfiguracaoMeta {
   id: string;
@@ -32,19 +40,16 @@ export interface ConfiguracaoMeta {
   numeroConectado: string;
   nomeExibicao: string;
   verificado: boolean;
-  numeroSimulado: string;
   tokenMascarado: string;
-  tokenExemploCompleto: string;
   webhookUrl: string;
   webhookSegredoMascarado: string;
-  webhookSegredoCompleto: string;
+  variaveisAusentes: string[];
   passoAtual: number;
-  passosStatus: Record<string, 'feito' | 'atual' | 'bloqueado'>;
+  passosStatus: Record<string, PassoStatus>;
   foraHorarioAtivo: boolean;
   foraHorarioInicio: string;
   foraHorarioFim: string;
   foraHorarioMsg: string;
-  modoAmbiente: 'teste' | 'producao';
 }
 
 export type ConversaStatus = 'aberta' | 'aguardando' | 'resolvida';

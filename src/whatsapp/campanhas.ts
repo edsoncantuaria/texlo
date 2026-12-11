@@ -5,25 +5,27 @@ export interface ContatoCandidato {
   optIn: number;
 }
 
-export const CUSTO_UNITARIO_DEMO_BRL = 0.08;
-
 export function filtrarContatosOptIn(lista: ContatoCandidato[]): ContatoCandidato[] {
   return lista.filter((c) => c.optIn === 1);
 }
 
-export function calcularCustoDemoCampanha(destinatarios: number): {
-  destinatarios: number;
-  custoCentavos: number;
-  custoFormatado: string;
-} {
-  const qtd = Math.max(0, Math.floor(destinatarios));
-  const custoCentavos = Math.round(qtd * CUSTO_UNITARIO_DEMO_BRL * 100);
-  const reais = (custoCentavos / 100).toFixed(2).replace('.', ',');
-  return {
-    destinatarios: qtd,
-    custoCentavos,
-    custoFormatado: `R$ ${reais}`,
-  };
+/**
+ * Interpreta "dd/mm/aaaa hh:mm" (horário de Brasília, UTC-3) ou ISO 8601.
+ * Retorna null quando o texto não é uma data válida.
+ */
+export function interpretarAgendamento(texto: string): Date | null {
+  const t = texto.trim();
+  const br = t.match(/^(\d{2})\/(\d{2})\/(\d{4})[ T](\d{2}):(\d{2})$/);
+  if (br) {
+    const [, dd, mm, aaaa, hh, min] = br.map(Number) as number[];
+    const data = new Date(Date.UTC(aaaa!, mm! - 1, dd!, hh! + 3, min!));
+    const confere =
+      data.getUTCDate() === dd && data.getUTCMonth() === mm! - 1 && hh! < 24 && min! < 60;
+    return confere ? data : null;
+  }
+  if (!/^\d{4}-\d{2}-\d{2}T/.test(t)) return null;
+  const iso = new Date(t);
+  return Number.isNaN(iso.getTime()) ? null : iso;
 }
 
 export function validarAgendamentoCampanha(input: {
@@ -47,8 +49,8 @@ export function validarAgendamentoCampanha(input: {
       erro: 'A lista precisa ter pelo menos 1 contato com opt-in confirmado.',
     };
   }
-  if (!input.agendadaPara.trim()) {
-    return { ok: false, erro: 'Informe a data e hora do disparo.' };
+  if (!interpretarAgendamento(input.agendadaPara)) {
+    return { ok: false, erro: 'Informe a data e hora do disparo no formato dd/mm/aaaa hh:mm.' };
   }
   return { ok: true };
 }

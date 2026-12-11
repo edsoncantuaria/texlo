@@ -1,59 +1,87 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
-import { DEMO_USUARIO_ID, loadConfiguracao, resolveUsuario } from '../auth';
-import { createDb } from '../db/client';
+import { resolveUsuario, timingSafeEqual } from '../auth';
+import { createDb, type AppDb } from '../db/client';
 import { webhookEvents } from '../db/schema';
 import type { Env } from '../types';
-import { exigirModoTesteOuRegistrar } from '../whatsapp/guard';
+import { variaveisMetaAusentes } from '../whatsapp/credenciais';
+import { responderAutomaticamente } from '../whatsapp/automacao-resposta';
+import { contaDonaDoNumero, obterProvider } from '../whatsapp/provider';
 import {
+  assinarHmacSha256,
   processarEventoWebhook,
   verificarAssinaturaWebhook,
   type WebhookPayloadEntrada,
 } from '../whatsapp/webhook';
+import { extrairEventosMeta } from '../whatsapp/webhook-meta';
 
 export const webhookRoutes = new Hono<{ Bindings: Env }>();
 
-webhookRoutes.get('/webhooks/whatsapp', (c) => {
-  const mode = c.req.query('hub.mode');
-  const token = c.req.query('hub.verify_token');
-  const challenge = c.req.query('hub.challenge') ?? '';
-  const expected = c.env.META_WEBHOOK_VERIFY_TOKEN ?? 'visto_verify_exemplo';
+async function tentarRespostaAutomatica(
+  env: Env,
+  db: AppDb,
+  usuarioId: string,
+  evento: WebhookPayloadEntrada,
+): Promise<void> {
+  try {
+    await responderAutomaticamente(db, await obterProvider(env, db, usuarioId), usuarioId, evento);
+  } catch (err) {
+    console.error('[visto] resposta automática falhou:', err);
+  }
+}
 
-  if (mode === 'subscribe' && token === expected) {
-    return c.text(challenge, 200);
+webhookRoutes.get('/webhooks/whatsapp', (c) => {
+  const esperado = (c.env.META_WEBHOOK_VERIFY_TOKEN ?? '').trim();
+  if (!esperado) {
+    return c.json({ ok: false, erro: 'META_WEBHOOK_VERIFY_TOKEN não configurado.' }, 503);
+  }
+  const token = c.req.query('hub.verify_token') ?? '';
+  if (c.req.query('hub.mode') === 'subscribe' && timingSafeEqual(token, esperado)) {
+    return c.text(c.req.query('hub.challenge') ?? '', 200);
   }
   return c.json({ ok: false, erro: 'Verificação do webhook recusada.' }, 403);
 });
 
 webhookRoutes.post('/webhooks/whatsapp', async (c) => {
-  const db = createDb(c.env.DB);
   const payloadBruto = await c.req.text();
-  let parsed: WebhookPayloadEntrada;
+  const verif = await verificarAssinaturaWebhook({
+    payloadBruto,
+    assinaturaHeader: c.req.header('x-hub-signature-256') ?? null,
+    segredo: c.env.META_APP_SECRET ?? null,
+  });
+  if (!verif.ok) {
+    const naoConfigurado = !(c.env.META_APP_SECRET ?? '').trim();
+    return c.json(
+      { ok: false, erro: verif.motivo ?? 'Assinatura inválida.' },
+      naoConfigurado ? 503 : 401,
+    );
+  }
+
+  let parsed: unknown;
   try {
-    parsed = JSON.parse(payloadBruto) as WebhookPayloadEntrada;
+    parsed = JSON.parse(payloadBruto);
   } catch {
     return c.json({ ok: false, erro: 'Payload JSON inválido.' }, 400);
   }
 
-  const segredo = c.env.META_WEBHOOK_SECRET ?? null;
-  const sig = c.req.header('x-hub-signature-256') ?? null;
-  const ts = c.req.header('x-visto-timestamp') ?? null;
-  const verif = await verificarAssinaturaWebhook({
-    payloadBruto,
-    assinaturaHeader: sig,
-    segredo,
-    isSimuladorLocal: Boolean(parsed.simulacao) && (c.env.APP_ENV ?? '') === 'test',
-    timestampHeader: ts,
-  });
-
-  if (!verif.ok) {
-    return c.json({ ok: false, erro: verif.motivo ?? 'Assinatura inválida.' }, 401);
+  const db = createDb(c.env.DB);
+  const usuarioId = await contaDonaDoNumero(db);
+  const esperadoPhoneId = (c.env.META_PHONE_NUMBER_ID ?? '').trim();
+  let processados = 0;
+  let ignorados = 0;
+  for (const { phoneNumberId, evento } of extrairEventosMeta(parsed)) {
+    const doNossoNumero = phoneNumberId === null || phoneNumberId === esperadoPhoneId;
+    if (!usuarioId || !doNossoNumero) {
+      ignorados += 1;
+      continue;
+    }
+    const res = await processarEventoWebhook(db, usuarioId, evento);
+    processados += 1;
+    if (!res.duplicado && evento.event === 'messages.inbound') {
+      await tentarRespostaAutomatica(c.env, db, usuarioId, evento);
+    }
   }
-
-  const user = await resolveUsuario(c, db);
-  const usuarioId = user?.id ?? DEMO_USUARIO_ID;
-  const res = await processarEventoWebhook(db, usuarioId, parsed);
-  return c.json({ ok: true, ...res }, res.statusHttp as 200);
+  return c.json({ ok: true, processados, ignorados });
 });
 
 webhookRoutes.get('/api/webhooks', async (c) => {
@@ -76,46 +104,36 @@ webhookRoutes.post('/api/webhooks/testar', async (c) => {
   const user = await resolveUsuario(c, db);
   if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
 
-  const cfg = await loadConfiguracao(db, user.id);
-  const guard = await exigirModoTesteOuRegistrar(
-    db,
-    c.env,
-    user.id,
-    'Teste de entrega do webhook',
-    cfg.modoAmbiente,
-  );
-  if (!guard.allowed) return c.json({ ok: false, code: guard.code, erro: guard.message }, 403);
-
-  const res = await processarEventoWebhook(
-    db,
-    user.id,
-    {
-      id: `ping_${Date.now()}`,
-      event: 'messages.status',
-      status: 'read',
-      message_id: 'wamid.exemplo.conv-1.1',
-      simulacao: true,
-    },
-    { origem: 'Simulador Visto' },
-  );
-
-  return c.json({ ok: true, ...res });
+  const ausentes = variaveisMetaAusentes(c.env);
+  if (ausentes.length > 0 || !(c.env.APP_URL ?? '').trim()) {
+    return c.json(
+      {
+        ok: false,
+        code: 'VISTO-META-NAO-CONFIGURADA',
+        erro: `Configure ${[...ausentes, ...((c.env.APP_URL ?? '').trim() ? [] : ['APP_URL'])].join(', ')} antes de testar o webhook.`,
+      },
+      503,
+    );
+  }
+  const amostra = JSON.stringify({ object: 'whatsapp_business_account', entry: [] });
+  const assinatura = await assinarHmacSha256(amostra, c.env.META_APP_SECRET ?? '');
+  const verif = await verificarAssinaturaWebhook({
+    payloadBruto: amostra,
+    assinaturaHeader: assinatura,
+    segredo: c.env.META_APP_SECRET ?? null,
+  });
+  return c.json({
+    ok: verif.ok,
+    url: `${(c.env.APP_URL ?? '').replace(/\/$/, '')}/webhooks/whatsapp`,
+    mensagem:
+      'Segredo do app e token de verificação carregados. Cadastre a URL acima em Webhooks no painel da Meta e assine o campo "messages".',
+  });
 });
 
 webhookRoutes.post('/api/webhooks/:id/reenviar', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
   if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
-
-  const cfg = await loadConfiguracao(db, user.id);
-  const guard = await exigirModoTesteOuRegistrar(
-    db,
-    c.env,
-    user.id,
-    'Reenvio de evento do webhook',
-    cfg.modoAmbiente,
-  );
-  if (!guard.allowed) return c.json({ ok: false, code: guard.code, erro: guard.message }, 403);
 
   const id = c.req.param('id');
   const rows = await db

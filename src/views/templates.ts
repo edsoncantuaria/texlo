@@ -45,8 +45,12 @@ export function renderTemplatesPage(opts: {
       </div>
       <div class="field" id="f-tpl-corpo">
         <label for="tpl-corpo">Corpo da mensagem (use {{1}}, {{2}}...)</label>
-        <textarea id="tpl-corpo">Olá {{1}}, seu pedido #{{2}} da Forno Alto está pronto para retirada.</textarea>
+        <textarea id="tpl-corpo" placeholder="Olá {{1}}, seu pedido #{{2}} está pronto para retirada."></textarea>
         <span class="err-msg" id="err-tpl-corpo">Escreva o texto do template com variáveis em sequência.</span>
+      </div>
+      <div class="field" id="f-tpl-exemplos">
+        <label for="tpl-exemplos">Exemplos das variáveis (separe com |)</label>
+        <input id="tpl-exemplos" type="text" placeholder="Ana | 1842">
       </div>
       <div>
         <div style="font-size:13px;font-weight:600;margin-bottom:6px">Prévia ao vivo</div>

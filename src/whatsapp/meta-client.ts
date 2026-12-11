@@ -1,13 +1,13 @@
-import { createId } from '../auth';
 import type { MensagemTipo } from '../types';
+import type { CredenciaisMeta } from './credenciais';
 
 export interface EnvioPayload {
   para: string;
   tipo: Exclude<MensagemTipo, 'nota'>;
   corpo: string;
   templateNome?: string;
+  templateIdioma?: string;
   variaveis?: string[];
-  midiaNome?: string;
   botoes?: string[];
   listaOpcoes?: string[];
 }
@@ -15,152 +15,234 @@ export interface EnvioPayload {
 export interface EnvioResultado {
   ok: boolean;
   wabaMessageId: string;
-  modo: 'simulador' | 'meta';
   estadoInicial: 'enviada' | 'falha';
-  numeroDestinoEfetivo: string;
   erro?: string;
 }
 
-export interface WhatsAppProvider {
-  readonly nome: 'simulador' | 'meta';
-  enviar(payload: EnvioPayload): Promise<EnvioResultado>;
+export interface NumeroMeta {
+  numeroExibicao: string;
+  nomeVerificado: string;
 }
 
-export const NUMERO_SIMULADO_PADRAO = '+55 (11) 90000-0000';
+export interface TemplateSubmissao {
+  nome: string;
+  categoria: string;
+  idioma: string;
+  corpo: string;
+  exemplos: string[];
+}
 
-export class SimuladorProvider implements WhatsAppProvider {
-  readonly nome = 'simulador' as const;
-  private readonly numeroSimulado: string;
+export interface TemplateRemoto {
+  nome: string;
+  idioma: string;
+  status: 'aprovado' | 'pendente' | 'rejeitado';
+  motivo?: string;
+}
 
-  constructor(numeroSimulado: string = NUMERO_SIMULADO_PADRAO) {
-    this.numeroSimulado = numeroSimulado;
-  }
+export interface WhatsAppProvider {
+  enviar(payload: EnvioPayload): Promise<EnvioResultado>;
+  consultarNumero(): Promise<NumeroMeta>;
+  submeterTemplate(t: TemplateSubmissao): Promise<TemplateRemoto['status']>;
+  excluirTemplate(nome: string): Promise<void>;
+  listarTemplates(): Promise<TemplateRemoto[]>;
+}
 
-  async enviar(_payload: EnvioPayload): Promise<EnvioResultado> {
+const CATEGORIA_META: Record<string, string> = {
+  Utilidade: 'UTILITY',
+  Marketing: 'MARKETING',
+  Autenticação: 'AUTHENTICATION',
+};
+
+function statusDeTemplate(bruto?: string): TemplateRemoto['status'] {
+  if (bruto === 'APPROVED') return 'aprovado';
+  if (bruto === 'REJECTED' || bruto === 'DISABLED' || bruto === 'PAUSED') return 'rejeitado';
+  return 'pendente';
+}
+
+interface GraphErro {
+  error?: { message?: string; code?: number };
+}
+
+const TIMEOUT_MS = 8000;
+
+export function somenteDigitos(telefone: string): string {
+  return telefone.replace(/\D/g, '');
+}
+
+function montarBody(payload: EnvioPayload): Record<string, unknown> {
+  const base = { messaging_product: 'whatsapp', to: somenteDigitos(payload.para) };
+  if (payload.tipo === 'template' && payload.templateNome) {
     return {
-      ok: true,
-      wabaMessageId: `wamid.sim.${createId('msg')}`,
-      modo: 'simulador',
-      estadoInicial: 'enviada',
-      numeroDestinoEfetivo: this.numeroSimulado,
+      ...base,
+      type: 'template',
+      template: {
+        name: payload.templateNome,
+        language: { code: payload.templateIdioma ?? 'pt_BR' },
+        components: payload.variaveis?.length
+          ? [
+              {
+                type: 'body',
+                parameters: payload.variaveis.map((v) => ({ type: 'text', text: v })),
+              },
+            ]
+          : [],
+      },
     };
   }
+  if (payload.tipo === 'botoes' && payload.botoes?.length) {
+    return {
+      ...base,
+      type: 'interactive',
+      interactive: {
+        type: 'button',
+        body: { text: payload.corpo },
+        action: {
+          buttons: payload.botoes.slice(0, 3).map((titulo, i) => ({
+            type: 'reply',
+            reply: { id: `btn_${i + 1}`, title: titulo.slice(0, 20) },
+          })),
+        },
+      },
+    };
+  }
+  if (payload.tipo === 'lista' && payload.botoes?.length) {
+    return {
+      ...base,
+      type: 'interactive',
+      interactive: {
+        type: 'list',
+        body: { text: payload.corpo },
+        action: {
+          button: 'Opções',
+          sections: [
+            {
+              title: 'Opções',
+              rows: payload.botoes.slice(0, 10).map((titulo, i) => ({
+                id: `opt_${i + 1}`,
+                title: titulo.slice(0, 24),
+              })),
+            },
+          ],
+        },
+      },
+    };
+  }
+  return { ...base, type: 'text', text: { body: payload.corpo } };
 }
 
 export class MetaProvider implements WhatsAppProvider {
-  readonly nome = 'meta' as const;
-  private readonly phoneNumberId: string;
-  private readonly accessToken: string;
-  private readonly timeoutMs: number;
+  private readonly cred: CredenciaisMeta;
 
-  constructor(phoneNumberId: string, accessToken: string, timeoutMs = 8000) {
-    this.phoneNumberId = phoneNumberId;
-    this.accessToken = accessToken;
-    this.timeoutMs = timeoutMs;
+  constructor(cred: CredenciaisMeta) {
+    this.cred = cred;
+  }
+
+  private async chamar(path: string, init: RequestInit): Promise<Response> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    try {
+      return await fetch(`${this.cred.graphBaseUrl}${path}`, {
+        ...init,
+        headers: {
+          Authorization: `Bearer ${this.cred.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async enviar(payload: EnvioPayload): Promise<EnvioResultado> {
-    const url = `https://graph.facebook.com/v21.0/${this.phoneNumberId}/messages`;
-    const body = this.montarBody(payload);
-
-    for (let tentativa = 0; tentativa < 2; tentativa += 1) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), this.timeoutMs);
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${this.accessToken}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(body),
-          signal: controller.signal,
-        });
-        clearTimeout(timer);
-        if (res.ok) {
-          const data = (await res.json()) as { messages?: Array<{ id?: string }> };
-          return {
-            ok: true,
-            wabaMessageId: data.messages?.[0]?.id ?? `wamid.meta.${createId('msg')}`,
-            modo: 'meta',
-            estadoInicial: 'enviada',
-            numeroDestinoEfetivo: payload.para,
-          };
-        }
-        if (tentativa === 1) {
-          return {
-            ok: false,
-            wabaMessageId: '',
-            modo: 'meta',
-            estadoInicial: 'falha',
-            numeroDestinoEfetivo: payload.para,
-            erro: `Meta Cloud API retornou HTTP ${res.status}`,
-          };
-        }
-      } catch (err) {
-        clearTimeout(timer);
-        if (tentativa === 1) {
-          return {
-            ok: false,
-            wabaMessageId: '',
-            modo: 'meta',
-            estadoInicial: 'falha',
-            numeroDestinoEfetivo: payload.para,
-            erro: err instanceof Error ? err.message : 'Falha de rede na Meta Cloud API',
-          };
-        }
-      }
-    }
-
-    return {
-      ok: false,
-      wabaMessageId: '',
-      modo: 'meta',
-      estadoInicial: 'falha',
-      numeroDestinoEfetivo: payload.para,
-      erro: 'Tentativas esgotadas na Meta Cloud API',
-    };
-  }
-
-  private montarBody(payload: EnvioPayload): Record<string, unknown> {
-    const to = payload.para.replace(/\D/g, '');
-    if (payload.tipo === 'template' && payload.templateNome) {
+    try {
+      const res = await this.chamar(`/${this.cred.phoneNumberId}/messages`, {
+        method: 'POST',
+        body: JSON.stringify(montarBody(payload)),
+      });
+      const data = (await res.json().catch(() => ({}))) as GraphErro & {
+        messages?: Array<{ id?: string }>;
+      };
+      const id = data.messages?.[0]?.id;
+      if (res.ok && id) return { ok: true, wabaMessageId: id, estadoInicial: 'enviada' };
+      const detalhe = data.error?.message ?? `HTTP ${res.status}`;
       return {
-        messaging_product: 'whatsapp',
-        to,
-        type: 'template',
-        template: {
-          name: payload.templateNome,
-          language: { code: 'pt_BR' },
-          components: payload.variaveis?.length
-            ? [
-                {
-                  type: 'body',
-                  parameters: payload.variaveis.map((v) => ({ type: 'text', text: v })),
-                },
-              ]
-            : [],
-        },
+        ok: false,
+        wabaMessageId: '',
+        estadoInicial: 'falha',
+        erro: `Meta Cloud API recusou o envio: ${detalhe}`,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        wabaMessageId: '',
+        estadoInicial: 'falha',
+        erro: err instanceof Error ? err.message : 'Falha de rede na Meta Cloud API',
       };
     }
+  }
+
+  async consultarNumero(): Promise<NumeroMeta> {
+    const res = await this.chamar(
+      `/${this.cred.phoneNumberId}?fields=display_phone_number,verified_name`,
+      { method: 'GET' },
+    );
+    const data = (await res.json().catch(() => ({}))) as GraphErro & {
+      display_phone_number?: string;
+      verified_name?: string;
+    };
+    if (!res.ok || !data.display_phone_number) {
+      throw new Error(data.error?.message ?? `Meta Cloud API retornou HTTP ${res.status}`);
+    }
     return {
-      messaging_product: 'whatsapp',
-      to,
-      type: 'text',
-      text: { body: payload.corpo },
+      numeroExibicao: data.display_phone_number,
+      nomeVerificado: data.verified_name ?? '',
     };
   }
-}
 
-export function criarWhatsAppProvider(opts: {
-  phoneNumberId?: string;
-  accessToken?: string;
-  numeroSimulado?: string;
-}): WhatsAppProvider {
-  const token = (opts.accessToken ?? '').trim();
-  const phoneId = (opts.phoneNumberId ?? '').trim();
-  if (!token || !phoneId || token.includes('exemplo')) {
-    return new SimuladorProvider(opts.numeroSimulado ?? NUMERO_SIMULADO_PADRAO);
+  private async graph<T>(path: string, init: RequestInit): Promise<T> {
+    const res = await this.chamar(path, init);
+    const data = (await res.json().catch(() => ({}))) as GraphErro & T;
+    if (!res.ok)
+      throw new Error(data.error?.message ?? `Meta Cloud API retornou HTTP ${res.status}`);
+    return data;
   }
-  return new MetaProvider(phoneId, token);
+
+  async submeterTemplate(t: TemplateSubmissao): Promise<TemplateRemoto['status']> {
+    const corpo: Record<string, unknown> = { type: 'BODY', text: t.corpo };
+    if (t.exemplos.length > 0) corpo.example = { body_text: [t.exemplos] };
+    const data = await this.graph<{ status?: string }>(`/${this.cred.wabaId}/message_templates`, {
+      method: 'POST',
+      body: JSON.stringify({
+        name: t.nome,
+        category: CATEGORIA_META[t.categoria] ?? 'UTILITY',
+        language: t.idioma,
+        components: [corpo],
+      }),
+    });
+    return statusDeTemplate(data.status);
+  }
+
+  async excluirTemplate(nome: string): Promise<void> {
+    await this.graph(`/${this.cred.wabaId}/message_templates?name=${encodeURIComponent(nome)}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async listarTemplates(): Promise<TemplateRemoto[]> {
+    const data = await this.graph<{
+      data?: Array<{ name: string; language: string; status?: string; rejected_reason?: string }>;
+    }>(
+      `/${this.cred.wabaId}/message_templates?fields=name,language,status,rejected_reason&limit=200`,
+      {
+        method: 'GET',
+      },
+    );
+    return (data.data ?? []).map((r) => ({
+      nome: r.name,
+      idioma: r.language,
+      status: statusDeTemplate(r.status),
+      motivo: r.rejected_reason && r.rejected_reason !== 'NONE' ? r.rejected_reason : undefined,
+    }));
+  }
 }

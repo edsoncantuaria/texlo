@@ -4,40 +4,41 @@
   if (!V) return;
 
   let cfg = null;
-  let passoAtivo = 3;
+  let passoAtivo = 1;
 
   const METAS = [
     {
       n: 1,
       titulo: 'Criar app na Meta',
-      desc: 'App criado no Meta for Developers com o produto WhatsApp Cloud API ativado (modo teste).',
-      label: 'App ID (exemplo)',
-      acao: 'Confirmar app Meta',
+      desc: 'Crie um app em developers.facebook.com com o produto WhatsApp e copie o App ID e o App Secret (Configurações do app → Básico). Defina META_APP_ID e META_APP_SECRET no Worker.',
+      label: 'App ID',
       getVal: (c) => c.appId,
+      vars: ['META_APP_ID', 'META_APP_SECRET'],
     },
     {
       n: 2,
       titulo: 'Token de acesso',
-      desc: 'Token permanente de usuário de sistema. Sem chave real, aceita o token de exemplo em MODO TESTE.',
-      label: 'Token (exemplo mascarado)',
-      acao: 'Validar token',
+      desc: 'Gere um token permanente de usuário do sistema no Gerenciador de Negócios com as permissões whatsapp_business_messaging e whatsapp_business_management. Defina META_ACCESS_TOKEN.',
+      label: 'Token (mascarado)',
       getVal: (c) => c.tokenMascarado,
+      vars: ['META_ACCESS_TOKEN'],
     },
     {
       n: 3,
       titulo: 'Verificar número',
-      desc: 'Confirme o número comercial que aparecerá para os clientes da Pizzaria Forno Alto.',
-      label: 'Número verificado (exemplo)',
-      acao: 'Verificar número agora',
+      desc: 'Copie o ID do número em WhatsApp → Configuração da API e defina META_PHONE_NUMBER_ID. Depois consulte o número na Meta para confirmar nome e telefone.',
+      label: 'Número verificado',
       getVal: (c) => c.numeroConectado,
+      vars: ['META_PHONE_NUMBER_ID'],
+      acao: 'Verificar número agora',
     },
     {
       n: 4,
-      titulo: 'Testar conexão',
-      desc: 'Envie uma mensagem para o número simulado e confirme o retorno do webhook.',
-      label: 'Webhook configurado',
-      acao: 'Concluir onboarding',
+      titulo: 'Webhook',
+      desc: 'Em WhatsApp → Configuração, cadastre a URL abaixo como callback, informe o mesmo valor de META_WEBHOOK_VERIFY_TOKEN e assine o campo "messages". Defina também APP_URL.',
+      label: 'URL do webhook',
       getVal: (c) => c.webhookUrl,
+      vars: ['META_WEBHOOK_VERIFY_TOKEN', 'APP_URL'],
     },
   ];
 
@@ -51,8 +52,8 @@
           ? V.chipStatus('aprovado', 'Feito')
           : st === 'atual'
             ? V.chipStatus('aberta', 'Atual')
-            : V.chipStatus('rascunho', 'Bloqueado');
-      return `<button type="button" class="onb-step ${st}${m.n === passoAtivo ? ' atual' : ''}" data-step="${m.n}" ${st === 'bloqueado' ? 'disabled' : ''}>
+            : V.chipStatus('rascunho', 'Pendente');
+      return `<button type="button" class="onb-step ${st}${m.n === passoAtivo ? ' atual' : ''}" data-step="${m.n}">
         <div style="display:flex;justify-content:space-between;align-items:center;width:100%">
           <span class="mono muted" style="font-size:12px">Passo 0${m.n}</span>
           ${chip}
@@ -64,7 +65,7 @@
     stepsEl.querySelectorAll('[data-step]').forEach((b) => {
       b.addEventListener('click', () => {
         passoAtivo = Number(b.dataset.step);
-        renderPainel();
+        render();
       });
     });
     renderPainel();
@@ -72,47 +73,47 @@
 
   function renderPainel() {
     const m = METAS.find((x) => x.n === passoAtivo) || METAS[0];
+    const ausentes = (cfg.variaveisAusentes || []).filter((v) => m.vars.includes(v));
     const painel = document.getElementById('onb-painel');
     painel.innerHTML = `
       <div class="card-head">
         <h2 class="card-title">Passo 0${m.n} — ${m.titulo}</h2>
         <span class="mono muted" style="font-size:12px">${m.n}/4</span>
       </div>
-      <p class="muted" style="margin-bottom:16px">${m.desc}</p>
+      <p class="muted" style="margin-bottom:16px">${V.esc(m.desc)}</p>
       <div class="field" id="f-onb-input" style="margin-bottom:16px">
         <label for="onb-input">${m.label}</label>
-        <input id="onb-input" class="mono" type="text" value="${V.esc(m.getVal(cfg))}">
+        <input id="onb-input" class="mono" type="text" readonly value="${V.esc(m.getVal(cfg) || '')}" placeholder="Ainda não configurado">
         <span class="err-msg" id="onb-err-msg"></span>
       </div>
+      ${ausentes.length ? `<p class="muted" style="font-size:13px;margin-bottom:12px">Faltando no ambiente: <span class="mono">${V.esc(ausentes.join(', '))}</span></p>` : ''}
       <div class="card-foot">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-primary" id="btn-avancar-passo">${m.acao}</button>
+          ${m.acao ? `<button type="button" class="btn btn-primary" id="btn-avancar-passo">${m.acao}</button>` : ''}
           ${m.n > 1 ? '<button type="button" class="btn" id="btn-voltar-passo">Passo anterior</button>' : ''}
+          ${m.n < 4 ? '<button type="button" class="btn" id="btn-proximo-passo">Próximo passo</button>' : ''}
         </div>
-        <span class="chip chip-teste">MODO TESTE</span>
       </div>
     `;
 
     document.getElementById('btn-avancar-passo')?.addEventListener('click', async () => {
-      const val = document.getElementById('onb-input').value.trim();
-      const res = await V.api('/api/conectar/passo', {
-        method: 'POST',
-        body: JSON.stringify({ passo: m.n, valor: val }),
-      });
+      const res = await V.api('/api/conectar/verificar', { method: 'POST' });
       if (!res.ok) {
         document.getElementById('f-onb-input').classList.add('invalid');
-        document.getElementById('onb-err-msg').textContent = res.erro || 'Erro ao validar passo.';
+        document.getElementById('onb-err-msg').textContent = res.erro || 'Erro ao verificar o número.';
         return;
       }
       cfg = res.configuracao;
-      passoAtivo = Math.min(4, m.n + 1);
-      V.toast(m.n < 4 ? `Passo 0${m.n} concluído.` : 'Onboarding concluído! Número pronto em modo teste.');
+      V.toast('Número verificado na Meta.');
       render();
     });
-
     document.getElementById('btn-voltar-passo')?.addEventListener('click', () => {
       passoAtivo = Math.max(1, passoAtivo - 1);
-      renderPainel();
+      render();
+    });
+    document.getElementById('btn-proximo-passo')?.addEventListener('click', () => {
+      passoAtivo = Math.min(4, passoAtivo + 1);
+      render();
     });
   }
 
@@ -120,46 +121,33 @@
     const res = await V.api('/api/conectar');
     if (res.ok) {
       cfg = res.configuracao;
-      passoAtivo = cfg.passoAtual || 3;
+      passoAtivo = cfg.passoAtual || 1;
       render();
     }
 
     document.getElementById('btn-testar-envio')?.addEventListener('click', async () => {
-      if (!V.exigirModoTeste('Envio de teste de conexão')) return;
       const texto = document.getElementById('onb-msg').value.trim();
+      const destino = document.getElementById('onb-dest').value.trim();
       const r = await V.api('/api/conectar/testar', {
         method: 'POST',
-        body: JSON.stringify({ texto }),
+        body: JSON.stringify({ texto, destino }),
       });
+      const prev = document.getElementById('onb-preview');
       if (!r.ok) {
-        V.toast(r.erro || 'Envio bloqueado.', 'err');
+        prev.innerHTML = `<span class="muted" style="font-size:13px" role="alert">${V.esc(r.erro || 'Envio recusado.')}</span>`;
+        V.toast(r.erro || 'Envio recusado.', 'err');
         return;
       }
-      const prev = document.getElementById('onb-preview');
       prev.innerHTML = `
         <div class="bolha-row minha" style="max-width:100%">
           <div class="bolha bolha-minha">
-            <span class="bolha-selo-teste">TESTE</span>${V.esc(texto)}
-            <div class="bolha-meta">
-              <span id="onb-tick-txt">Enviada</span><span>agora</span>
-              <span id="onb-tick-svg">${V.ticksHtml('enviada', true)}</span>
-            </div>
+            ${V.esc(texto || 'Olá! Conexão Visto verificada com sucesso.')}
+            <div class="bolha-meta"><span>Enviada</span><span>agora</span><span>${V.ticksHtml('enviada', true)}</span></div>
           </div>
         </div>
-        <div class="bolha-row cliente" style="max-width:100%">
-          <div class="bolha bolha-cliente">
-            ${V.esc(r.respostaSimulada)}
-            <div class="bolha-meta"><span>simulador</span></div>
-          </div>
-        </div>
+        <span class="muted" style="font-size:12px">Para ${V.esc(r.destino)} · ${V.esc(r.aviso)}</span>
       `;
-      setTimeout(() => {
-        const t = document.getElementById('onb-tick-txt');
-        const s = document.getElementById('onb-tick-svg');
-        if (t) t.textContent = 'Lida';
-        if (s) s.innerHTML = V.ticksHtml('lida', false);
-      }, 620);
-      V.toast('Mensagem entregue ao número simulado.');
+      V.toast('Mensagem aceita pela Meta.');
     });
   });
 })();

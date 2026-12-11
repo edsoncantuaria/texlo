@@ -3,12 +3,12 @@
   const V = window.Visto;
   if (!V) return;
 
-  const convId = document.body.dataset.convId || 'conv-1';
+  const convId = document.body.dataset.convId || '';
   let conv = null;
   let templates = [];
   let respostas = [];
   let tipoAtivo = new URLSearchParams(location.search).get('tipo') || 'texto';
-  const ATENDENTES = ['Mariana Lopes', 'Rafael Souza', 'Júlia Mendes'];
+  const atendentesDe = (atual) => [...new Set([document.body.dataset.usuario, atual].filter(Boolean))];
 
   async function carregar() {
     const [rC, rT, rA] = await Promise.all([
@@ -31,8 +31,8 @@
       conv.status === 'resolvida' ? 'Reabrir conversa' : 'Resolver conversa';
 
     const sel = document.getElementById('det-transf');
-    sel.innerHTML = ATENDENTES.map(
-      (a) => `<option value="${a}"${a === conv.atendente ? ' selected' : ''}>Atendente: ${a}</option>`,
+    sel.innerHTML = atendentesDe(conv.atendente).map(
+      (a) => `<option value="${V.esc(a)}"${a === conv.atendente ? ' selected' : ''}>Atendente: ${V.esc(a)}</option>`,
     ).join('');
 
     const fio = document.getElementById('det-fio');
@@ -56,7 +56,7 @@
         return `<div class="bolha-row ${m.de === 'cliente' ? 'cliente' : 'minha'}">
           <div class="bolha ${m.de === 'cliente' ? 'bolha-cliente' : 'bolha-minha'}">
             ${m.midia ? `<div class="bolha-media"><span class="mono">${V.esc(m.midia)}</span></div>` : ''}
-            ${m.teste ? '<span class="bolha-selo-teste">TESTE</span>' : ''}${V.esc(m.texto)}
+            ${V.esc(m.texto)}
             ${m.botoes ? `<div class="bolha-btns">${m.botoes.map((b) => `<span class="bolha-btn-item">${V.esc(b)}</span>`).join('')}</div>` : ''}
             <div class="bolha-meta"><span>${V.esc(m.hora)}</span>${m.de === 'minha' ? V.ticksHtml(m.estado || 'lida', Boolean(m.animando)) : ''}</div>
           </div>
@@ -69,7 +69,7 @@
   function obterPayload() {
     if (tipoAtivo === 'texto') {
       const v = document.getElementById('cf-texto')?.value.trim() || '';
-      return { tipo: 'texto', texto: v || 'Pedido #1842 saiu para entrega agora!' };
+      return { tipo: 'texto', texto: v };
     }
     if (tipoAtivo === 'template') {
       const id = document.getElementById('cf-tpl')?.value;
@@ -78,31 +78,24 @@
       const vars = Array.from(document.querySelectorAll('[data-tpl-var]')).map((el) => el.value.trim());
       let txt = t.corpo;
       vars.forEach((v, i) => {
-        txt = txt.replaceAll(`{{${i + 1}}}`, v || t.exemplos[i] || `{{${i + 1}}}`);
+        txt = txt.replaceAll(`{{${i + 1}}}`, v || `{{${i + 1}}}`);
       });
       return { tipo: 'template', templateId: t.id, variaveis: vars, texto: txt };
     }
-    if (tipoAtivo === 'midia') {
-      return {
-        tipo: 'midia',
-        midia: document.getElementById('cf-midia')?.value || 'cardapio-dezembro.pdf · 640 KB',
-        texto: document.getElementById('cf-legenda')?.value.trim() || 'Arquivo anexado.',
-      };
-    }
+    const opcoes = ['cf-b1', 'cf-b2', 'cf-b3']
+      .map((id) => document.getElementById(id)?.value.trim() || '')
+      .filter(Boolean);
     if (tipoAtivo === 'botoes') {
       return {
         tipo: 'botoes',
-        texto: document.getElementById('cf-btxt')?.value.trim() || 'Como prefere receber?',
-        botoes: [
-          document.getElementById('cf-b1')?.value.trim() || 'Entrega em casa',
-          document.getElementById('cf-b2')?.value.trim() || 'Retirar no balcão',
-        ],
+        texto: document.getElementById('cf-btxt')?.value.trim() || '',
+        botoes: opcoes,
       };
     }
     return {
       tipo: 'lista',
-      texto: document.getElementById('cf-ltxt')?.value.trim() || 'Escolha a categoria:',
-      botoes: ['Pizzas tradicionais', 'Pizzas especiais', 'Bebidas'],
+      texto: document.getElementById('cf-ltxt')?.value.trim() || '',
+      botoes: opcoes,
     };
   }
 
@@ -111,7 +104,6 @@
     const box = document.getElementById('det-previa');
     if (!box) return;
     box.innerHTML = `<div class="bolha bolha-minha">
-      ${p.midia ? `<div class="bolha-media"><span class="mono">${V.esc(p.midia)}</span></div>` : ''}
       ${V.esc(p.texto)}
       ${p.botoes ? `<div class="bolha-btns">${p.botoes.map((b) => `<span class="bolha-btn-item">${V.esc(b)}</span>`).join('')}</div>` : ''}
       <div class="bolha-meta"><span>agora</span>${V.ticksHtml('lida')}</div>
@@ -126,7 +118,7 @@
     varsEl.innerHTML = (t.exemplos || [])
       .map(
         (ex, i) =>
-          `<div class="field"><label for="var-${i + 1}">Variável {{${i + 1}}}</label><input id="var-${i + 1}" data-tpl-var="${i + 1}" type="text" value="${V.esc(ex)}"></div>`,
+          `<div class="field"><label for="var-${i + 1}">Variável {{${i + 1}}}</label><input id="var-${i + 1}" data-tpl-var="${i + 1}" type="text" value="" placeholder="${V.esc(ex)}"></div>`,
       )
       .join('');
     varsEl.querySelectorAll('input').forEach((el) => el.addEventListener('input', atualizarPrevia));
@@ -148,17 +140,10 @@
       document.getElementById('cf-tpl')?.addEventListener('change', renderVariaveisTpl);
       renderVariaveisTpl();
       return;
-    } else if (tipoAtivo === 'midia') {
-      box.innerHTML = `<div class="grid-2" style="gap:10px">
-        <div class="field"><label for="cf-midia">Arquivo (demo)</label><select id="cf-midia"><option>cardapio-dezembro.pdf · 640 KB</option><option>pizza-forno-lenha.jpg · 310 KB</option></select></div>
-        <div class="field"><label for="cf-legenda">Legenda</label><input id="cf-legenda" type="text" value="Segue o cardápio atualizado da Forno Alto."></div>
-      </div>`;
-    } else if (tipoAtivo === 'botoes') {
-      box.innerHTML = `<div class="field" style="margin-bottom:8px"><label for="cf-btxt">Texto principal</label><input id="cf-btxt" type="text" value="Como prefere receber o pedido #1842?"></div>
-        <div class="grid-2" style="gap:8px"><input id="cf-b1" type="text" value="Entrega em casa"><input id="cf-b2" type="text" value="Retirar no balcão"></div>`;
     } else {
-      box.innerHTML = `<div class="field" style="margin-bottom:8px"><label for="cf-ltxt">Título da lista</label><input id="cf-ltxt" type="text" value="Escolha a categoria do cardápio:"></div>
-        <div class="muted" style="font-size:12px">Opções: Pizzas tradicionais · Pizzas especiais · Bebidas</div>`;
+      const lista = tipoAtivo === 'lista';
+      box.innerHTML = `<div class="field" style="margin-bottom:8px"><label for="${lista ? 'cf-ltxt' : 'cf-btxt'}">${lista ? 'Título da lista' : 'Texto principal'}</label><input id="${lista ? 'cf-ltxt' : 'cf-btxt'}" type="text" maxlength="1024" placeholder="Mensagem enviada ao cliente"></div>
+        <div class="grid-${lista ? '3' : '2'}" style="gap:8px"><input id="cf-b1" type="text" maxlength="${lista ? 24 : 20}" placeholder="Opção 1"><input id="cf-b2" type="text" maxlength="${lista ? 24 : 20}" placeholder="Opção 2"><input id="cf-b3" type="text" maxlength="${lista ? 24 : 20}" placeholder="Opção 3"></div>`;
     }
     box.querySelectorAll('input,select,textarea').forEach((el) => el.addEventListener('input', atualizarPrevia));
     atualizarPrevia();
@@ -215,19 +200,14 @@
       await carregar();
     });
     document.getElementById('det-enviar')?.addEventListener('click', async () => {
-      if (!V.exigirModoTeste('Envio de mensagem na conversa')) return;
       const p = obterPayload();
       const r = await V.api(`/api/conversas/${convId}/mensagens`, { method: 'POST', body: JSON.stringify(p) });
       if (!r.ok) {
         V.toast(r.erro || 'Erro ao enviar mensagem.', 'err');
         return;
       }
-      V.toast('Mensagem enviada (modo teste).');
+      V.toast('Mensagem enviada.');
       await carregar();
-      setTimeout(async () => {
-        await V.api(`/api/mensagens/${r.id}/estado`, { method: 'PATCH', body: JSON.stringify({ estado: 'lida' }) });
-        await carregar();
-      }, 650);
     });
     carregar();
   });

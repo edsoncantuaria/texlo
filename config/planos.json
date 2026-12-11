@@ -1,36 +1,36 @@
 {
-  "aviso": "Valores ilustrativos para demonstração do piloto — preços finais ainda não definidos pelo autor.",
+  "aviso": "Valores definidos por quem opera o deploy. O Visto não processa cobranças.",
   "planos": [
     {
       "id": "essencial",
-      "nome": "Essencial (demo)",
-      "precoLabel": "Piloto self-hosted",
+      "nome": "Essencial",
+      "precoLabel": "Sob consulta",
       "periodo": "código aberto · MIT",
       "destaque": false,
       "badge": "",
-      "descricao": "1 número conectado, inbox compartilhado para até 3 atendentes e webhook padrão da Meta Cloud API.",
-      "cta": "Começar no modo teste",
+      "descricao": "1 número conectado, inbox com janela de 24h, templates e webhook assinado da Meta Cloud API.",
+      "cta": "Criar conta",
       "href": "/conectar"
     },
     {
       "id": "pro",
-      "nome": "Pro (demo)",
-      "precoLabel": "Valor demo a definir",
+      "nome": "Pro",
+      "precoLabel": "Sob consulta",
       "periodo": "piloto · configurável em config/planos.json",
       "destaque": true,
-      "badge": "Ativo na Forno Alto",
-      "descricao": "Múltiplos atendentes, campanhas agendadas com opt-in, automações em nós e painel de métricas.",
+      "badge": "Mais completo",
+      "descricao": "Campanhas agendadas com opt-in, automações por palavra-chave e painel de métricas.",
       "cta": "Abrir console Pro",
       "href": "/inbox"
     },
     {
       "id": "multi",
-      "nome": "Multi-instância (demo)",
+      "nome": "Multi-instância",
       "precoLabel": "Sob consulta",
       "periodo": "operação dedicada",
       "destaque": false,
       "badge": "",
-      "descricao": "Vários números por cliente, isolamento por projeto e fila dedicada de webhooks.",
+      "descricao": "Um deploy separado por número, com banco D1 e credenciais próprios.",
       "cta": "Ver arquitetura de API",
       "href": "/configuracoes"
     }

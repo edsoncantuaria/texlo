@@ -13,14 +13,6 @@ export function renderCampanhasPage(opts: {
         <p class="page-sub">Envios em lote somente para contatos com opt-in registrado e template aprovado.</p>
       </div>
       <div class="page-actions">
-        <span class="info-wrap">
-          <button type="button" class="info-btn" aria-label="Sobre custo estimado" aria-expanded="false">i</button>
-          <div class="info-pop">
-            <strong>Custo estimado (demo)</strong>
-            Baseado em tarifa ilustrativa de R$ 0,08 por conversa de utilidade/marketing na WhatsApp Cloud API.
-            <button type="button" class="btn btn-sm info-pop-close">Fechar</button>
-          </div>
-        </span>
         <button type="button" class="btn btn-primary" id="btn-nova-camp">Nova campanha</button>
       </div>
     </div>
@@ -51,7 +43,7 @@ export function renderCampanhasPage(opts: {
       </div>
       <div class="card-foot">
         <span class="muted" style="font-size:12px">Somente contatos com opt-in ativo entram nas listas de disparo.</span>
-        <span class="chip chip-teste">MODO TESTE</span>
+        <span class="chip chip-neutro">Opt-in obrigatório</span>
       </div>
     </section>
   </main>
@@ -64,7 +56,7 @@ export function renderCampanhasPage(opts: {
       </div>
       <div class="field" id="f-camp-nome">
         <label for="camp-nome">Nome da campanha</label>
-        <input id="camp-nome" type="text" value="Sexta da Forno Alto">
+        <input id="camp-nome" type="text" placeholder="Ex.: Promoção de sexta">
         <span class="err-msg" id="err-camp-nome">Informe o nome da campanha.</span>
       </div>
       <div class="grid-2" style="gap:12px">
@@ -74,21 +66,16 @@ export function renderCampanhasPage(opts: {
         </div>
         <div class="field">
           <label for="camp-lista">Lista com opt-in</label>
-          <select id="camp-lista">
-            <option value="320">Clientes recorrentes (320 contatos opt-in)</option>
-            <option value="540">Opt-in últimos 60 dias (540 contatos opt-in)</option>
-            <option value="180">Aniversariantes do mês (180 contatos opt-in)</option>
-          </select>
+          <select id="camp-lista"></select>
         </div>
       </div>
       <div class="field">
         <label for="camp-data">Data e hora do disparo</label>
-        <input id="camp-data" class="mono" type="text" value="12/12/2026 17:30">
+        <input id="camp-data" class="mono" type="text" placeholder="dd/mm/aaaa hh:mm (horário de Brasília)">
       </div>
       <div class="card-soft" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
         <div>
-          <div style="font-weight:600" id="camp-rev-contatos">320 destinatários com opt-in</div>
-          <div class="muted" style="font-size:12px">Custo estimado (demo): <strong class="mono" id="camp-rev-custo">R$ 25,60</strong></div>
+          <div style="font-weight:600" id="camp-rev-contatos">0 destinatários com opt-in</div>
         </div>
         <span class="chip chip-agendada">Agendada</span>
       </div>

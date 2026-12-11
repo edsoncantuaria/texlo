@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const ATENDENTES = ['Mariana Lopes', 'Rafael Souza', 'Júlia Mendes'];
+  const atendentesDe = (atual) => [...new Set([document.body.dataset.usuario, atual].filter(Boolean))];
 
   window.VistoInboxContato = function renderContato(c, onReload) {
     const V = window.Visto;
@@ -16,7 +16,14 @@
       </div>
       <div class="field">
         <label for="sel-atendente">Atendente atribuído</label>
-        <select id="sel-atendente">${ATENDENTES.map((a) => `<option value="${a}"${a === c.atendente ? ' selected' : ''}>${a}</option>`).join('')}</select>
+        <select id="sel-atendente">${atendentesDe(c.atendente).map((a) => `<option value="${V.esc(a)}"${a === c.atendente ? ' selected' : ''}>${V.esc(a)}</option>`).join('')}</select>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">Opt-in para campanhas</div>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+          <span class="muted" style="font-size:13px">${c.optIn ? 'Autorizado pelo contato' : 'Sem autorização'}</span>
+          <button type="button" class="btn btn-sm" id="btn-opt-in">${c.optIn ? 'Remover' : 'Registrar'}</button>
+        </div>
       </div>
       <div>
         <div style="font-size:13px;font-weight:600;margin-bottom:8px">Tags</div>
@@ -39,6 +46,18 @@
         body: JSON.stringify({ atendente: e.target.value }),
       });
       V.toast(`Conversa atribuída para ${e.target.value}.`);
+      await onReload();
+    });
+    document.getElementById('btn-opt-in')?.addEventListener('click', async () => {
+      const r = await V.api(`/api/contatos/${c.contatoId}/opt-in`, {
+        method: 'PATCH',
+        body: JSON.stringify({ optIn: !c.optIn }),
+      });
+      if (!r.ok) {
+        V.toast(r.erro || 'Não foi possível alterar o opt-in.', 'err');
+        return;
+      }
+      V.toast(r.optIn ? 'Opt-in registrado.' : 'Opt-in removido.');
       await onReload();
     });
     document.getElementById('btn-add-nota')?.addEventListener('click', async () => {

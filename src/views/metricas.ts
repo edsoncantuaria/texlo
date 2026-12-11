@@ -10,13 +10,12 @@ export function renderMetricasPage(opts: {
     <div class="page-head">
       <div>
         <h1>Métricas de entrega e leitura</h1>
-        <p class="page-sub" id="met-periodo">Período: 01 a 09 dez 2026 · Pizzaria Forno Alto (dados de demonstração).</p>
+        <p class="page-sub" id="met-periodo">Período: últimos 7 dias.</p>
       </div>
       <div class="page-actions">
         <select id="met-sel-periodo" class="period-select" aria-label="Selecionar período">
-          <option value="dez09" selected>01–09 dez 2026 (9 dias)</option>
-          <option value="7d">Últimos 7 dias (03–09 dez)</option>
-          <option value="30d">Últimos 30 dias (nov–dez)</option>
+                    <option value="7d" selected>Últimos 7 dias</option>
+          <option value="30d">Últimos 30 dias</option>
         </select>
         <button type="button" class="btn" id="btn-export-csv">Exportar CSV</button>
       </div>
@@ -35,7 +34,7 @@ export function renderMetricasPage(opts: {
       </div>
       <div class="chart-frame" id="met-chart" aria-label="Gráfico de barras por dia"></div>
       <div class="card-foot">
-        <span class="mono muted" style="font-size:12px">Fonte: D1 metricas_diarias</span>
+        <span class="mono muted" style="font-size:12px">Fonte: mensagens registradas no D1</span>
       </div>
     </section>
 

@@ -22,7 +22,7 @@ export function renderEstadosPage(opts: {
         <div class="card-head"><h2 class="card-title">1. Vazio — primeiro uso</h2><span class="chip chip-neutro">Vazio</span></div>
         <div class="card-soft" style="text-align:center;padding:24px">
           <strong style="display:block;margin-bottom:6px">Nenhuma conversa recebida ainda</strong>
-          <p class="muted" style="margin-bottom:14px">Conecte seu número comercial ou dispare uma mensagem no número simulado para ver o inbox ganhar vida.</p>
+          <p class="muted" style="margin-bottom:14px">Conecte seu número comercial e envie uma mensagem de teste para ver o inbox ganhar vida.</p>
           <a class="btn btn-primary btn-sm" href="/conectar">Conectar primeiro número</a>
         </div>
       </article>
@@ -40,7 +40,7 @@ export function renderEstadosPage(opts: {
         <div class="card-head"><h2 class="card-title">3. Conclusão — inbox zerado</h2><span class="chip chip-resolvida">Tudo visto</span></div>
         <div class="card-soft" style="text-align:center;padding:24px">
           <strong style="display:block;margin-bottom:6px">Todas as conversas abertas foram respondidas</strong>
-          <p class="muted">A fila da Pizzaria Forno Alto está em dia. Novas mensagens aparecerão aqui automaticamente.</p>
+          <p class="muted">A fila de atendimento está em dia. Novas mensagens aparecerão aqui automaticamente.</p>
         </div>
       </article>
 
@@ -88,15 +88,15 @@ export function renderEstadosPage(opts: {
 
       <article class="card">
         <div class="card-head"><h2 class="card-title">9. Sem permissão</h2><span class="chip chip-neutro">Somente admin</span></div>
-        <p class="muted" style="margin-bottom:12px">Rotacionar o token de produção exige perfil de Administradora. Solicite acesso para Mariana Lopes.</p>
-        <button type="button" class="btn btn-sm" disabled>Regenerar token (bloqueado)</button>
+        <p class="muted" style="margin-bottom:12px">Alterar credenciais da Meta exige acesso ao ambiente do Worker. Peça a quem administra o deploy.</p>
+        <button type="button" class="btn btn-sm" disabled>Alterar credenciais (bloqueado)</button>
       </article>
 
       <article class="card">
         <div class="card-head"><h2 class="card-title">10. Sucesso — duplo check azul</h2><span class="chip chip-ok">Lida</span></div>
         <div style="padding:12px;background:var(--nevoa);border-radius:10px;border:1px solid var(--linha);margin-bottom:12px">
           <div class="bolha bolha-minha">
-            Pedido #1842 entregue com sucesso. Obrigado por pedir na Forno Alto!
+            Pedido entregue com sucesso. Obrigado pela preferência!
             <div class="bolha-meta"><span id="est-suc-lbl">Lida</span><span>17:25</span><span id="est-suc-tick"></span></div>
           </div>
         </div>

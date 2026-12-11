@@ -3,10 +3,10 @@
   const V = window.Visto;
   if (!V) return;
 
-  let periodoAtual = 'dez09';
+  let periodoAtual = '7d';
 
   async function carregar(periodo) {
-    periodoAtual = periodo || 'dez09';
+    periodoAtual = periodo || '7d';
     const r = await V.api(`/api/metricas?periodo=${encodeURIComponent(periodoAtual)}`);
     if (!r.ok) return;
     render(r.resumo, r.campanhas, r.atendentes);
@@ -14,7 +14,7 @@
 
   function render(M, campanhas, atendentes) {
     document.getElementById('met-periodo').textContent =
-      `Período: ${M.periodoLabel} · Pizzaria Forno Alto (dados de demonstração).`;
+      `Período: ${M.periodoLabel}.`;
     document.getElementById('met-total-resp').textContent = `Total: ${V.fmtNum(M.respondidas)}`;
 
     document.getElementById('met-kpis').innerHTML = `
@@ -83,6 +83,6 @@
       location.href = `/api/metricas/export.csv?periodo=${encodeURIComponent(periodoAtual)}`;
       V.toast('Download do CSV iniciado.');
     });
-    carregar('dez09');
+    carregar('7d');
   });
 })();

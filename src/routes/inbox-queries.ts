@@ -65,7 +65,6 @@ export async function carregarConversasCompletas(db: AppDb, usuarioId: string) {
           texto: m.corpo,
           hora: m.horaLabel,
           estado: m.estado,
-          teste: m.modoTeste === 1,
           botoes: meta.botoes,
           midia: meta.midia,
           autor: meta.autor,

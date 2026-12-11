@@ -3,13 +3,13 @@ import type { Context } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import type { AppDb } from './db/client';
 import { configuracoes, rateLimits, sessoes, usuarios } from './db/schema';
-import type { ConfiguracaoMeta, Env, UsuarioContext } from './types';
+import type { ConfiguracaoMeta, Env, PassoStatus, UsuarioContext } from './types';
+import { mascarar, variaveisMetaAusentes } from './whatsapp/credenciais';
 
 const PBKDF2_ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 const HASH_BYTES = 32;
 export const SESSION_COOKIE = 'visto_session';
-export const DEMO_USUARIO_ID = 'usr_forno_alto';
 
 export function randomHex(byteLength: number): string {
   const bytes = new Uint8Array(byteLength);
@@ -158,11 +158,10 @@ export async function resolveUsuario(
     }
   }
 
-  const targetId = usuarioId ?? DEMO_USUARIO_ID;
-  const rows = await db.select().from(usuarios).where(eq(usuarios.id, targetId)).limit(1);
+  if (!authenticated || !usuarioId) return null;
+  const rows = await db.select().from(usuarios).where(eq(usuarios.id, usuarioId)).limit(1);
   const row = rows[0];
   if (!row) return null;
-  if (!authenticated && row.isDemo !== 1) return null;
 
   return {
     id: row.id,
@@ -173,57 +172,72 @@ export async function resolveUsuario(
     empresaNome: row.empresaNome,
     empresaDesde: row.empresaDesde,
     planoNome: row.planoNome,
-    isDemo: row.isDemo === 1,
-    authenticated,
+    authenticated: true,
   };
 }
 
-export async function loadConfiguracao(db: AppDb, usuarioId: string): Promise<ConfiguracaoMeta> {
-  const rows = await db
-    .select()
-    .from(configuracoes)
-    .where(eq(configuracoes.usuarioId, usuarioId))
-    .limit(1);
-  const r = rows[0];
+export async function loadConfiguracao(
+  db: AppDb,
+  usuarioId: string,
+  env: Env,
+): Promise<ConfiguracaoMeta> {
+  let r = (
+    await db.select().from(configuracoes).where(eq(configuracoes.usuarioId, usuarioId)).limit(1)
+  )[0];
   if (!r) {
-    const now = new Date().toISOString();
-    const id = createId('cfg');
-    await db.insert(configuracoes).values({ id, usuarioId, atualizadoEm: now });
-    return loadConfiguracao(db, usuarioId);
+    await db
+      .insert(configuracoes)
+      .values({ id: createId('cfg'), usuarioId, atualizadoEm: new Date().toISOString() });
+    r = (
+      await db.select().from(configuracoes).where(eq(configuracoes.usuarioId, usuarioId)).limit(1)
+    )[0];
   }
-  let passosStatus: Record<string, 'feito' | 'atual' | 'bloqueado'> = {
-    '1': 'feito',
-    '2': 'feito',
-    '3': 'atual',
-    '4': 'bloqueado',
-  };
-  try {
-    passosStatus = JSON.parse(r.passosJson) as Record<string, 'feito' | 'atual' | 'bloqueado'>;
-  } catch {
-    // mantém padrão
-  }
+  if (!r) throw new Error('Falha ao carregar a configuração da conta.');
+  const ausentes = variaveisMetaAusentes(env);
+  const passosStatus = calcularPassos(env, r.verificado === 1, ausentes);
+  const passoAtual = Number(Object.entries(passosStatus).find(([, s]) => s === 'atual')?.[0] ?? 4);
   return {
     id: r.id,
     usuarioId: r.usuarioId,
-    appId: r.appId,
-    phoneNumberId: r.phoneNumberId,
+    appId: (env.META_APP_ID ?? '').trim(),
+    phoneNumberId: (env.META_PHONE_NUMBER_ID ?? '').trim(),
     numeroConectado: r.numeroConectado,
     nomeExibicao: r.nomeExibicao,
     verificado: r.verificado === 1,
-    numeroSimulado: r.numeroSimulado,
-    tokenMascarado: r.tokenMascarado,
-    tokenExemploCompleto: r.tokenExemploCompleto,
-    webhookUrl: r.webhookUrl,
-    webhookSegredoMascarado: r.webhookSegredoMascarado,
-    webhookSegredoCompleto: r.webhookSegredoCompleto,
-    passoAtual: r.passoAtual,
+    tokenMascarado: mascarar(env.META_ACCESS_TOKEN),
+    webhookUrl: `${(env.APP_URL ?? '').replace(/\/$/, '')}/webhooks/whatsapp`,
+    webhookSegredoMascarado: mascarar(env.META_APP_SECRET),
+    variaveisAusentes: ausentes,
+    passoAtual,
     passosStatus,
     foraHorarioAtivo: r.foraHorarioAtivo === 1,
     foraHorarioInicio: r.foraHorarioInicio,
     foraHorarioFim: r.foraHorarioFim,
     foraHorarioMsg: r.foraHorarioMsg,
-    modoAmbiente: r.modoAmbiente === 'producao' ? 'producao' : 'teste',
   };
+}
+
+function calcularPassos(
+  env: Env,
+  numeroVerificado: boolean,
+  ausentes: string[],
+): Record<string, PassoStatus> {
+  const feitos = [
+    !ausentes.includes('META_APP_ID') && !ausentes.includes('META_APP_SECRET'),
+    !ausentes.includes('META_ACCESS_TOKEN'),
+    !ausentes.includes('META_PHONE_NUMBER_ID') && numeroVerificado,
+    !ausentes.includes('META_WEBHOOK_VERIFY_TOKEN') && Boolean((env.APP_URL ?? '').trim()),
+  ];
+  let atualMarcado = false;
+  const out: Record<string, PassoStatus> = {};
+  feitos.forEach((feito, i) => {
+    if (feito) out[String(i + 1)] = 'feito';
+    else if (!atualMarcado) {
+      out[String(i + 1)] = 'atual';
+      atualMarcado = true;
+    } else out[String(i + 1)] = 'bloqueado';
+  });
+  return out;
 }
 
 export async function checkRateLimit(

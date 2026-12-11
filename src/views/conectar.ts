@@ -1,5 +1,5 @@
 import type { ConfiguracaoMeta, UsuarioContext } from '../types';
-import { escHtml, renderAppShell } from './layout';
+import { renderAppShell } from './layout';
 
 export function renderConectarPage(opts: {
   usuario: UsuarioContext;
@@ -16,8 +16,8 @@ export function renderConectarPage(opts: {
         <span class="info-wrap">
           <button type="button" class="info-btn" aria-label="Sobre o onboarding" aria-expanded="false">i</button>
           <div class="info-pop">
-            <strong>Ambiente sandbox (MODO TESTE)</strong>
-            Sem token real da Meta, o passo 2 aceita o token de exemplo e o teste envia para o número simulado com resposta imediata.
+            <strong>Credenciais por ambiente</strong>
+            App ID, segredo do app, token, ID do número e token de verificação do webhook ficam em variáveis de ambiente do Worker, nunca no banco. Cada passo mostra o que falta.
             <button type="button" class="btn btn-sm info-pop-close">Entendi</button>
           </div>
         </span>
@@ -32,10 +32,13 @@ export function renderConectarPage(opts: {
 
       <div class="card" style="display:flex;flex-direction:column">
         <div class="card-head">
-          <h2 class="card-title">Teste de envio simulado</h2>
-          <span class="chip chip-teste">TESTE</span>
+          <h2 class="card-title">Teste de envio</h2>
         </div>
-        <p class="muted" style="margin-bottom:16px">Dispare uma mensagem de verificação para o número simulado <span class="mono">${escHtml(opts.config.numeroSimulado)}</span>.</p>
+        <p class="muted" style="margin-bottom:16px">Envie uma mensagem de verificação para um número seu, com DDI e DDD.</p>
+        <div class="field" style="margin-bottom:12px">
+          <label for="onb-dest">Número de destino</label>
+          <input id="onb-dest" type="tel" class="mono" autocomplete="off" placeholder="+55 11 98765-4321">
+        </div>
         <div class="field" style="margin-bottom:12px">
           <label for="onb-msg">Mensagem de teste</label>
           <input id="onb-msg" type="text" value="Olá! Conexão Visto verificada com sucesso.">

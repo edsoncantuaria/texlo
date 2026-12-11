@@ -4,17 +4,21 @@
   if (!V) return;
 
   let cfg = null;
-  let revelado = false;
   let eventos = [];
 
   async function carregar() {
     const [rCfg, rWh] = await Promise.all([V.api('/api/configuracoes'), V.api('/api/webhooks')]);
     if (rCfg.ok) {
       cfg = rCfg.configuracao;
-      document.getElementById('cfg-token').value = revelado ? cfg.tokenExemploCompleto : cfg.tokenMascarado;
-      document.getElementById('cfg-num-sim').textContent = cfg.numeroSimulado;
+      document.getElementById('cfg-token').value = cfg.tokenMascarado;
+      document.getElementById('cfg-phone-id').value = cfg.phoneNumberId;
+      document.getElementById('cfg-num-sim').textContent = cfg.numeroConectado || 'não verificado';
       document.getElementById('cfg-wh-url').value = cfg.webhookUrl;
       document.getElementById('cfg-wh-sec').value = cfg.webhookSegredoMascarado;
+      const chip = document.getElementById('cfg-cred-chip');
+      const completo = cfg.variaveisAusentes.length === 0;
+      chip.className = `chip ${completo ? 'chip-ok' : 'chip-erro'}`;
+      chip.textContent = completo ? 'Configuradas' : `Faltam ${cfg.variaveisAusentes.length}`;
     }
     if (rWh.ok) {
       eventos = rWh.eventos || [];
@@ -23,6 +27,14 @@
   }
 
   function renderEventos() {
+    const ultimo = document.getElementById('wh-ultimo');
+    if (ultimo && eventos[0]) ultimo.textContent = eventos[0].horaLabel;
+    const falhas = eventos.filter((e) => e.statusHttp !== 200).length;
+    const chipWh = document.getElementById('wh-status-chip');
+    if (chipWh && eventos.length) {
+      chipWh.className = `chip ${falhas ? 'chip-erro' : 'chip-ok'}`;
+      chipWh.textContent = falhas ? `${falhas} falhas` : '0 falhas';
+    }
     document.getElementById('wh-total-evts').textContent = `${eventos.length} eventos registrados`;
     const tbody = document.getElementById('wh-tbody');
     tbody.innerHTML = eventos
@@ -60,13 +72,12 @@
 
     tbody.querySelectorAll('[data-reenv-evt]').forEach((b) =>
       b.addEventListener('click', async () => {
-        if (!V.exigirModoTeste('Reenvio de evento do webhook')) return;
         const r = await V.api(`/api/webhooks/${b.dataset.reenvEvt}/reenviar`, { method: 'POST' });
         if (!r.ok) {
           V.toast(r.erro || 'Erro ao reenviar.', 'err');
           return;
         }
-        V.toast(`Evento ${b.dataset.reenvEvt} reprocessado (HTTP 200).`);
+        V.toast(`Evento ${b.dataset.reenvEvt} reprocessado.`);
         await carregar();
       }),
     );
@@ -74,49 +85,14 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('btn-revelar-token')?.addEventListener('click', (e) => {
-      if (!cfg) return;
-      revelado = !revelado;
-      document.getElementById('cfg-token').value = revelado ? cfg.tokenExemploCompleto : cfg.tokenMascarado;
-      e.currentTarget.textContent = revelado ? 'Ocultar' : 'Revelar exemplo';
-    });
-
-    document.getElementById('btn-copiar-token')?.addEventListener('click', () => {
-      const val = document.getElementById('cfg-token').value;
-      if (navigator.clipboard) navigator.clipboard.writeText(val).catch(() => {});
-      V.toast('Token de exemplo copiado.');
-    });
-
-    document.getElementById('btn-regen-token')?.addEventListener('click', async () => {
-      if (!V.exigirModoTeste('Regeneração do token da API')) return;
-      const r = await V.api('/api/configuracoes/token/regenerar', { method: 'POST' });
-      if (!r.ok) {
-        V.toast(r.erro || 'Erro ao regenerar token.', 'err');
-        return;
-      }
-      revelado = false;
-      document.getElementById('btn-revelar-token').textContent = 'Revelar exemplo';
-      V.toast(`Novo token de exemplo gerado (${r.tokenMascarado}).`);
-      await carregar();
-    });
-
     document.getElementById('btn-testar-wh')?.addEventListener('click', async () => {
-      if (!V.exigirModoTeste('Teste de entrega do webhook')) return;
       const r = await V.api('/api/webhooks/testar', { method: 'POST' });
       if (!r.ok) {
-        V.toast(r.erro || 'Erro ao testar webhook.', 'err');
+        V.toast(r.erro || 'Configuração do webhook incompleta.', 'err');
         return;
       }
-      document.getElementById('wh-ultimo').textContent = 'agora';
-      V.toast('Evento de teste entregue com HTTP 200.');
-      await carregar();
+      V.toast('Segredo e token de verificação carregados. Cadastre a URL na Meta.');
     });
-
-    document.getElementById('btn-cfg-teste')?.addEventListener('click', () => {
-      V.setModo('teste');
-      V.toast('Modo teste ativo.');
-    });
-    document.getElementById('btn-cfg-prod')?.addEventListener('click', () => V.abrirModal('modal-prod'));
 
     carregar();
   });

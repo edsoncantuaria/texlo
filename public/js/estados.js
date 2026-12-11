@@ -8,10 +8,10 @@
     if (sucTick) sucTick.innerHTML = V.ticksHtml('lida');
 
     document.getElementById('btn-toast-demo')?.addEventListener('click', () => {
-      V.toast('Confirmação: webhook e número simulado operando normalmente.');
+      V.toast('Confirmação de exemplo do estado de sucesso.');
     });
     document.getElementById('btn-limpar-filtro-est')?.addEventListener('click', () => {
-      V.toast('Filtros limpos — exibindo todas as 8 conversas.');
+      V.toast('Filtros limpos — exibindo todas as conversas.');
     });
 
     document.getElementById('btn-sim-load')?.addEventListener('click', (e) => {

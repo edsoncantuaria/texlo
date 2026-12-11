@@ -37,13 +37,12 @@ export function renderConversaPage(opts: {
           <div class="msg-tabs" id="msg-tabs" role="tablist" aria-label="Tipo de mensagem">
             <button type="button" class="msg-tab active" data-tipo="texto">Texto</button>
             <button type="button" class="msg-tab" data-tipo="template">Template</button>
-            <button type="button" class="msg-tab" data-tipo="midia">Mídia</button>
             <button type="button" class="msg-tab" data-tipo="botoes">Botões</button>
             <button type="button" class="msg-tab" data-tipo="lista">Lista</button>
           </div>
           <div id="composer-fields"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
-            <span class="muted" style="font-size:12px">Envio simulado com ticks ✓ → ✓✓ → ✓✓ azul</span>
+            <span class="muted" style="font-size:12px">Ticks atualizados pelo webhook: ✓ → ✓✓ → ✓✓ azul</span>
             <button type="button" class="btn btn-send-ghost" id="det-enviar">${ICON_SEND}<span>Enviar mensagem</span></button>
           </div>
         </div>

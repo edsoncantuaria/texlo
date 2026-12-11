@@ -4,7 +4,8 @@ import { createId, resolveUsuario } from '../auth';
 import { createDb } from '../db/client';
 import { templates } from '../db/schema';
 import type { Env } from '../types';
-import { registrarAuditoria } from '../whatsapp/guard';
+import { registrarAuditoria } from '../auditoria';
+import { obterProvider } from '../whatsapp/provider';
 import { validarTemplate } from '../whatsapp/templates';
 
 export const templateRoutes = new Hono<{ Bindings: Env }>();
@@ -71,19 +72,47 @@ templateRoutes.post('/api/templates', async (c) => {
     return c.json({ ok: false, campo: 'nome', erro: 'Já existe um template com este nome.' }, 409);
   }
 
-  const id = createId('tpl');
-  const exemplos =
-    body.exemplos && body.exemplos.length > 0
-      ? body.exemplos
-      : val.variaveis.map((n) => `Exemplo ${n}`);
+  const exemplos = body.exemplos ?? [];
+  if (val.variaveis.length > 0 && exemplos.filter((e) => e.trim()).length < val.variaveis.length) {
+    return c.json(
+      {
+        ok: false,
+        campo: 'corpo',
+        erro: 'Informe um exemplo para cada variável {{n}}; a Meta exige.',
+      },
+      400,
+    );
+  }
 
+  const provider = await obterProvider(c.env, db, user.id);
+  let status: 'aprovado' | 'pendente' | 'rejeitado';
+  try {
+    status = await provider.submeterTemplate({
+      nome,
+      categoria,
+      idioma: 'pt_BR',
+      corpo,
+      exemplos,
+    });
+  } catch (err) {
+    return c.json(
+      {
+        ok: false,
+        code: 'VISTO-META-TEMPLATE',
+        erro: `A Meta recusou o template: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
+      },
+      502,
+    );
+  }
+
+  const id = createId('tpl');
   await db.insert(templates).values({
     id,
     usuarioId: user.id,
     nome,
     categoria,
     idioma: 'pt_BR',
-    status: 'pendente',
+    status,
     corpo,
     exemplosJson: JSON.stringify(exemplos),
     motivoRejeicao: null,
@@ -92,7 +121,7 @@ templateRoutes.post('/api/templates', async (c) => {
   });
 
   await registrarAuditoria(db, user.id, 'template.criado', `Template ${nome} enviado para revisão`);
-  return c.json({ ok: true, id, nome, status: 'pendente' }, 201);
+  return c.json({ ok: true, id, nome, status }, 201);
 });
 
 templateRoutes.post('/api/templates/:id/reenviar', async (c) => {
@@ -110,25 +139,40 @@ templateRoutes.post('/api/templates/:id/reenviar', async (c) => {
   if (!tpl) return c.json({ ok: false, erro: 'Template não encontrado.' }, 404);
 
   const body = (await c.req.json().catch(() => ({}))) as { corpo?: string };
-  const novoCorpo =
-    (body.corpo ?? '').trim() ||
-    'Olá {{1}}, preparamos uma condição especial de {{2}} na Forno Alto hoje.';
+  const novoCorpo = (body.corpo ?? '').trim() || tpl.corpo;
 
   const val = validarTemplate({ nome: tpl.nome, categoria: tpl.categoria, corpo: novoCorpo });
   if (!val.ok) return c.json({ ok: false, erro: val.erro }, 400);
 
+  const provider = await obterProvider(c.env, db, user.id);
+  let status: 'aprovado' | 'pendente' | 'rejeitado';
+  try {
+    await provider.excluirTemplate(tpl.nome);
+    status = await provider.submeterTemplate({
+      nome: tpl.nome,
+      categoria: tpl.categoria,
+      idioma: tpl.idioma,
+      corpo: novoCorpo,
+      exemplos: JSON.parse(tpl.exemplosJson) as string[],
+    });
+  } catch (err) {
+    return c.json(
+      {
+        ok: false,
+        code: 'VISTO-META-TEMPLATE',
+        erro: `A Meta recusou o reenvio: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
+      },
+      502,
+    );
+  }
+
   await db
     .update(templates)
-    .set({
-      corpo: novoCorpo,
-      status: 'pendente',
-      motivoRejeicao: null,
-      atualizadoLabel: dataHojeLabel(),
-    })
+    .set({ corpo: novoCorpo, status, motivoRejeicao: null, atualizadoLabel: dataHojeLabel() })
     .where(eq(templates.id, tpl.id));
 
   await registrarAuditoria(db, user.id, 'template.reenviado', `Template ${tpl.nome} reenviado`);
-  return c.json({ ok: true, status: 'pendente' });
+  return c.json({ ok: true, status });
 });
 
 templateRoutes.post('/api/templates/sincronizar', async (c) => {
@@ -136,18 +180,46 @@ templateRoutes.post('/api/templates/sincronizar', async (c) => {
   const user = await resolveUsuario(c, db);
   if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
 
-  const lista = await db.select().from(templates).where(eq(templates.usuarioId, user.id));
+  const provider = await obterProvider(c.env, db, user.id);
+  let remotos;
+  try {
+    remotos = await provider.listarTemplates();
+  } catch (err) {
+    return c.json(
+      {
+        ok: false,
+        code: 'VISTO-META-TEMPLATE',
+        erro: `Não foi possível consultar a Meta: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
+      },
+      502,
+    );
+  }
+
+  const locais = await db.select().from(templates).where(eq(templates.usuarioId, user.id));
+  let divergencias = 0;
+  for (const local of locais) {
+    const remoto = remotos.find((r) => r.nome === local.nome && r.idioma === local.idioma);
+    if (!remoto || (remoto.status === local.status && !remoto.motivo)) continue;
+    divergencias += 1;
+    await db
+      .update(templates)
+      .set({
+        status: remoto.status,
+        motivoRejeicao: remoto.motivo ?? null,
+        atualizadoLabel: dataHojeLabel(),
+      })
+      .where(eq(templates.id, local.id));
+  }
   await registrarAuditoria(
     db,
     user.id,
     'template.sincronizado',
-    `${lista.length} templates conferidos`,
+    `${locais.length} templates conferidos, ${divergencias} atualizados`,
   );
   return c.json({
     ok: true,
-    total: lista.length,
-    divergencias: 0,
-    modo: 'simulador',
-    mensagem: 'Templates sincronizados com a Meta Cloud API (0 divergências).',
+    total: locais.length,
+    divergencias,
+    mensagem: `Templates sincronizados com a Meta Cloud API (${divergencias} atualizados).`,
   });
 });

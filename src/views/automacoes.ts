@@ -52,7 +52,7 @@ export function renderAutomacoesPage(opts: {
         <div class="flow-node handoff">
           <span class="mono" style="font-size:11px;color:var(--tinta);font-weight:700">4. Transferir para humano</span>
           <strong>Fila da equipe</strong>
-          <p class="muted" style="font-size:13px">Atribui para Mariana, Rafael ou Júlia mantendo todo o histórico.</p>
+          <p class="muted" style="font-size:13px">Atribui para a pessoa responsável mantendo todo o histórico.</p>
         </div>
       </div>
       <div id="aut-extra-list" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"></div>

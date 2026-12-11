@@ -6,11 +6,10 @@ CREATE TABLE IF NOT EXISTS usuarios (
   email TEXT NOT NULL UNIQUE,
   senha_hash TEXT NOT NULL,
   cargo TEXT NOT NULL DEFAULT 'Administradora',
-  iniciais TEXT NOT NULL DEFAULT 'ML',
-  empresa_nome TEXT NOT NULL DEFAULT 'Pizzaria Forno Alto',
-  empresa_desde TEXT NOT NULL DEFAULT '14/03/2026',
-  plano_nome TEXT NOT NULL DEFAULT 'Pro (demo)',
-  is_demo INTEGER NOT NULL DEFAULT 0,
+  iniciais TEXT NOT NULL DEFAULT 'VS',
+  empresa_nome TEXT NOT NULL DEFAULT 'Minha Empresa',
+  empresa_desde TEXT NOT NULL DEFAULT '',
+  plano_nome TEXT NOT NULL DEFAULT 'Essencial',
   criado_em TEXT NOT NULL
 );
 
@@ -40,7 +39,7 @@ CREATE TABLE IF NOT EXISTS contatos (
   opt_in INTEGER NOT NULL DEFAULT 1,
   tags_json TEXT NOT NULL DEFAULT '[]',
   notas_json TEXT NOT NULL DEFAULT '[]',
-  atendente TEXT NOT NULL DEFAULT 'Mariana Lopes',
+  atendente TEXT NOT NULL DEFAULT 'Equipe',
   criado_em TEXT NOT NULL,
   UNIQUE(usuario_id, telefone)
 );
@@ -50,7 +49,7 @@ CREATE TABLE IF NOT EXISTS conversas (
   usuario_id TEXT NOT NULL,
   contato_id TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'aberta',
-  atendente TEXT NOT NULL DEFAULT 'Mariana Lopes',
+  atendente TEXT NOT NULL DEFAULT 'Equipe',
   janela_aberta_em TEXT NOT NULL,
   janela_expira_em TEXT NOT NULL,
   janela_restante_label TEXT NOT NULL DEFAULT '24h00',
@@ -70,7 +69,6 @@ CREATE TABLE IF NOT EXISTS mensagens (
   estado TEXT NOT NULL DEFAULT 'enviada',
   waba_message_id TEXT,
   hora_label TEXT NOT NULL,
-  modo_teste INTEGER NOT NULL DEFAULT 0,
   criada_em TEXT NOT NULL
 );
 
@@ -123,7 +121,7 @@ CREATE TABLE IF NOT EXISTS automacoes (
   condicao TEXT NOT NULL,
   resposta TEXT NOT NULL,
   transferir_humano INTEGER NOT NULL DEFAULT 1,
-  atendente_destino TEXT NOT NULL DEFAULT 'Mariana Lopes',
+  atendente_destino TEXT NOT NULL DEFAULT 'Equipe',
   ativa INTEGER NOT NULL DEFAULT 1,
   ordem INTEGER NOT NULL DEFAULT 1,
   criada_em TEXT NOT NULL
@@ -166,36 +164,15 @@ CREATE TABLE IF NOT EXISTS eventos (
 CREATE TABLE IF NOT EXISTS configuracoes (
   id TEXT PRIMARY KEY,
   usuario_id TEXT NOT NULL UNIQUE,
-  app_id TEXT NOT NULL DEFAULT '104928374650192',
-  phone_number_id TEXT NOT NULL DEFAULT '1092837465001',
-  numero_conectado TEXT NOT NULL DEFAULT '+55 (11) 98765-0000',
-  nome_exibicao TEXT NOT NULL DEFAULT 'Forno Alto',
-  verificado INTEGER NOT NULL DEFAULT 1,
-  numero_simulado TEXT NOT NULL DEFAULT '+55 (11) 90000-0000',
-  token_mascarado TEXT NOT NULL DEFAULT 'EAAB_exemplo…9f2c',
-  token_exemplo_completo TEXT NOT NULL DEFAULT 'EAAB_exemplo_demo_nao_usar_em_prod_9f2c',
-  webhook_url TEXT NOT NULL DEFAULT 'https://visto.exemplo.app/webhooks/whatsapp',
-  webhook_segredo_mascarado TEXT NOT NULL DEFAULT 'whsec_exemplo…4a1d',
-  webhook_segredo_completo TEXT NOT NULL DEFAULT 'whsec_exemplo_demo_visto_4a1d',
-  passo_atual INTEGER NOT NULL DEFAULT 3,
-  passos_json TEXT NOT NULL DEFAULT '{"1":"feito","2":"feito","3":"atual","4":"bloqueado"}',
-  fora_horario_ativo INTEGER NOT NULL DEFAULT 1,
-  fora_horario_inicio TEXT NOT NULL DEFAULT '17:00',
-  fora_horario_fim TEXT NOT NULL DEFAULT '23:30',
-  fora_horario_msg TEXT NOT NULL DEFAULT 'Olá! A Pizzaria Forno Alto atende de terça a domingo, das 17h às 23h30. Deixe sua mensagem que responderemos assim que abrirmos o forno.',
-  modo_ambiente TEXT NOT NULL DEFAULT 'teste',
+  phone_number_id TEXT NOT NULL DEFAULT '',
+  numero_conectado TEXT NOT NULL DEFAULT '',
+  nome_exibicao TEXT NOT NULL DEFAULT '',
+  verificado INTEGER NOT NULL DEFAULT 0,
+  fora_horario_ativo INTEGER NOT NULL DEFAULT 0,
+  fora_horario_inicio TEXT NOT NULL DEFAULT '08:00',
+  fora_horario_fim TEXT NOT NULL DEFAULT '18:00',
+  fora_horario_msg TEXT NOT NULL DEFAULT 'Olá! No momento estamos fora do horário de atendimento. Deixe sua mensagem e responderemos assim que possível.',
   atualizado_em TEXT NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS metricas_diarias (
-  id TEXT PRIMARY KEY,
-  usuario_id TEXT NOT NULL,
-  dia_label TEXT NOT NULL,
-  data_iso TEXT NOT NULL,
-  enviadas INTEGER NOT NULL DEFAULT 0,
-  entregues INTEGER NOT NULL DEFAULT 0,
-  lidas INTEGER NOT NULL DEFAULT 0,
-  respondidas INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS rate_limits (
@@ -209,4 +186,3 @@ CREATE INDEX IF NOT EXISTS idx_mensagens_conversa ON mensagens(conversa_id);
 CREATE INDEX IF NOT EXISTS idx_templates_usuario ON templates(usuario_id);
 CREATE INDEX IF NOT EXISTS idx_campanhas_usuario ON campanhas(usuario_id);
 CREATE INDEX IF NOT EXISTS idx_webhook_events_usuario ON webhook_events(usuario_id);
-CREATE INDEX IF NOT EXISTS idx_metricas_diarias_usuario ON metricas_diarias(usuario_id);

@@ -1,15 +1,14 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
-import { createId, loadConfiguracao, resolveUsuario } from '../auth';
+import { createId, resolveUsuario } from '../auth';
 import { createDb } from '../db/client';
 import { campanhaDestinatarios, campanhas, contatos, templates } from '../db/schema';
 import type { Env } from '../types';
-import {
-  calcularCustoDemoCampanha,
-  filtrarContatosOptIn,
-  validarAgendamentoCampanha,
-} from '../whatsapp/campanhas';
-import { exigirModoTesteOuRegistrar, registrarAuditoria } from '../whatsapp/guard';
+import { registrarAuditoria } from '../auditoria';
+import { dispararLote } from '../whatsapp/campanha-envio';
+import { filtrarContatosOptIn, validarAgendamentoCampanha } from '../whatsapp/campanhas';
+import { obterProvider } from '../whatsapp/provider';
+import { extrairVariaveisTemplate } from '../whatsapp/templates';
 
 export const campanhaRoutes = new Hono<{ Bindings: Env }>();
 
@@ -52,21 +51,10 @@ campanhaRoutes.post('/api/campanhas', async (c) => {
   const user = await resolveUsuario(c, db);
   if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
 
-  const cfg = await loadConfiguracao(db, user.id);
-  const guard = await exigirModoTesteOuRegistrar(
-    db,
-    c.env,
-    user.id,
-    'Agendamento de campanha',
-    cfg.modoAmbiente,
-  );
-  if (!guard.allowed) return c.json({ ok: false, code: guard.code, erro: guard.message }, 403);
-
   const body = (await c.req.json().catch(() => ({}))) as {
     nome?: string;
     templateNome?: string;
     listaNome?: string;
-    destinatariosEstimados?: number;
     agendadaPara?: string;
     dispararAgora?: boolean;
   };
@@ -81,10 +69,12 @@ campanhaRoutes.post('/api/campanhas', async (c) => {
 
   const cts = await db.select().from(contatos).where(eq(contatos.usuarioId, user.id));
   const elegiveis = filtrarContatosOptIn(cts);
-  const qtdDest = Math.max(
-    elegiveis.length,
-    Number(body.destinatariosEstimados ?? elegiveis.length),
-  );
+  if (extrairVariaveisTemplate(tpl.corpo).length > 0) {
+    return c.json(
+      { ok: false, erro: 'Campanhas aceitam apenas templates sem variáveis ({{n}}).' },
+      400,
+    );
+  }
 
   const val = validarAgendamentoCampanha({
     nome: body.nome ?? '',
@@ -97,45 +87,44 @@ campanhaRoutes.post('/api/campanhas', async (c) => {
   const id = createId('camp');
   const nowIso = new Date().toISOString();
   const disparar = Boolean(body.dispararAgora);
-  const entregues = disparar ? Math.max(1, Math.round(qtdDest * 0.98)) : 0;
-  const lidas = disparar ? Math.round(entregues * 0.8) : 0;
-  const respondidas = disparar ? Math.round(lidas * 0.22) : 0;
+  const provider = disparar ? await obterProvider(c.env, db, user.id) : null;
 
   await db.insert(campanhas).values({
     id,
     usuarioId: user.id,
     nome: body.nome!.trim(),
     templateNome: tpl.nome,
-    listaNome: (body.listaNome ?? 'Clientes com opt-in').trim(),
-    status: disparar ? 'concluida' : 'agendada',
+    listaNome: (body.listaNome ?? 'Contatos com opt-in').trim(),
+    status: 'agendada',
     agendadaPara: body.agendadaPara!.trim(),
-    destinatariosQtd: qtdDest,
-    enviadas: disparar ? qtdDest : 0,
-    entregues,
-    lidas,
-    respondidas,
+    destinatariosQtd: elegiveis.length,
+    enviadas: 0,
+    entregues: 0,
+    lidas: 0,
+    respondidas: 0,
     criadaEm: nowIso,
   });
 
-  for (const ct of elegiveis) {
-    await db.insert(campanhaDestinatarios).values({
-      id: createId('cd'),
-      campanhaId: id,
-      contatoId: ct.id,
-      telefone: ct.telefone,
-      status: disparar ? 'enviada' : 'pendente',
-      wabaMessageId: disparar ? `wamid.camp.${createId('m')}` : null,
-      enviadoEm: disparar ? nowIso : null,
-    });
+  const linhas = elegiveis.map((ct) => ({
+    id: createId('cd'),
+    campanhaId: id,
+    contatoId: ct.id,
+    telefone: ct.telefone,
+    status: 'pendente',
+  }));
+  // O D1 aceita até 100 parâmetros por consulta; cada linha usa menos de 8.
+  for (let i = 0; i < linhas.length; i += 12) {
+    await db.insert(campanhaDestinatarios).values(linhas.slice(i, i + 12));
   }
 
-  const custo = calcularCustoDemoCampanha(qtdDest);
   await registrarAuditoria(db, user.id, 'campanha.criada', `Campanha ${body.nome} criada`, {
     destinatariosOptIn: elegiveis.length,
-    custoDemo: custo.custoFormatado,
   });
 
-  return c.json({ ok: true, id, status: disparar ? 'concluida' : 'agendada', custo }, 201);
+  if (provider) await dispararLote(db, provider, id);
+  const status = (await db.select().from(campanhas).where(eq(campanhas.id, id)).limit(1))[0]
+    ?.status;
+  return c.json({ ok: true, id, status, agendadaPara: body.agendadaPara!.trim() }, 201);
 });
 
 campanhaRoutes.post('/api/campanhas/:id/cancelar', async (c) => {

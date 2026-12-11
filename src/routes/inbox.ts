@@ -1,12 +1,12 @@
 import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
-import { createId, loadConfiguracao, resolveUsuario } from '../auth';
+import { registrarAuditoria } from '../auditoria';
+import { createId, resolveUsuario } from '../auth';
 import { createDb } from '../db/client';
 import { contatos, conversas, mensagens, templates } from '../db/schema';
 import type { Env, MensagemTipo } from '../types';
-import { exigirModoTesteOuRegistrar } from '../whatsapp/guard';
 import { validarEnvioNaJanela } from '../whatsapp/janela';
-import { criarWhatsAppProvider } from '../whatsapp/meta-client';
+import { obterProvider } from '../whatsapp/provider';
 import { preencherVariaveisTemplate } from '../whatsapp/templates';
 import { carregarConversasCompletas } from './inbox-queries';
 
@@ -47,7 +47,6 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
     texto?: string;
     templateId?: string;
     variaveis?: string[];
-    midia?: string;
     botoes?: string[];
   };
   const tipo: MensagemTipo = body.tipo ?? 'texto';
@@ -69,21 +68,21 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
       metaJson: JSON.stringify({ autor: user.nome }),
       estado: 'lida',
       horaLabel: horaAgora(),
-      modoTeste: 0,
       criadaEm: nowIso,
     });
     return c.json({ ok: true, id }, 201);
   }
 
-  const cfg = await loadConfiguracao(db, user.id);
-  const guard = await exigirModoTesteOuRegistrar(
-    db,
-    c.env,
-    user.id,
-    'Envio de mensagem na conversa',
-    cfg.modoAmbiente,
-  );
-  if (!guard.allowed) return c.json({ ok: false, code: guard.code, erro: guard.message }, 403);
+  if (tipo === 'midia') {
+    return c.json(
+      {
+        ok: false,
+        code: 'VISTO-MIDIA-NAO-SUPORTADA',
+        erro: 'O envio de mídia ainda não é suportado. Use texto, template, botões ou lista.',
+      },
+      422,
+    );
+  }
 
   const janelaVal = validarEnvioNaJanela(tipo, conv.janelaExpiraEm);
   if (!janelaVal.ok) {
@@ -92,6 +91,8 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
 
   let corpoFinal = (body.texto ?? '').trim();
   let templateNome: string | undefined;
+  let templateIdioma: string | undefined;
+  let variaveisEnvio: string[] | undefined;
   const meta: Record<string, unknown> = {};
 
   if (tipo === 'template') {
@@ -105,31 +106,41 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
     if (!tpl || tpl.status !== 'aprovado') {
       return c.json({ ok: false, erro: 'Selecione um template aprovado pela Meta.' }, 400);
     }
-    const vars = body.variaveis ?? (JSON.parse(tpl.exemplosJson) as string[]);
+    const vars = body.variaveis ?? [];
     const preenchido = preencherVariaveisTemplate(tpl.corpo, vars);
     if (!preenchido.ok) return c.json({ ok: false, erro: preenchido.erro }, 400);
     corpoFinal = preenchido.texto;
     templateNome = tpl.nome;
+    templateIdioma = tpl.idioma;
+    variaveisEnvio = vars;
   } else if (!corpoFinal || corpoFinal.length > 4096) {
     return c.json({ ok: false, erro: 'A mensagem deve ter entre 1 e 4096 caracteres.' }, 400);
   }
 
-  if (tipo === 'midia' && body.midia) meta.midia = body.midia;
-  if ((tipo === 'botoes' || tipo === 'lista') && body.botoes?.length) {
-    meta.botoes = body.botoes.slice(0, 3);
+  if (tipo === 'botoes' || tipo === 'lista') {
+    const opcoes = (body.botoes ?? []).map((o) => o.trim()).filter(Boolean);
+    if (opcoes.length === 0) {
+      return c.json({ ok: false, erro: 'Informe ao menos uma opção para a mensagem.' }, 400);
+    }
+    meta.botoes = opcoes.slice(0, tipo === 'botoes' ? 3 : 10);
   }
 
-  const provider = criarWhatsAppProvider({
-    phoneNumberId: c.env.META_PHONE_NUMBER_ID,
-    accessToken: c.env.META_ACCESS_TOKEN,
-    numeroSimulado: cfg.numeroSimulado,
-  });
+  const contato = (
+    await db.select().from(contatos).where(eq(contatos.id, conv.contatoId)).limit(1)
+  )[0];
+  if (!contato) return c.json({ ok: false, erro: 'Contato não encontrado.' }, 404);
+
+  const provider = await obterProvider(c.env, db, user.id);
   const envio = await provider.enviar({
-    para: cfg.numeroSimulado,
+    para: contato.telefone,
     tipo,
     corpo: corpoFinal,
     templateNome,
+    templateIdioma,
+    variaveis: variaveisEnvio,
+    botoes: meta.botoes as string[] | undefined,
   });
+  if (!envio.ok) meta.erro = envio.erro;
 
   const msgId = createId('msg');
   await db.insert(mensagens).values({
@@ -141,11 +152,13 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
     corpo: corpoFinal,
     metaJson: JSON.stringify(meta),
     estado: envio.estadoInicial,
-    wabaMessageId: envio.wabaMessageId,
+    wabaMessageId: envio.wabaMessageId || null,
     horaLabel: horaAgora(),
-    modoTeste: 1,
     criadaEm: nowIso,
   });
+  if (!envio.ok) {
+    return c.json({ ok: false, id: msgId, code: 'VISTO-META-ENVIO', erro: envio.erro }, 502);
+  }
 
   if (conv.status === 'aguardando') {
     await db
@@ -160,20 +173,27 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
   );
 });
 
-inboxRoutes.patch('/api/mensagens/:id/estado', async (c) => {
+inboxRoutes.patch('/api/contatos/:id/opt-in', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
   if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
-  const id = c.req.param('id');
-  const body = (await c.req.json().catch(() => ({}))) as { estado?: string };
-  if (!['enviada', 'entregue', 'lida', 'falha'].includes(body.estado ?? '')) {
-    return c.json({ ok: false, erro: 'Estado inválido.' }, 400);
+  const body = (await c.req.json().catch(() => ({}))) as { optIn?: unknown };
+  if (typeof body.optIn !== 'boolean') {
+    return c.json({ ok: false, erro: 'Informe optIn como verdadeiro ou falso.' }, 400);
   }
-  await db
-    .update(mensagens)
-    .set({ estado: body.estado! })
-    .where(and(eq(mensagens.id, id), eq(mensagens.usuarioId, user.id)));
-  return c.json({ ok: true });
+  const alterados = await db
+    .update(contatos)
+    .set({ optIn: body.optIn ? 1 : 0 })
+    .where(and(eq(contatos.id, c.req.param('id')), eq(contatos.usuarioId, user.id)))
+    .returning({ id: contatos.id });
+  if (!alterados[0]) return c.json({ ok: false, erro: 'Contato não encontrado.' }, 404);
+  await registrarAuditoria(
+    db,
+    user.id,
+    body.optIn ? 'contato.opt_in' : 'contato.opt_out',
+    `Opt-in de campanhas alterado no contato ${alterados[0].id}`,
+  );
+  return c.json({ ok: true, optIn: body.optIn });
 });
 
 inboxRoutes.patch('/api/conversas/:id', async (c) => {
@@ -184,7 +204,6 @@ inboxRoutes.patch('/api/conversas/:id', async (c) => {
   const body = (await c.req.json().catch(() => ({}))) as {
     status?: string;
     atendente?: string;
-    expirarJanela?: boolean;
   };
   const updates: Partial<typeof conversas.$inferInsert> = {
     atualizadaEm: new Date().toISOString(),
@@ -193,12 +212,6 @@ inboxRoutes.patch('/api/conversas/:id', async (c) => {
     updates.status = body.status;
   }
   if (body.atendente?.trim()) updates.atendente = body.atendente.trim();
-  if (body.expirarJanela && (c.env.APP_ENV ?? '') === 'test') {
-    updates.janelaExpiraEm = new Date(Date.now() - 60_000).toISOString();
-    updates.janelaRestanteLabel = '00h00';
-    updates.janelaPct = 0;
-    updates.janelaUrgente = 1;
-  }
   await db
     .update(conversas)
     .set(updates)

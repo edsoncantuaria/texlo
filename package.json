@@ -2,7 +2,7 @@
   "name": "visto",
   "version": "1.0.0",
   "private": true,
-  "description": "Visto — starter reutilizável da WhatsApp Cloud API (Meta) com inbox multiatendente, templates, campanhas com opt-in, automações e guard de produção em Cloudflare Workers + D1",
+  "description": "Visto — starter reutilizável da WhatsApp Cloud API (Meta) com inbox multiatendente, templates, campanhas com opt-in, automações e webhook assinado em Cloudflare Workers + D1",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --port 8789",

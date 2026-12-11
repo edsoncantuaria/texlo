@@ -108,30 +108,6 @@
     if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
   };
 
-  V.getModo = () => document.body.dataset.modo || 'teste';
-  V.isProducao = () => V.getModo() === 'producao';
-
-  V.aplicarModoUI = (modo) => {
-    document.body.dataset.modo = modo;
-    document.querySelectorAll('.mode-switch .mode-test').forEach((b) => b.classList.toggle('active', modo === 'teste'));
-    document.querySelectorAll('.mode-switch .mode-prod').forEach((b) => b.classList.toggle('active', modo === 'producao'));
-    document.querySelectorAll('.guard-banner').forEach((b) => b.classList.toggle('show', modo === 'producao'));
-  };
-
-  V.setModo = async (modo) => {
-    V.aplicarModoUI(modo);
-    await V.api('/api/configuracoes/ambiente', { method: 'POST', body: JSON.stringify({ modo }) });
-    document.dispatchEvent(new CustomEvent('visto:modo', { detail: { modo } }));
-  };
-
-  V.exigirModoTeste = (acaoDesc) => {
-    if (!V.isProducao()) return true;
-    const msgEl = document.getElementById('guard-acao-desc');
-    if (msgEl) msgEl.textContent = acaoDesc || 'Esta operação';
-    V.abrirModal('modal-guard');
-    return false;
-  };
-
   V.checkTableOverflow = () => {
     document.querySelectorAll('.table-wrap').forEach((wrap) => {
       const ov = wrap.scrollWidth > wrap.clientWidth + 1;
@@ -222,35 +198,6 @@
   });
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('[data-set-modo="teste"]').forEach((b) =>
-      b.addEventListener('click', () => {
-        V.setModo('teste');
-        V.toast('Modo teste ativo — número simulado +55 (11) 90000-0000.');
-      }),
-    );
-    document.querySelectorAll('[data-set-modo="producao"]').forEach((b) =>
-      b.addEventListener('click', () => {
-        if (!V.isProducao()) V.abrirModal('modal-prod');
-      }),
-    );
-    const confirmProd = document.getElementById('confirm-prod');
-    if (confirmProd) {
-      confirmProd.addEventListener('click', () => {
-        V.fecharModal('modal-prod');
-        V.setModo('producao');
-        V.toast('Guard de produção ativado — envios bloqueados.', 'err');
-      });
-    }
-    ['btn-voltar-teste-banner', 'guard-voltar-teste'].forEach((id) => {
-      const btn = document.getElementById(id);
-      if (btn) {
-        btn.addEventListener('click', () => {
-          V.fecharModal('modal-guard');
-          V.setModo('teste');
-          V.toast('Modo teste restaurado.');
-        });
-      }
-    });
     const btnLogout = document.getElementById('btn-logout');
     if (btnLogout) {
       btnLogout.addEventListener('click', async () => {
@@ -258,7 +205,6 @@
         location.href = '/entrar';
       });
     }
-    V.aplicarModoUI(V.getModo());
     requestAnimationFrame(() => {
       V.checkTableOverflow();
       V.initJanelaDiscreta();

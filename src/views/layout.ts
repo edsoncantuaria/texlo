@@ -80,7 +80,7 @@ export function renderAppShell(opts: {
   <link rel="stylesheet" href="/css/visto.css">
   <link rel="stylesheet" href="/css/visto-app.css">
 </head>
-<body data-modo="${escHtml(config.modoAmbiente)}"${extraBodyAttrs ? ` ${extraBodyAttrs}` : ''}>
+<body data-usuario="${escHtml(usuario.nome)}"${extraBodyAttrs ? ` ${extraBodyAttrs}` : ''}>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="sidebar-head">
@@ -127,23 +127,13 @@ export function renderAppShell(opts: {
       <header class="topbar">
         <div class="topbar-left">
           <span class="topbar-title">${escHtml(titulo)}</span>
-          <span class="num-pill" title="Número conectado (modo teste)">
+          <span class="num-pill" title="Número conectado">
             <span class="num-dot" aria-hidden="true"></span>
-            <span>${escHtml(config.nomeExibicao)}</span>
+            <span>${escHtml(config.nomeExibicao || 'Número não conectado')}</span>
             <span class="mono muted">${escHtml(config.numeroConectado)}</span>
           </span>
         </div>
-        <div class="topbar-right">
-          <div class="mode-switch" role="group" aria-label="Ambiente de operação">
-            <button type="button" class="mode-test${config.modoAmbiente === 'teste' ? ' active' : ''}" data-set-modo="teste">Teste</button>
-            <button type="button" class="mode-prod${config.modoAmbiente === 'producao' ? ' active' : ''}" data-set-modo="producao">Produção</button>
-          </div>
-        </div>
       </header>
-      <div class="guard-banner${config.modoAmbiente === 'producao' ? ' show' : ''}" id="visto-guard">
-        <span>Modo produção ativo sem credenciais reais da Meta. Envios, disparos e alterações estão bloqueados pelo guard.</span>
-        <button type="button" class="btn btn-sm" id="btn-voltar-teste-banner">Voltar para teste</button>
-      </div>
       ${bodyHtml}
     </div>
   </div>
@@ -157,35 +147,6 @@ export function renderAppShell(opts: {
       )
       .join('')}
   </nav>
-
-  <div class="modal-scrim" id="modal-prod" role="dialog" aria-modal="true" aria-labelledby="modal-prod-t">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="modal-prod-t">Ativar modo produção?</h2>
-        <button type="button" class="btn btn-ghost btn-sm" data-close-modal>Fechar</button>
-      </div>
-      <p class="muted">Este ambiente está travado em sandbox (<span class="mono">APP_ENV=test</span>) sem token real da WhatsApp Cloud API. Ao ativar produção, o guard bloqueia qualquer envio ou disparo real.</p>
-      <div class="modal-foot">
-        <button type="button" class="btn" data-close-modal>Cancelar</button>
-        <button type="button" class="btn btn-danger" id="confirm-prod">Ativar produção (guard)</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-scrim" id="modal-guard" role="dialog" aria-modal="true" aria-labelledby="modal-guard-t">
-    <div class="modal">
-      <div class="modal-head">
-        <h2 id="modal-guard-t">Envio bloqueado em produção</h2>
-        <button type="button" class="btn btn-ghost btn-sm" data-close-modal>Fechar</button>
-      </div>
-      <p><strong id="guard-acao-desc">Esta operação</strong> foi interrompida porque o console está em modo produção sem número verificado e token ativo da Meta.</p>
-      <p class="muted">Volte ao modo teste para simular com o número <span class="mono">${escHtml(config.numeroSimulado)}</span> ou configure credenciais em Configurações.</p>
-      <div class="modal-foot">
-        <button type="button" class="btn" data-close-modal>Continuar bloqueado</button>
-        <button type="button" class="btn btn-primary" id="guard-voltar-teste">Voltar para modo teste</button>
-      </div>
-    </div>
-  </div>
 
   <script src="/js/visto.js"></script>
   ${scriptSrc ? `<script src="${scriptSrc}"></script>` : ''}

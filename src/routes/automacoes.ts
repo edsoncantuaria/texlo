@@ -5,7 +5,7 @@ import { createDb } from '../db/client';
 import { automacoes, configuracoes, respostasRapidas } from '../db/schema';
 import type { Env } from '../types';
 import { parseHoraParaMinutos } from '../whatsapp/automacoes';
-import { registrarAuditoria } from '../whatsapp/guard';
+import { registrarAuditoria } from '../auditoria';
 
 export const automacaoRoutes = new Hono<{ Bindings: Env }>();
 
@@ -24,7 +24,7 @@ automacaoRoutes.get('/api/automacoes', async (c) => {
     .from(respostasRapidas)
     .where(eq(respostasRapidas.usuarioId, user.id))
     .orderBy(desc(respostasRapidas.criadaEm));
-  const cfg = await loadConfiguracao(db, user.id);
+  const cfg = await loadConfiguracao(db, user.id, c.env);
 
   return c.json({
     ok: true,
@@ -76,7 +76,7 @@ automacaoRoutes.post('/api/automacoes', async (c) => {
     condicao: (body.condicao ?? 'Conversa na janela de 24h').trim(),
     resposta: body.resposta.trim(),
     transferirHumano: body.transferirHumano === false ? 0 : 1,
-    atendenteDestino: (body.atendenteDestino ?? 'Mariana Lopes').trim(),
+    atendenteDestino: (body.atendenteDestino ?? user.nome).trim(),
     ativa: 1,
     ordem: 10,
     criadaEm: new Date().toISOString(),

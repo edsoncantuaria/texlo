@@ -22,8 +22,8 @@ export function renderLandingSecoesInferiores(): string {
             <p class="muted">Campanhas exigem lista com consentimento explícito registrado e template aprovado pela Meta.</p>
           </div>
           <div class="card-soft">
-            <h3 style="margin-bottom:6px">Sem envio real em modo teste</h3>
-            <p class="muted">Com <span class="mono">APP_ENV=test</span> todas as mensagens vão para o número simulado e o guard bloqueia produção.</p>
+            <h3 style="margin-bottom:6px">Credenciais só no ambiente</h3>
+            <p class="muted">Token, segredo do app e token do webhook ficam em variáveis do Worker, nunca no banco nem no navegador.</p>
           </div>
         </div>
       </div>
@@ -68,12 +68,12 @@ export function renderLandingSecoesInferiores(): string {
             <p>Na WhatsApp Cloud API, mensagens de texto livre só podem ser enviadas até 24 horas após a última mensagem do cliente. Depois disso, o envio exige um template aprovado pela Meta — por isso o Visto mostra o fio do tempo restante sob o nome do contato.</p>
           </details>
           <details class="faq-item">
-            <summary>O modo teste envia mensagens para celulares reais?<span>+</span></summary>
-            <p>Não. Em modo teste todas as mensagens vão para o número simulado <span class="mono">+55 (11) 90000-0000</span> com selo TESTE. Se alguém alternar para produção sem credenciais reais, o guard bloqueia a operação no servidor e na interface.</p>
+            <summary>As mensagens saem pelo número oficial da Meta?<span>+</span></summary>
+            <p>Sim. Todo envio passa pela WhatsApp Cloud API oficial com o número e o token configurados no seu Worker. Sem credenciais, o Visto recusa o envio com um erro claro em vez de fingir que enviou.</p>
           </details>
           <details class="faq-item">
             <summary>Como outros projetos reaproveitam o Visto?<span>+</span></summary>
-            <p>O starter expõe o mesmo contrato de webhook assinado (HMAC-SHA256), cliente Meta com simulador e gestão de templates para ser plugado em bots de atendimento ou plataformas de integração.</p>
+            <p>O starter expõe o mesmo contrato de webhook assinado (HMAC-SHA256), cliente da Cloud API e gestão de templates para ser plugado em bots de atendimento ou plataformas de integração.</p>
           </details>
         </div>
       </div>

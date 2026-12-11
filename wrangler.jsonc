@@ -8,17 +8,16 @@
     "directory": "./public",
     "binding": "ASSETS"
   },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "visto-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Antes do primeiro deploy: rode `npx wrangler d1 create visto-db` e adicione aqui
+      // a linha "database_id" com o id que o comando imprimir (passo a passo no README).
       "migrations_dir": "drizzle"
     }
-  ],
-  "vars": {
-    "APP_URL": "http://127.0.0.1:8789",
-    "APP_ENV": "test",
-    "WHATSAPP_MODE": "test"
-  }
+  ]
 }

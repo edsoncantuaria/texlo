@@ -1,8 +1,8 @@
-import { and, eq } from 'drizzle-orm';
-import { createId, gerarIniciais, timingSafeEqual } from '../auth';
+import { eq } from 'drizzle-orm';
+import { createId, timingSafeEqual } from '../auth';
 import type { AppDb } from '../db/client';
-import { contatos, conversas, mensagens, templates, webhookEvents } from '../db/schema';
-import { novaJanela24h } from './janela';
+import { webhookEvents } from '../db/schema';
+import { aplicarEfeitoWebhook, horaAtualLabel } from './webhook-efeitos';
 
 export async function assinarHmacSha256(payloadBruto: string, segredo: string): Promise<string> {
   const key = await crypto.subtle.importKey(
@@ -21,31 +21,16 @@ export async function verificarAssinaturaWebhook(opts: {
   payloadBruto: string;
   assinaturaHeader: string | null;
   segredo: string | null;
-  isSimuladorLocal?: boolean;
-  timestampHeader?: string | null;
-  agoraMs?: number;
 }): Promise<{ ok: boolean; motivo?: string }> {
-  const { payloadBruto, assinaturaHeader, segredo, isSimuladorLocal, timestampHeader } = opts;
-  const agoraMs = opts.agoraMs ?? Date.now();
-
-  if (timestampHeader) {
-    const ts = Number(timestampHeader);
-    if (!Number.isFinite(ts) || Math.abs(agoraMs - ts * 1000) > 5 * 60_000) {
-      return { ok: false, motivo: 'Timestamp do webhook fora da tolerância de 5 minutos.' };
-    }
-  }
-
+  const { payloadBruto, assinaturaHeader, segredo } = opts;
   if (!segredo || segredo.trim() === '') {
-    if (isSimuladorLocal) return { ok: true };
-    return { ok: false, motivo: 'Segredo de webhook não configurado.' };
+    return { ok: false, motivo: 'META_APP_SECRET não configurado.' };
   }
-
   if (!assinaturaHeader || !assinaturaHeader.startsWith('sha256=')) {
     return { ok: false, motivo: 'Cabeçalho X-Hub-Signature-256 ausente ou malformado.' };
   }
-
-  const esperada = await assinarHmacSha256(payloadBruto, segredo);
-  if (!timingSafeEqual(assinaturaHeader, esperada)) {
+  const esperada = await assinarHmacSha256(payloadBruto, segredo.trim());
+  if (!timingSafeEqual(assinaturaHeader.toLowerCase(), esperada)) {
     return { ok: false, motivo: 'Assinatura HMAC-SHA256 inválida.' };
   }
   return { ok: true };
@@ -61,19 +46,6 @@ export interface WebhookPayloadEntrada {
   status?: 'sent' | 'delivered' | 'read' | 'failed' | 'aprovado' | 'pendente' | 'rejeitado';
   template?: string;
   motivo?: string;
-  simulacao?: boolean;
-}
-
-function mapStatusMeta(status?: string): 'enviada' | 'entregue' | 'lida' | 'falha' {
-  if (status === 'read') return 'lida';
-  if (status === 'delivered') return 'entregue';
-  if (status === 'failed') return 'falha';
-  return 'enviada';
-}
-
-function horaAtualLabel(): string {
-  const d = new Date();
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
 export async function processarEventoWebhook(
@@ -106,6 +78,7 @@ export async function processarEventoWebhook(
     }
   }
 
+  const inicioMs = Date.now();
   const nowIso = new Date().toISOString();
   const efeito = await aplicarEfeitoWebhook(db, usuarioId, payload, nowIso);
 
@@ -127,18 +100,18 @@ export async function processarEventoWebhook(
     return { eventoId: opts.reprocessarEventoId, duplicado: false, statusHttp: 200, efeito };
   }
 
-  const eventoId = `evt-${Math.floor(1000 + Math.random() * 9000)}`;
+  const eventoId = createId('evt');
   const tipoLabel = payload.status ? `${payload.event} (${payload.status})` : payload.event;
   await db.insert(webhookEvents).values({
     id: eventoId,
     usuarioId,
     eventoExternoId: externoId,
     tipo: tipoLabel,
-    origem: opts.origem ?? (payload.simulacao ? 'Simulador Visto' : 'Meta Cloud API'),
+    origem: opts.origem ?? 'Meta Cloud API',
     payloadJson: JSON.stringify(payload),
     statusHttp: 200,
     tentativas: 1,
-    latenciaMs: 68,
+    latenciaMs: Date.now() - inicioMs,
     horaLabel: horaAtualLabel(),
     processadoEm: nowIso,
     idempotencyKey: idempKey,
@@ -146,104 +119,4 @@ export async function processarEventoWebhook(
   });
 
   return { eventoId, duplicado: false, statusHttp: 200, efeito };
-}
-
-async function aplicarEfeitoWebhook(
-  db: AppDb,
-  usuarioId: string,
-  payload: WebhookPayloadEntrada,
-  nowIso: string,
-): Promise<string> {
-  if (payload.event === 'messages.status' && payload.message_id) {
-    const novoEstado = mapStatusMeta(payload.status);
-    await db
-      .update(mensagens)
-      .set({ estado: novoEstado })
-      .where(
-        and(eq(mensagens.usuarioId, usuarioId), eq(mensagens.wabaMessageId, payload.message_id)),
-      );
-    return `Estado da mensagem ${payload.message_id} atualizado para ${novoEstado}.`;
-  }
-
-  if (payload.event === 'template.status_update' && payload.template && payload.status) {
-    await db
-      .update(templates)
-      .set({ status: payload.status, motivoRejeicao: payload.motivo ?? null })
-      .where(and(eq(templates.usuarioId, usuarioId), eq(templates.nome, payload.template)));
-    return `Template ${payload.template} atualizado para ${payload.status}.`;
-  }
-
-  if (payload.event === 'messages.inbound' && payload.from && payload.text) {
-    const existenteContato = await db
-      .select()
-      .from(contatos)
-      .where(and(eq(contatos.usuarioId, usuarioId), eq(contatos.telefone, payload.from)))
-      .limit(1);
-
-    let contatoId = existenteContato[0]?.id;
-    if (!contatoId) {
-      contatoId = createId('ct');
-      const nome = payload.name?.trim() || `Contato ${payload.from.slice(-4)}`;
-      await db.insert(contatos).values({
-        id: contatoId,
-        usuarioId,
-        nome,
-        iniciais: gerarIniciais(nome),
-        telefone: payload.from,
-        optIn: 1,
-        tagsJson: '["Inbound"]',
-        notasJson: '[]',
-        atendente: 'Mariana Lopes',
-        criadoEm: nowIso,
-      });
-    }
-
-    const existenteConv = await db
-      .select()
-      .from(conversas)
-      .where(and(eq(conversas.usuarioId, usuarioId), eq(conversas.contatoId, contatoId)))
-      .limit(1);
-
-    const janela = novaJanela24h();
-    let conversaId = existenteConv[0]?.id;
-    if (!conversaId) {
-      conversaId = createId('conv');
-      await db.insert(conversas).values({
-        id: conversaId,
-        usuarioId,
-        contatoId,
-        status: 'aberta',
-        atendente: 'Mariana Lopes',
-        ...janela,
-        atualizadaEm: nowIso,
-      });
-    } else {
-      await db
-        .update(conversas)
-        .set({
-          status: existenteConv[0]?.status === 'resolvida' ? 'aberta' : existenteConv[0]?.status,
-          ...janela,
-          atualizadaEm: nowIso,
-        })
-        .where(eq(conversas.id, conversaId));
-    }
-
-    await db.insert(mensagens).values({
-      id: createId('msg'),
-      conversaId,
-      usuarioId,
-      direcao: 'entrada',
-      tipo: 'texto',
-      corpo: payload.text,
-      metaJson: '{}',
-      estado: 'lida',
-      wabaMessageId: payload.message_id ?? createId('wamid'),
-      horaLabel: horaAtualLabel(),
-      modoTeste: payload.simulacao ? 1 : 0,
-      criadaEm: nowIso,
-    });
-    return `Mensagem de entrada registrada na conversa ${conversaId} (janela de 24h renovada).`;
-  }
-
-  return 'Evento registrado.';
 }

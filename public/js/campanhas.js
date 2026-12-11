@@ -5,26 +5,34 @@
 
   let campanhas = [];
   let cancelarAlvoId = '';
+  let optInCount = 0;
 
   async function carregar() {
     const [rC, rT] = await Promise.all([V.api('/api/campanhas'), V.api('/api/templates')]);
-    if (rC.ok) campanhas = rC.campanhas || [];
+    if (rC.ok) {
+      campanhas = rC.campanhas || [];
+      optInCount = rC.optInCount || 0;
+      const lista = document.getElementById('camp-lista');
+      if (lista) lista.innerHTML = `<option value="${optInCount}">Contatos com opt-in (${V.fmtNum(optInCount)})</option>`;
+    }
     if (rT.ok) {
-      const aprov = (rT.templates || []).filter((t) => t.status === 'aprovado');
+      // Campanhas não preenchem variáveis: só templates aprovados sem {{n}} são elegíveis.
+      const aprov = (rT.templates || []).filter(
+        (t) => t.status === 'aprovado' && !/\{\{\d+\}\}/.test(t.corpo),
+      );
       const sel = document.getElementById('camp-tpl');
       if (sel) {
-        sel.innerHTML = aprov.map((t) => `<option value="${V.esc(t.nome)}">${V.esc(t.nome)}</option>`).join('');
+        sel.innerHTML = aprov.length
+          ? aprov.map((t) => `<option value="${V.esc(t.nome)}">${V.esc(t.nome)}</option>`).join('')
+          : '<option value="">Nenhum template aprovado sem variáveis</option>';
       }
     }
     render();
   }
 
   function atualizarRevisao() {
-    const n = Number(document.getElementById('camp-lista')?.value || 320);
     const elC = document.getElementById('camp-rev-contatos');
-    const elV = document.getElementById('camp-rev-custo');
-    if (elC) elC.textContent = `${V.fmtNum(n)} destinatários com opt-in`;
-    if (elV) elV.textContent = `R$ ${(n * 0.08).toFixed(2).replace('.', ',')}`;
+    if (elC) elC.textContent = `${V.fmtNum(optInCount)} destinatários com opt-in`;
   }
 
   function render() {
@@ -87,7 +95,6 @@
     });
 
     document.getElementById('btn-agendar-camp')?.addEventListener('click', async () => {
-      if (!V.exigirModoTeste('Agendamento de campanha')) return;
       const nome = document.getElementById('camp-nome').value.trim();
       const selLista = document.getElementById('camp-lista');
       const r = await V.api('/api/campanhas', {
@@ -106,7 +113,7 @@
         return;
       }
       V.fecharModal('modal-camp');
-      V.toast(`Campanha "${nome}" agendada com opt-in confirmado.`);
+      V.toast(`Campanha "${nome}" agendada para ${r.agendadaPara}.`);
       await carregar();
     });
 

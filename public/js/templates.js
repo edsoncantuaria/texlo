@@ -109,9 +109,13 @@
       const nome = document.getElementById('tpl-nome').value.trim();
       const categoria = document.getElementById('tpl-cat').value;
       const corpo = document.getElementById('tpl-corpo').value.trim();
+      const exemplos = (document.getElementById('tpl-exemplos')?.value || '')
+        .split('|')
+        .map((x) => x.trim())
+        .filter(Boolean);
       const r = await V.api('/api/templates', {
         method: 'POST',
-        body: JSON.stringify({ nome, categoria, corpo }),
+        body: JSON.stringify({ nome, categoria, corpo, exemplos }),
       });
       if (!r.ok) {
         if (r.campo === 'nome') {
@@ -124,7 +128,7 @@
         return;
       }
       V.fecharModal('modal-tpl');
-      V.toast(`Template "${r.nome}" enviado para aprovação (status: pendente).`);
+      V.toast(`Template "${r.nome}" enviado para a Meta (status: ${r.status}).`);
       await carregar();
     });
 
@@ -135,7 +139,7 @@
       const r = await V.api('/api/templates/sincronizar', { method: 'POST' });
       btn.classList.remove('is-loading');
       btn.disabled = false;
-      V.toast(r.mensagem || 'Templates sincronizados com a Meta.');
+      V.toast(r.ok ? r.mensagem : r.erro || 'Não foi possível sincronizar.', r.ok ? 'ok' : 'err');
       await carregar();
     });
 

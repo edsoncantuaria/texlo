@@ -10,71 +10,48 @@ export function renderConfiguracoesPage(opts: {
     <div class="page-head">
       <div>
         <h1>Configurações da Cloud API</h1>
-        <p class="page-sub">Credenciais de exemplo, endpoint de webhook assinado (HMAC-SHA256), log de entregas e guard de produção.</p>
+        <p class="page-sub">Credenciais lidas do ambiente, endpoint de webhook assinado (HMAC-SHA256) e log de eventos recebidos.</p>
       </div>
     </div>
 
     <section class="grid-2">
       <div class="card" style="display:flex;flex-direction:column;gap:16px">
         <div class="card-head" style="margin-bottom:0">
-          <h2 class="card-title">Token de acesso (exemplo)</h2>
-          <span class="chip chip-teste">Fictício</span>
+          <h2 class="card-title">Credenciais da Meta</h2>
+          <span class="chip chip-ok" id="cfg-cred-chip">Verificando</span>
         </div>
         <div class="field">
-          <label for="cfg-token">Token permanente da Meta (marcado como exemplo)</label>
-          <input id="cfg-token" class="mono" type="text" readonly>
+          <label for="cfg-token">Token de acesso (somente os últimos caracteres)</label>
+          <input id="cfg-token" class="mono" type="text" readonly placeholder="META_ACCESS_TOKEN não configurado">
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-sm" id="btn-revelar-token">Revelar exemplo</button>
-          <button type="button" class="btn btn-sm" id="btn-copiar-token">Copiar</button>
-          <button type="button" class="btn btn-sm btn-danger-outline" id="btn-regen-token">Regenerar token</button>
+        <div class="field">
+          <label for="cfg-phone-id">ID do número (META_PHONE_NUMBER_ID)</label>
+          <input id="cfg-phone-id" class="mono" type="text" readonly placeholder="Não configurado">
         </div>
         <div class="card-foot">
-          <span class="muted" style="font-size:12px">Número simulado: <strong class="mono" id="cfg-num-sim"></strong></span>
-          <div style="display:flex;gap:6px">
-            <button type="button" class="btn btn-sm btn-soft" id="btn-cfg-teste">Teste</button>
-            <button type="button" class="btn btn-sm btn-danger-outline" id="btn-cfg-prod">Guard produção</button>
-          </div>
+          <span class="muted" style="font-size:12px">Número conectado: <strong class="mono" id="cfg-num-sim"></strong></span>
+          <a class="btn btn-sm btn-soft" href="/conectar">Ver passos</a>
         </div>
       </div>
 
       <div class="card" style="display:flex;flex-direction:column;gap:16px">
         <div class="card-head" style="margin-bottom:0">
           <h2 class="card-title">Webhook de eventos</h2>
-          <span class="chip chip-ok" id="wh-status-chip">0 falhas (24h)</span>
+          <span class="chip chip-ok" id="wh-status-chip">Aguardando eventos</span>
         </div>
         <div class="field">
-          <label for="cfg-wh-url">URL do webhook (exemplo)</label>
+          <label for="cfg-wh-url">URL do webhook (callback na Meta)</label>
           <input id="cfg-wh-url" class="mono" type="url" readonly>
         </div>
         <div class="field">
           <label for="cfg-wh-sec">Segredo de assinatura (HMAC-SHA256)</label>
-          <input id="cfg-wh-sec" class="mono" type="text" readonly>
+          <input id="cfg-wh-sec" class="mono" type="text" readonly placeholder="META_APP_SECRET não configurado">
         </div>
         <div class="card-foot">
-          <span class="muted" style="font-size:13px">Último evento: <strong id="wh-ultimo">há 2 min</strong></span>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-testar-wh">Testar entrega</button>
+          <span class="muted" style="font-size:13px">Último evento: <strong id="wh-ultimo">nenhum ainda</strong></span>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-testar-wh">Validar configuração</button>
         </div>
       </div>
-    </section>
-
-    <section class="prod-locked" aria-label="Seção de produção trancada">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <h2 class="card-title">Credenciais de produção (trancado em APP_ENV=test)</h2>
-        <span class="chip chip-erro">Bloqueado pelo guard</span>
-      </div>
-      <p class="muted" style="font-size:13px">Para proteger números reais, o envio em produção só é liberado fora do sandbox com variáveis de ambiente configuradas no Cloudflare Workers.</p>
-      <div class="grid-2" style="gap:12px">
-        <div class="field">
-          <label for="prod-token-lock">META_ACCESS_TOKEN (produção)</label>
-          <input id="prod-token-lock" class="mono" type="text" disabled value="Bloqueado neste ambiente sandbox">
-        </div>
-        <div class="field">
-          <label for="prod-phone-lock">META_PHONE_NUMBER_ID (produção)</label>
-          <input id="prod-phone-lock" class="mono" type="text" disabled value="Configurar apenas em produção">
-        </div>
-      </div>
-      <div><button type="button" class="btn btn-sm" disabled>Ativar envio real (bloqueado)</button></div>
     </section>
 
     <section class="card" style="display:flex;flex-direction:column;gap:12px">

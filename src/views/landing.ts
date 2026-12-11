@@ -26,7 +26,7 @@ export function renderLandingPage(opts: {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visto — Starter reutilizável da WhatsApp Cloud API</title>
-  <meta name="description" content="Base pronta de WhatsApp Cloud API com inbox compartilhado, templates aprovados, campanhas com opt-in, automações e guard de produção.">
+  <meta name="description" content="Base pronta de WhatsApp Cloud API com inbox compartilhado, templates aprovados, campanhas com opt-in, automações e webhook assinado.">
   <meta property="og:title" content="Visto — Starter WhatsApp Cloud API">
   <meta property="og:description" content="Cada mensagem com estado visível: enviada, entregue e lida. Inbox, templates, campanhas e webhook prontos para reutilizar.">
   <meta property="og:type" content="website">
@@ -63,21 +63,21 @@ export function renderLandingPage(opts: {
     <section class="hero">
       <div class="land-inner hero-grid">
         <div>
-          <span class="chip chip-teste" style="margin-bottom:16px">Modo teste · dados fictícios da Pizzaria Forno Alto</span>
+          <span class="chip chip-aprovado" style="margin-bottom:16px">WhatsApp Cloud API oficial da Meta</span>
           <h1>WhatsApp Cloud API com cada estado visível, do envio ao visto.</h1>
-          <p class="hero-lead">Starter reutilizável com inbox multiatendente, templates da Meta, campanhas com opt-in, automações e guard entre teste e produção.</p>
+          <p class="hero-lead">Starter reutilizável com inbox multiatendente, templates da Meta, campanhas com opt-in, automações e webhook assinado.</p>
           <div class="hero-cta">
-            <a class="btn btn-primary btn-lg" href="/inbox">Explorar o inbox demo</a>
-            <a class="btn btn-lg" href="/conectar">Ver onboarding em 4 passos</a>
+            <a class="btn btn-primary btn-lg" href="/inbox">Abrir o inbox</a>
+            <a class="btn btn-lg" href="/conectar">Conectar meu número</a>
           </div>
           <div class="hero-stats">
-            <div class="hero-stat"><strong>${fmt(metricas.enviadas)}</strong><span>enviadas em dez/2026</span></div>
-            <div class="hero-stat"><strong>${metricas.taxaEntrega}</strong><span>entregues (${fmt(metricas.entregues)})</span></div>
-            <div class="hero-stat"><strong>${metricas.taxaLeitura}</strong><span>lidas com duplo check</span></div>
+            <div class="hero-stat"><strong>24h</strong><span>janela de atendimento respeitada</span></div>
+            <div class="hero-stat"><strong>HMAC</strong><span>webhook assinado SHA-256</span></div>
+            <div class="hero-stat"><strong>3</strong><span>estados: enviada, entregue, lida</span></div>
           </div>
         </div>
 
-        <div class="live-chat" aria-label="Demonstração de conversa ao vivo">
+        <div class="live-chat" aria-label="Exemplo ilustrativo de conversa">
           <div class="live-chat-head">
             <div>
               <div style="font-weight:600">Ana Beatriz</div>
@@ -111,7 +111,7 @@ export function renderLandingPage(opts: {
             </div>
           </div>
           <div class="live-chat-foot">
-            <span>Ciclo do visto: enviada → entregue → lida</span>
+            <span>Exemplo ilustrativo do ciclo: enviada → entregue → lida</span>
             <button type="button" class="btn btn-sm btn-soft" id="btn-replay-tick">Repetir envio</button>
           </div>
         </div>
@@ -159,8 +159,8 @@ export function renderLandingPage(opts: {
           <p>O mesmo fluxo que os bots e integrações da casa reaproveitam, sem esconder webhook nem credencial.</p>
         </div>
         <div class="step-grid stagger">
-          <article class="card"><div class="step-num">01</div><h3 style="margin-bottom:6px">Conectar</h3><p class="muted">App Meta, token de exemplo, verificação do número e teste imediato no número simulado.</p></article>
-          <article class="card"><div class="step-num">02</div><h3 style="margin-bottom:6px">Enviar</h3><p class="muted">Texto livre na janela de 24h, templates aprovados com variáveis <span class="tpl-var">{{1}}</span>, mídia e botões.</p></article>
+          <article class="card"><div class="step-num">01</div><h3 style="margin-bottom:6px">Conectar</h3><p class="muted">App Meta, token de acesso, verificação do número e mensagem de teste para um número seu.</p></article>
+          <article class="card"><div class="step-num">02</div><h3 style="margin-bottom:6px">Enviar</h3><p class="muted">Texto livre na janela de 24h, templates aprovados com variáveis <span class="tpl-var">{{1}}</span>, botões e listas.</p></article>
           <article class="card"><div class="step-num">03</div><h3 style="margin-bottom:6px">Responder</h3><p class="muted">Inbox em três colunas com atribuição, notas internas, respostas rápidas e transferência limpa.</p></article>
           <article class="card"><div class="step-num">04</div><h3 style="margin-bottom:6px">Medir</h3><p class="muted">Taxa real de entrega, leitura e resposta por dia, por campanha e por atendente.</p></article>
         </div>
@@ -176,7 +176,7 @@ export function renderLandingPage(opts: {
         <div class="recursos-grid">
           <article class="card recurso-destaque">
             <div class="recurso-destaque-copy">
-              <div class="card-head"><h3 class="card-title">Inbox e janela de 24h</h3><span class="chip chip-aberta">8 conversas</span></div>
+              <div class="card-head"><h3 class="card-title">Inbox e janela de 24h</h3><span class="chip chip-aberta">Janela de 24h</span></div>
               <p class="muted" style="margin-bottom:16px">Fio visual do tempo restante sob o nome do contato, filtros em uma única linha e ticks somente na última mensagem da equipe.</p>
               <a class="btn btn-sm btn-primary" href="/inbox">Abrir inbox</a>
             </div>
@@ -193,25 +193,25 @@ export function renderLandingPage(opts: {
           </article>
 
           <article class="card recurso-compact">
-            <div class="card-head"><h3 class="card-title">Templates da Meta</h3><span class="chip chip-aprovado">4 aprovados</span></div>
+            <div class="card-head"><h3 class="card-title">Templates da Meta</h3><span class="chip chip-aprovado">Aprovação Meta</span></div>
             <p class="muted" style="margin-bottom:16px">Editor com prévia ao vivo, variáveis <span class="tpl-var">{{1}}</span>, categoria e reenvio de modelos rejeitados.</p>
             <a class="btn btn-sm" href="/templates" style="margin-top:auto;align-self:flex-start">Abrir templates</a>
           </article>
 
           <article class="card recurso-compact">
-            <div class="card-head"><h3 class="card-title">Campanhas com opt-in</h3><span class="chip chip-concluida">3 envios</span></div>
-            <p class="muted" style="margin-bottom:16px">Agendamento com contagem de destinatários opt-in, estimativa demo e cancelamento em modal próprio.</p>
+            <div class="card-head"><h3 class="card-title">Campanhas com opt-in</h3><span class="chip chip-concluida">Opt-in</span></div>
+            <p class="muted" style="margin-bottom:16px">Agendamento com contagem de destinatários opt-in, envio pelo template aprovado e cancelamento em modal próprio.</p>
             <a class="btn btn-sm" href="/campanhas" style="margin-top:auto;align-self:flex-start">Abrir campanhas</a>
           </article>
 
           <article class="card recurso-destaque">
             <div class="recurso-destaque-copy">
-              <div class="card-head"><h3 class="card-title">Métricas conferidas</h3><span class="chip chip-aprovado">${metricas.taxaEntrega} entrega</span></div>
-              <p class="muted" style="margin-bottom:16px">Entrega, leitura e resposta diárias conferidas com os totais de dez/2026, seletor de período e exportação CSV.</p>
+              <div class="card-head"><h3 class="card-title">Métricas reais</h3><span class="chip chip-aprovado">${metricas.taxaEntrega} entrega</span></div>
+              <p class="muted" style="margin-bottom:16px">Entrega, leitura e resposta diárias calculadas das mensagens registradas, com seletor de período e exportação CSV.</p>
               <a class="btn btn-sm btn-primary" href="/metricas">Abrir métricas</a>
             </div>
             <div class="mini-chart-box" aria-label="Recorte real do gráfico diário de métricas">
-              <div class="mini-chart-head"><span class="mono muted" style="font-size:11px">01–09 dez 2026</span><span class="mono" style="font-size:11px;color:var(--visto-escuro)">${fmt(metricas.lidas)} lidas</span></div>
+              <div class="mini-chart-head"><span class="mono muted" style="font-size:11px">${escHtml(metricas.periodoLabel)}</span><span class="mono" style="font-size:11px;color:var(--visto-escuro)">${fmt(metricas.lidas)} lidas</span></div>
               <div class="mini-chart-bars">
                 ${metricas.diario
                   .map(
@@ -233,8 +233,8 @@ export function renderLandingPage(opts: {
           </article>
 
           <article class="card recurso-half">
-            <div class="card-head"><h3 class="card-title">Guard teste/produção</h3><span class="chip chip-teste">Simulado</span></div>
-            <p class="muted" style="margin-bottom:16px">Webhook com HMAC-SHA256, token mascarado como exemplo e bloqueio explícito em produção sem credencial real.</p>
+            <div class="card-head"><h3 class="card-title">Webhook assinado</h3><span class="chip chip-aprovado">HMAC-SHA256</span></div>
+            <p class="muted" style="margin-bottom:16px">Verificação de X-Hub-Signature-256 com o segredo do app, token de verificação do desafio e estado real das mensagens (enviada, entregue, lida, falha).</p>
             <a class="btn btn-sm" href="/configuracoes" style="margin-top:auto;align-self:flex-start">Abrir configurações</a>
           </article>
         </div>

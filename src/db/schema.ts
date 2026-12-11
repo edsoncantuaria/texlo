@@ -6,11 +6,10 @@ export const usuarios = sqliteTable('usuarios', {
   email: text('email').notNull().unique(),
   senhaHash: text('senha_hash').notNull(),
   cargo: text('cargo').notNull().default('Administradora'),
-  iniciais: text('iniciais').notNull().default('ML'),
-  empresaNome: text('empresa_nome').notNull().default('Pizzaria Forno Alto'),
-  empresaDesde: text('empresa_desde').notNull().default('14/03/2026'),
-  planoNome: text('plano_nome').notNull().default('Pro (demo)'),
-  isDemo: integer('is_demo').notNull().default(0),
+  iniciais: text('iniciais').notNull().default('VS'),
+  empresaNome: text('empresa_nome').notNull().default('Minha Empresa'),
+  empresaDesde: text('empresa_desde').notNull().default(''),
+  planoNome: text('plano_nome').notNull().default('Essencial'),
   criadoEm: text('criado_em').notNull(),
 });
 
@@ -40,7 +39,7 @@ export const contatos = sqliteTable('contatos', {
   optIn: integer('opt_in').notNull().default(1),
   tagsJson: text('tags_json').notNull().default('[]'),
   notasJson: text('notas_json').notNull().default('[]'),
-  atendente: text('atendente').notNull().default('Mariana Lopes'),
+  atendente: text('atendente').notNull().default('Equipe'),
   criadoEm: text('criado_em').notNull(),
 });
 
@@ -49,7 +48,7 @@ export const conversas = sqliteTable('conversas', {
   usuarioId: text('usuario_id').notNull(),
   contatoId: text('contato_id').notNull(),
   status: text('status').notNull().default('aberta'),
-  atendente: text('atendente').notNull().default('Mariana Lopes'),
+  atendente: text('atendente').notNull().default('Equipe'),
   janelaAbertaEm: text('janela_aberta_em').notNull(),
   janelaExpiraEm: text('janela_expira_em').notNull(),
   janelaRestanteLabel: text('janela_restante_label').notNull().default('24h00'),
@@ -69,7 +68,6 @@ export const mensagens = sqliteTable('mensagens', {
   estado: text('estado').notNull().default('enviada'),
   wabaMessageId: text('waba_message_id'),
   horaLabel: text('hora_label').notNull(),
-  modoTeste: integer('modo_teste').notNull().default(0),
   criadaEm: text('criada_em').notNull(),
 });
 
@@ -121,7 +119,7 @@ export const automacoes = sqliteTable('automacoes', {
   condicao: text('condicao').notNull(),
   resposta: text('resposta').notNull(),
   transferirHumano: integer('transferir_humano').notNull().default(1),
-  atendenteDestino: text('atendente_destino').notNull().default('Mariana Lopes'),
+  atendenteDestino: text('atendente_destino').notNull().default('Equipe'),
   ativa: integer('ativa').notNull().default(1),
   ordem: integer('ordem').notNull().default(1),
   criadaEm: text('criada_em').notNull(),
@@ -164,48 +162,19 @@ export const eventos = sqliteTable('eventos', {
 export const configuracoes = sqliteTable('configuracoes', {
   id: text('id').primaryKey(),
   usuarioId: text('usuario_id').notNull().unique(),
-  appId: text('app_id').notNull().default('104928374650192'),
-  phoneNumberId: text('phone_number_id').notNull().default('1092837465001'),
-  numeroConectado: text('numero_conectado').notNull().default('+55 (11) 98765-0000'),
-  nomeExibicao: text('nome_exibicao').notNull().default('Forno Alto'),
-  verificado: integer('verificado').notNull().default(1),
-  numeroSimulado: text('numero_simulado').notNull().default('+55 (11) 90000-0000'),
-  tokenMascarado: text('token_mascarado').notNull().default('EAAB_exemplo…9f2c'),
-  tokenExemploCompleto: text('token_exemplo_completo')
-    .notNull()
-    .default('EAAB_exemplo_demo_nao_usar_em_prod_9f2c'),
-  webhookUrl: text('webhook_url').notNull().default('https://visto.exemplo.app/webhooks/whatsapp'),
-  webhookSegredoMascarado: text('webhook_segredo_mascarado')
-    .notNull()
-    .default('whsec_exemplo…4a1d'),
-  webhookSegredoCompleto: text('webhook_segredo_completo')
-    .notNull()
-    .default('whsec_exemplo_demo_visto_4a1d'),
-  passoAtual: integer('passo_atual').notNull().default(3),
-  passosJson: text('passos_json')
-    .notNull()
-    .default('{"1":"feito","2":"feito","3":"atual","4":"bloqueado"}'),
-  foraHorarioAtivo: integer('fora_horario_ativo').notNull().default(1),
-  foraHorarioInicio: text('fora_horario_inicio').notNull().default('17:00'),
-  foraHorarioFim: text('fora_horario_fim').notNull().default('23:30'),
+  phoneNumberId: text('phone_number_id').notNull().default(''),
+  numeroConectado: text('numero_conectado').notNull().default(''),
+  nomeExibicao: text('nome_exibicao').notNull().default(''),
+  verificado: integer('verificado').notNull().default(0),
+  foraHorarioAtivo: integer('fora_horario_ativo').notNull().default(0),
+  foraHorarioInicio: text('fora_horario_inicio').notNull().default('08:00'),
+  foraHorarioFim: text('fora_horario_fim').notNull().default('18:00'),
   foraHorarioMsg: text('fora_horario_msg')
     .notNull()
     .default(
-      'Olá! A Pizzaria Forno Alto atende de terça a domingo, das 17h às 23h30. Deixe sua mensagem que responderemos assim que abrirmos o forno.',
+      'Olá! No momento estamos fora do horário de atendimento. Deixe sua mensagem e responderemos assim que possível.',
     ),
-  modoAmbiente: text('modo_ambiente').notNull().default('teste'),
   atualizadoEm: text('atualizado_em').notNull(),
-});
-
-export const metricasDiarias = sqliteTable('metricas_diarias', {
-  id: text('id').primaryKey(),
-  usuarioId: text('usuario_id').notNull(),
-  diaLabel: text('dia_label').notNull(),
-  dataIso: text('data_iso').notNull(),
-  enviadas: integer('enviadas').notNull().default(0),
-  entregues: integer('entregues').notNull().default(0),
-  lidas: integer('lidas').notNull().default(0),
-  respondidas: integer('respondidas').notNull().default(0),
 });
 
 export const rateLimits = sqliteTable('rate_limits', {

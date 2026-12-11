@@ -1,11 +1,12 @@
 import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { loadConfiguracao, resolveUsuario } from '../auth';
+import { registrarAuditoria } from '../auditoria';
 import { createDb } from '../db/client';
 import { configuracoes } from '../db/schema';
 import type { Env } from '../types';
-import { exigirModoTesteOuRegistrar, registrarAuditoria } from '../whatsapp/guard';
-import { criarWhatsAppProvider } from '../whatsapp/meta-client';
+import { somenteDigitos } from '../whatsapp/meta-client';
+import { obterProvider } from '../whatsapp/provider';
 
 export const conectarRoutes = new Hono<{ Bindings: Env }>();
 
@@ -13,75 +14,50 @@ conectarRoutes.get('/api/conectar', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
   if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
-  const cfg = await loadConfiguracao(db, user.id);
-  return c.json({ ok: true, configuracao: cfg });
+  return c.json({ ok: true, configuracao: await loadConfiguracao(db, user.id, c.env) });
 });
 
-conectarRoutes.post('/api/conectar/passo', async (c) => {
+/** Consulta o número na Graph API e grava o que a Meta devolveu. */
+conectarRoutes.post('/api/conectar/verificar', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
   if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  await loadConfiguracao(db, user.id, c.env);
 
-  const cfg = await loadConfiguracao(db, user.id);
-  const body = (await c.req.json().catch(() => ({}))) as { passo?: number; valor?: string };
-  const passo = Number(body.passo);
-  const valor = (body.valor ?? '').trim();
-
-  if (![1, 2, 3, 4].includes(passo)) {
-    return c.json({ ok: false, erro: 'Passo de onboarding inválido.' }, 400);
+  const provider = await obterProvider(c.env, db, user.id);
+  try {
+    const numero = await provider.consultarNumero();
+    await db
+      .update(configuracoes)
+      .set({
+        phoneNumberId: (c.env.META_PHONE_NUMBER_ID ?? '').trim(),
+        numeroConectado: numero.numeroExibicao,
+        nomeExibicao: numero.nomeVerificado,
+        verificado: 1,
+        atualizadoEm: new Date().toISOString(),
+      })
+      .where(eq(configuracoes.usuarioId, user.id));
+    await registrarAuditoria(
+      db,
+      user.id,
+      'onboarding.numero_verificado',
+      'Número verificado na Meta',
+    );
+  } catch (err) {
+    await db
+      .update(configuracoes)
+      .set({ verificado: 0, atualizadoEm: new Date().toISOString() })
+      .where(eq(configuracoes.usuarioId, user.id));
+    return c.json(
+      {
+        ok: false,
+        code: 'VISTO-META-VERIFICACAO',
+        erro: `A Meta recusou a consulta do número: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
+      },
+      502,
+    );
   }
-  if (!valor) {
-    return c.json({ ok: false, erro: 'Preencha o campo deste passo antes de avançar.' }, 400);
-  }
-
-  const updates: Partial<typeof configuracoes.$inferInsert> = {
-    atualizadoEm: new Date().toISOString(),
-  };
-
-  if (passo === 1) {
-    if (!/^\d{6,24}$/.test(valor)) {
-      return c.json(
-        { ok: false, erro: 'Informe um App ID numérico da Meta (6 a 24 dígitos).' },
-        400,
-      );
-    }
-    updates.appId = valor;
-  } else if (passo === 2) {
-    if (valor.length < 10) {
-      return c.json({ ok: false, erro: 'Token de acesso inválido (mínimo 10 caracteres).' }, 400);
-    }
-    const suf = valor.slice(-4);
-    updates.tokenMascarado = valor.includes('…') ? valor : `EAAB_exemplo…${suf}`;
-  } else if (passo === 3) {
-    if (!/^\+?[\d\s()-]{10,20}$/.test(valor)) {
-      return c.json(
-        { ok: false, erro: 'Informe um número em formato E.164 (ex.: +55 (11) 98765-0000).' },
-        400,
-      );
-    }
-    updates.numeroConectado = valor;
-    updates.verificado = 1;
-  } else if (passo === 4) {
-    if (!valor.startsWith('https://') && !valor.startsWith('http://')) {
-      return c.json({ ok: false, erro: 'Informe uma URL válida para o webhook.' }, 400);
-    }
-    updates.webhookUrl = valor;
-  }
-
-  const passosStatus = { ...cfg.passosStatus };
-  passosStatus[String(passo)] = 'feito';
-  if (passo < 4 && passosStatus[String(passo + 1)] !== 'feito') {
-    passosStatus[String(passo + 1)] = 'atual';
-  }
-  const proximoPasso = Math.min(4, passo + 1);
-  updates.passosJson = JSON.stringify(passosStatus);
-  updates.passoAtual = proximoPasso;
-
-  await db.update(configuracoes).set(updates).where(eq(configuracoes.usuarioId, user.id));
-  await registrarAuditoria(db, user.id, 'onboarding.passo', `Passo ${passo} concluído`);
-
-  const atualizada = await loadConfiguracao(db, user.id);
-  return c.json({ ok: true, configuracao: atualizada });
+  return c.json({ ok: true, configuracao: await loadConfiguracao(db, user.id, c.env) });
 });
 
 conectarRoutes.post('/api/conectar/testar', async (c) => {
@@ -89,39 +65,34 @@ conectarRoutes.post('/api/conectar/testar', async (c) => {
   const user = await resolveUsuario(c, db);
   if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
 
-  const cfg = await loadConfiguracao(db, user.id);
-  const guard = await exigirModoTesteOuRegistrar(
-    db,
-    c.env,
-    user.id,
-    'Envio de teste de conexão',
-    cfg.modoAmbiente,
-  );
-  if (!guard.allowed) return c.json({ ok: false, code: guard.code, erro: guard.message }, 403);
-
-  const body = (await c.req.json().catch(() => ({}))) as { texto?: string };
+  const body = (await c.req.json().catch(() => ({}))) as { texto?: string; destino?: string };
+  const destino = somenteDigitos(body.destino ?? '');
+  if (destino.length < 10 || destino.length > 15) {
+    return c.json(
+      { ok: false, erro: 'Informe o número de destino com DDI e DDD (ex.: +55 11 98765-4321).' },
+      400,
+    );
+  }
   const texto = (body.texto ?? '').trim() || 'Olá! Conexão Visto verificada com sucesso.';
   if (texto.length > 4096) {
     return c.json({ ok: false, erro: 'A mensagem de teste excede 4096 caracteres.' }, 400);
   }
 
-  const provider = criarWhatsAppProvider({
-    phoneNumberId: c.env.META_PHONE_NUMBER_ID,
-    accessToken: c.env.META_ACCESS_TOKEN,
-    numeroSimulado: cfg.numeroSimulado,
-  });
-  const envio = await provider.enviar({ para: cfg.numeroSimulado, tipo: 'texto', corpo: texto });
-
+  const provider = await obterProvider(c.env, db, user.id);
+  const envio = await provider.enviar({ para: destino, tipo: 'texto', corpo: texto });
   await registrarAuditoria(db, user.id, 'onboarding.teste_envio', 'Mensagem de teste enviada', {
-    destino: envio.numeroDestinoEfetivo,
+    destino: `+${destino}`,
     wabaMessageId: envio.wabaMessageId,
-  });
-
-  return c.json({
     ok: envio.ok,
+  });
+  if (!envio.ok) {
+    return c.json({ ok: false, code: 'VISTO-META-ENVIO', erro: envio.erro }, 502);
+  }
+  return c.json({
+    ok: true,
     wabaMessageId: envio.wabaMessageId,
-    destino: envio.numeroDestinoEfetivo,
-    modo: envio.modo,
-    respostaSimulada: `Confirmação recebida pelo número simulado ${cfg.numeroSimulado} (MODO TESTE).`,
+    destino: `+${destino}`,
+    aviso:
+      'A Meta aceitou o envio. Texto livre só chega a quem escreveu para o seu número nas últimas 24h; fora disso use um template aprovado.',
   });
 });

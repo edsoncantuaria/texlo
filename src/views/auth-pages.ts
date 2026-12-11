@@ -56,7 +56,7 @@ export function renderCadastroPage(): string {
     'Criar conta',
     `<div>
       <h1 style="font-size:24px;margin-bottom:6px">Criar conta no Visto</h1>
-      <p class="muted">Comece no modo teste com número simulado e webhook pronto.</p>
+      <p class="muted">Conecte seu número da WhatsApp Cloud API e comece a atender.</p>
     </div>
     <div class="auth-err" id="auth-err" role="alert"></div>
     <form id="form-cadastro" style="display:flex;flex-direction:column;gap:14px">
@@ -91,7 +91,7 @@ export function renderRecuperarPage(token?: string): string {
     'Recuperar senha',
     `<div>
       <h1 style="font-size:24px;margin-bottom:6px">Recuperar senha</h1>
-      <p class="muted">Informe seu e-mail para gerar um link de redefinição de uso único.</p>
+      <p class="muted">Informe seu e-mail para receber um link de redefinição de uso único.</p>
     </div>
     <div class="auth-err" id="auth-err" role="alert"></div>
     <div class="auth-ok" id="auth-ok" role="status"></div>

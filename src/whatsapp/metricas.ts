@@ -1,7 +1,7 @@
 import type { MetricaDiariaItem } from '../types';
 
 export interface ResumoMetricas {
-  periodoId: 'dez09' | '7d' | '30d';
+  periodoId: '7d' | '30d';
   periodoLabel: string;
   enviadas: number;
   entregues: number;
@@ -36,18 +36,11 @@ export function calcularTetoEixoY(valores: number[]): { yMax: number; yTicks: nu
 }
 
 export function agregarMetricas(
-  diarioBase: MetricaDiariaItem[],
-  periodo: 'dez09' | '7d' | '30d' = 'dez09',
+  serie: MetricaDiariaItem[],
+  periodo: '7d' | '30d' = '7d',
 ): ResumoMetricas {
-  let serie = diarioBase;
-  let periodoLabel = '01 a 09 dez 2026';
-
-  if (periodo === '7d') {
-    serie = diarioBase.slice(-7);
-    periodoLabel = 'Últimos 7 dias (03 a 09 dez 2026)';
-  } else if (periodo === '30d') {
-    periodoLabel = 'Últimos 30 dias (nov–dez 2026)';
-  }
+  const dias = periodo === '7d' ? 7 : 30;
+  const periodoLabel = `Últimos ${dias} dias (${serie[0]?.dia ?? ''} a ${serie.at(-1)?.dia ?? ''})`;
 
   const enviadas = serie.reduce((s, d) => s + d.enviadas, 0);
   const entregues = serie.reduce((s, d) => s + d.entregues, 0);

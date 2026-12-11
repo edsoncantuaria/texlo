@@ -1,8 +1,6 @@
 import type { ConfiguracaoMeta, UsuarioContext } from '../types';
 import { renderAppShell } from './layout';
 
-const ICON_ATTACH =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
 const ICON_TPL =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>';
 const ICON_NOTE =
@@ -35,7 +33,6 @@ export function renderInboxPage(opts: {
         <div class="rr-popup" id="rr-popup" role="listbox" aria-label="Respostas rápidas"></div>
         <div class="composer-tools">
           <div class="composer-icons">
-            <button type="button" class="composer-icon-btn" id="btn-inserir-midia" title="Anexar mídia" aria-label="Anexar mídia">${ICON_ATTACH}</button>
             <button type="button" class="composer-icon-btn" id="btn-inserir-tpl" title="Inserir template aprovado" aria-label="Inserir template aprovado">${ICON_TPL}</button>
             <button type="button" class="composer-icon-btn" id="btn-inserir-nota" title="Nota interna" aria-label="Nota interna">${ICON_NOTE}</button>
           </div>
