@@ -27,6 +27,10 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
+  // Em máquina compartilhada, a primeira rodada após `npm ci` paga o arranque a
+  // frio do workerd/D1 e do Chromium; 5s de padrão gerou falhas espúrias de e2e.
+  // As asserções continuam obrigatórias — só esperam mais pela atualização.
+  expect: { timeout: 15_000 },
   reporter: [['list']],
   use: {
     baseURL: E2E.appUrl,
