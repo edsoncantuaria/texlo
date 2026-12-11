@@ -10,6 +10,17 @@ const DESTINO_RECUSADO = '5500000000000';
 
 const estado = { graph: [], mails: [], contador: 0 };
 
+// Sondas de porta desta máquina falam HTTP nas portas dos dublês e fecham a
+// conexão sem ler a resposta. Sem tratamento de erro, um EPIPE em qualquer
+// socket derruba este processo (Graph e SMTP juntos) e envenena o resto da
+// suíte com ECONNREFUSED. O dublê precisa sobreviver a cliente qualquer.
+process.on('uncaughtException', (erro) => {
+  process.stderr.write(`[servicos-falsos] erro não fatal: ${erro?.message ?? erro}\n`);
+});
+process.on('unhandledRejection', (erro) => {
+  process.stderr.write(`[servicos-falsos] rejeição não fatal: ${erro instanceof Error ? erro.message : erro}\n`);
+});
+
 function responder(res, status, corpo) {
   res.writeHead(status, { 'Content-Type': 'application/json' });
   res.end(JSON.stringify(corpo));
@@ -29,8 +40,14 @@ const graph = createServer(async (req, res) => {
     estado.mails = [];
     return responder(res, 200, { ok: true });
   }
-  const corpoTxt = await lerCorpo(req);
-  const corpo = corpoTxt ? JSON.parse(corpoTxt) : null;
+  let corpo = null;
+  try {
+    const corpoTxt = await lerCorpo(req);
+    corpo = corpoTxt ? JSON.parse(corpoTxt) : null;
+  } catch {
+    // Corpo abortado pelo cliente ou JSON inválido: responde e segue servindo.
+    return responder(res, 400, { error: { message: 'Requisição inválida', code: 100 } });
+  }
   estado.graph.push({
     metodo: req.method,
     caminho: url.pathname + url.search,
@@ -59,11 +76,14 @@ const graph = createServer(async (req, res) => {
 });
 
 function atenderSmtp(socket) {
+  socket.on('error', () => socket.destroy());
   let emDados = false;
   let dados = '';
   let destinatario = '';
   let buffer = '';
-  const enviar = (txt) => socket.write(`${txt}\r\n`);
+  const enviar = (txt) => {
+    if (!socket.destroyed) socket.write(`${txt}\r\n`);
+  };
   enviar('220 fake.smtp ESMTP');
   socket.on('data', (chunk) => {
     buffer += chunk.toString('utf8');
