@@ -3,11 +3,11 @@ import seedData from '../../scripts/seed-data.json';
 import { hashPassword, isValidEmail, verifyPassword } from '../../src/auth';
 import { avaliarMensagemAutomacao, estaDentroDoExpediente } from '../../src/whatsapp/automacoes';
 import {
-  calcularCustoDemoCampanha,
+  interpretarAgendamento,
   filtrarContatosOptIn,
   validarAgendamentoCampanha,
 } from '../../src/whatsapp/campanhas';
-import { avaliarGuardAmbiente } from '../../src/whatsapp/guard';
+import { CredenciaisMetaAusentes, lerCredenciaisMeta } from '../../src/whatsapp/credenciais';
 import { calcularJanela24h, validarEnvioNaJanela } from '../../src/whatsapp/janela';
 import {
   agregarMetricas,
@@ -22,85 +22,39 @@ import {
 } from '../../src/whatsapp/templates';
 import { assinarHmacSha256, verificarAssinaturaWebhook } from '../../src/whatsapp/webhook';
 
-describe('Guard de ambiente (sandbox obrigatório)', () => {
-  it('recusa produção e APP_ENV ausente; permite apenas APP_ENV=test + modo teste', () => {
-    expect(avaliarGuardAmbiente({ APP_ENV: 'production' }).allowed).toBe(false);
-    expect(avaliarGuardAmbiente({ APP_ENV: '' }).allowed).toBe(false);
-    expect(avaliarGuardAmbiente({ APP_ENV: 'test', WHATSAPP_MODE: 'production' }).allowed).toBe(
-      false,
+const ENV_META = {
+  META_APP_ID: '1',
+  META_APP_SECRET: 'segredo',
+  META_WABA_ID: '2',
+  META_PHONE_NUMBER_ID: '3',
+  META_ACCESS_TOKEN: 'token',
+  META_WEBHOOK_VERIFY_TOKEN: 'verifica',
+};
+
+describe('Credenciais da Meta por ambiente', () => {
+  it('recusa operar sem todas as variáveis e usa a Graph API oficial por padrão', () => {
+    expect(() => lerCredenciaisMeta({})).toThrow(CredenciaisMetaAusentes);
+    expect(() => lerCredenciaisMeta({ ...ENV_META, META_ACCESS_TOKEN: ' ' })).toThrow(
+      'META_ACCESS_TOKEN',
     );
-    expect(avaliarGuardAmbiente({ APP_ENV: 'test' }, 'producao').allowed).toBe(false);
-    expect(avaliarGuardAmbiente({ APP_ENV: 'test', WHATSAPP_MODE: 'test' }, 'teste').allowed).toBe(
-      true,
-    );
+    expect(lerCredenciaisMeta(ENV_META).graphBaseUrl).toBe('https://graph.facebook.com/v21.0');
   });
 });
 
-describe('Webhook — verificação HMAC-SHA256 e timestamp', () => {
-  it('valida assinatura correta, rejeita inválida, sem segredo e timestamp expirado', async () => {
-    const payload = JSON.stringify({ event: 'messages.status', status: 'read' });
-    const segredo = 'whsec_exemplo_teste_123';
-    const sigValida = await assinarHmacSha256(payload, segredo);
-    const agoraMs = 1_700_000_000_000;
-    const tsValido = String(Math.floor(agoraMs / 1000));
-    const tsAntigo = String(Math.floor(agoraMs / 1000) - 600);
+describe('Webhook — verificação HMAC-SHA256', () => {
+  it('aceita só a assinatura do segredo do app sobre o corpo exato', async () => {
+    const payloadBruto = JSON.stringify({ object: 'whatsapp_business_account' });
+    const segredo = 'segredo-do-app';
+    const assinaturaHeader = await assinarHmacSha256(payloadBruto, segredo);
+    const verificar = async (opts: Partial<Parameters<typeof verificarAssinaturaWebhook>[0]>) =>
+      (await verificarAssinaturaWebhook({ payloadBruto, assinaturaHeader, segredo, ...opts })).ok;
 
-    expect(
-      (
-        await verificarAssinaturaWebhook({
-          payloadBruto: payload,
-          assinaturaHeader: sigValida,
-          segredo,
-          timestampHeader: tsValido,
-          agoraMs,
-        })
-      ).ok,
-    ).toBe(true);
-
-    expect(
-      (
-        await verificarAssinaturaWebhook({
-          payloadBruto: payload,
-          assinaturaHeader:
-            'sha256=0000000000000000000000000000000000000000000000000000000000000000',
-          segredo,
-        })
-      ).ok,
-    ).toBe(false);
-
-    expect(
-      (
-        await verificarAssinaturaWebhook({
-          payloadBruto: payload,
-          assinaturaHeader: null,
-          segredo: null,
-          isSimuladorLocal: false,
-        })
-      ).ok,
-    ).toBe(false);
-
-    expect(
-      (
-        await verificarAssinaturaWebhook({
-          payloadBruto: payload,
-          assinaturaHeader: null,
-          segredo: null,
-          isSimuladorLocal: true,
-        })
-      ).ok,
-    ).toBe(true);
-
-    expect(
-      (
-        await verificarAssinaturaWebhook({
-          payloadBruto: payload,
-          assinaturaHeader: sigValida,
-          segredo,
-          timestampHeader: tsAntigo,
-          agoraMs,
-        })
-      ).ok,
-    ).toBe(false);
+    expect(await verificar({})).toBe(true);
+    expect(await verificar({ assinaturaHeader: `sha256=${'0'.repeat(64)}` })).toBe(false);
+    expect(await verificar({ assinaturaHeader: null })).toBe(false);
+    expect(await verificar({ segredo: null })).toBe(false);
+    expect(await verificar({ segredo: 'outro' })).toBe(false);
+    expect(await verificar({ payloadBruto: `${payloadBruto} ` })).toBe(false);
   });
 });
 
@@ -166,7 +120,11 @@ describe('Campanhas e opt-in obrigatório', () => {
     expect(elegiveis).toHaveLength(2);
     expect(elegiveis.some((c) => c.id === '2')).toBe(false);
 
-    expect(calcularCustoDemoCampanha(320).custoFormatado).toBe('R$ 25,60');
+    expect(interpretarAgendamento('12/12/2026 17:30')?.toISOString()).toBe(
+      '2026-12-12T20:30:00.000Z',
+    );
+    expect(interpretarAgendamento('31/02/2026 10:00')).toBeNull();
+    expect(interpretarAgendamento('amanhã')).toBeNull();
     expect(
       validarAgendamentoCampanha({
         nome: 'Promo',
@@ -254,7 +212,7 @@ describe('Regra de ticks no Inbox e Métricas conferidas', () => {
   });
 
   it('confere somas diárias com os totais 12.480/12.231/9.847/6.214 e teto Y com folga', () => {
-    const resumo = agregarMetricas(seedData.metricasDiarias, 'dez09');
+    const resumo = agregarMetricas(seedData.metricasDiarias);
     expect(resumo.enviadas).toBe(12480);
     expect(resumo.entregues).toBe(12231);
     expect(resumo.lidas).toBe(9847);

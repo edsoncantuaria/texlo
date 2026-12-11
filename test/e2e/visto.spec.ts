@@ -1,4 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type APIRequestContext } from '@playwright/test';
+import {
+  assinarPayload,
+  E2E,
+  payloadMensagem,
+  payloadStatus,
+  payloadTemplate,
+} from '../support/ambiente';
 
 const PAGINAS = [
   '/',
@@ -58,15 +65,44 @@ test('zero console errors, pageerrors, failed requests e overflow em 1440 e 390'
   expect(failedRequests).toEqual([]);
 });
 
-test('onboarding em 4 passos + envio para número simulado', async ({ page }) => {
+const GRAPH = `http://127.0.0.1:${E2E.graphPort}`;
+
+interface Estado {
+  graph: Array<{ caminho: string; metodo: string; autorizado: boolean }>;
+  mails: Array<{ para: string; bruto: string }>;
+}
+
+async function estadoFalso(request: APIRequestContext): Promise<Estado> {
+  return (await (await request.get(`${GRAPH}/__estado`)).json()) as Estado;
+}
+
+function webhook(request: APIRequestContext, corpo: string, assinatura = assinarPayload(corpo)) {
+  return request.post('/webhooks/whatsapp', {
+    data: corpo,
+    headers: { 'Content-Type': 'application/json', 'X-Hub-Signature-256': assinatura },
+  });
+}
+
+test('onboarding em 4 passos + verificação do número e envio pela Cloud API', async ({
+  page,
+  request,
+}) => {
   await page.goto('/conectar', { waitUntil: 'networkidle' });
   await expect(page.locator('#onb-steps .onb-step')).toHaveCount(4);
+  await page.click('#onb-steps [data-step="3"]');
+  await page.click('#btn-avancar-passo');
+  await expect(page.locator('#onb-input')).toHaveValue('+55 11 4000-0000');
+  await page.fill('#onb-dest', '+55 11 98765-4321');
   await page.click('#btn-testar-envio');
-  await expect(page.locator('#onb-preview')).toContainText('TESTE');
-  await expect(page.locator('#onb-preview')).toContainText('MODO TESTE');
+  await expect(page.locator('#onb-preview')).toContainText('+5511987654321');
+  const chamadas = (await estadoFalso(request)).graph.filter((g) =>
+    g.caminho.endsWith('/messages'),
+  );
+  expect(chamadas.length).toBeGreaterThan(0);
+  expect(chamadas.every((g) => g.autorizado)).toBe(true);
 });
 
-test('inbox: filtros em 1 linha, envio de texto com ticks e envio bloqueado fora da janela', async ({
+test('inbox: filtros em 1 linha, envio real, estado via webhook e bloqueio fora da janela', async ({
   page,
   request,
 }) => {
@@ -83,27 +119,38 @@ test('inbox: filtros em 1 linha, envio de texto com ticks e envio bloqueado fora
   expect(filterWrap).toBe(true);
 
   await page.fill('#inbox-input', 'Sua pizza saiu do forno agora!');
+  const resposta = page.waitForResponse(
+    (r) => r.url().includes('/mensagens') && r.request().method() === 'POST',
+  );
   await page.click('#btn-enviar-msg');
-  await expect(page.locator('#chat-messages')).toContainText('Sua pizza saiu do forno agora!');
-  await page.waitForTimeout(850);
-  await expect(page.locator('#chat-messages .ticks[data-estado="lida"]').last()).toBeVisible();
+  const { wabaMessageId } = (await (await resposta).json()) as { wabaMessageId: string };
+  const ultimoTick = page.locator('#chat-messages .ticks').last();
+  await expect(ultimoTick).toHaveAttribute('data-estado', 'enviada');
 
-  // Simular expiração de janela em conv-8 e verificar bloqueio de texto livre no servidor
-  await request.patch('/api/conversas/conv-8', { data: { expirarJanela: true } });
+  // O estado só muda quando a Meta avisa, com assinatura válida
+  const lida = payloadStatus(wabaMessageId, 'read');
+  expect((await webhook(request, lida, 'sha256=00')).status()).toBe(401);
+  expect((await webhook(request, lida)).status()).toBe(200);
+  await page.reload({ waitUntil: 'networkidle' });
+  await expect(ultimoTick).toHaveAttribute('data-estado', 'lida');
+
   const rBloq = await request.post('/api/conversas/conv-8/mensagens', {
     data: { tipo: 'texto', texto: 'Tentativa fora da janela' },
   });
   expect(rBloq.status()).toBe(422);
-  const bodyBloq = (await rBloq.json()) as { code?: string };
-  expect(bodyBloq.code).toBe('VISTO-JANELA-24H');
+  expect(((await rBloq.json()) as { code?: string }).code).toBe('VISTO-JANELA-24H');
 });
 
 test('conversa detalhada: envio de template com variáveis', async ({ page }) => {
   await page.goto('/conversa/conv-1', { waitUntil: 'networkidle' });
   await page.click('.msg-tab[data-tipo="template"]');
   await expect(page.locator('#cf-tpl')).toBeVisible();
+  await page.selectOption('#cf-tpl', 'tpl-1');
+  await page.fill('#var-1', 'Ana');
+  await page.fill('#var-2', '1842');
+  await page.fill('#var-3', '17h35');
   await page.click('#det-enviar');
-  await expect(page.locator('#det-msgs')).toContainText('recebemos seu pedido #1842');
+  await expect(page.locator('#det-msgs')).toContainText('Olá Ana, recebemos seu pedido #1842');
 });
 
 test('templates: criar com prévia ao vivo + validação', async ({ page }) => {
@@ -111,15 +158,28 @@ test('templates: criar com prévia ao vivo + validação', async ({ page }) => {
   await page.click('#btn-novo-tpl');
   await page.fill('#tpl-nome', 'aviso_retirada_e2e');
   await page.fill('#tpl-corpo', 'Olá {{1}}, seu pedido #{{2}} está pronto.');
+  await page.fill('#tpl-exemplos', 'Ana | 1842');
   await expect(page.locator('#tpl-previa-live')).toContainText('{{1}}');
   await page.click('#btn-salvar-tpl');
   await expect(page.locator('#tpl-grid')).toContainText('aviso_retirada_e2e');
 });
 
-test('campanhas: agendar com opt-in e cancelar em modal próprio', async ({ page }) => {
+test('campanhas: agendar com opt-in e cancelar em modal próprio', async ({ page, request }) => {
+  const criado = await request.post('/api/templates', {
+    data: { nome: 'aviso_geral_e2e', categoria: 'Marketing', corpo: 'Hoje temos novidades.' },
+  });
+  expect(criado.status()).toBe(201);
+  expect((await webhook(request, payloadTemplate('aviso_geral_e2e', 'APPROVED'))).status()).toBe(
+    200,
+  );
+
   await page.goto('/campanhas', { waitUntil: 'networkidle' });
   await page.click('#btn-nova-camp');
   await page.fill('#camp-nome', 'Campanha E2E Forno Alto');
+  const quando = new Date(Date.now() + 7 * 86_400_000);
+  const dd = String(quando.getUTCDate()).padStart(2, '0');
+  const mm = String(quando.getUTCMonth() + 1).padStart(2, '0');
+  await page.fill('#camp-data', `${dd}/${mm}/${quando.getUTCFullYear()} 17:30`);
   await page.click('#btn-agendar-camp');
   await expect(page.locator('#camp-tbody')).toContainText('Campanha E2E Forno Alto');
   await page.locator('#camp-tbody [data-cancelar]').first().click();
@@ -147,44 +207,90 @@ test('automações: criar automação e resposta rápida', async ({ page }) => {
 
 test('métricas: trocar período e exportar CSV', async ({ page, request }) => {
   await page.goto('/metricas', { waitUntil: 'networkidle' });
-  await expect(page.locator('#met-kpis')).toContainText('12.480');
-  await page.selectOption('#met-sel-periodo', '7d');
   await expect(page.locator('#met-periodo')).toContainText('Últimos 7 dias');
-  const csvRes = await request.get('/api/metricas/export.csv?periodo=dez09');
+  await expect(page.locator('#met-kpis .kpi')).toHaveCount(4);
+  await page.selectOption('#met-sel-periodo', '30d');
+  await expect(page.locator('#met-periodo')).toContainText('Últimos 30 dias');
+  const csvRes = await request.get('/api/metricas/export.csv?periodo=30d');
   expect(csvRes.status()).toBe(200);
-  const csvText = await csvRes.text();
-  expect(csvText).toContain('05/12,1620,1588,1281,812');
+  const linhas = (await csvRes.text()).trim().split('\n');
+  expect(linhas[0]).toBe('dia,enviadas,entregues,lidas,respondidas');
+  expect(linhas).toHaveLength(31);
 });
 
-test('configurações: revelar/copiar token, webhook idempotente e guard de produção', async ({
+test('configurações: token só mascarado e webhook idempotente', async ({ page, request }) => {
+  await page.goto('/configuracoes', { waitUntil: 'networkidle' });
+  await expect(page.locator('#cfg-token')).toHaveValue('tok-…6789');
+  expect(await page.content()).not.toContain(E2E.metaToken);
+  expect(await page.content()).not.toContain(E2E.metaAppSecret);
+  await page.click('#btn-testar-wh');
+  await expect(page.locator('#toast')).toContainText('Cadastre a URL na Meta');
+
+  const corpo = payloadTemplate('promo_fim_de_semana', 'APPROVED');
+  const r1 = (await (await webhook(request, corpo)).json()) as { processados: number };
+  const r2 = await webhook(request, corpo);
+  expect(r1.processados).toBe(1);
+  expect(r2.status()).toBe(200);
+  const lista = (await (await request.get('/api/webhooks')).json()) as {
+    eventos: Array<{ eventoExternoId: string }>;
+  };
+  const repetidos = lista.eventos.filter(
+    (e) => e.eventoExternoId === 'tpl:promo_fim_de_semana:APPROVED',
+  );
+  expect(repetidos).toHaveLength(1);
+});
+
+test('mensagem recebida entra sem opt-in e a equipe registra a autorização', async ({
   page,
   request,
 }) => {
-  await page.goto('/configuracoes', { waitUntil: 'networkidle' });
-  await page.click('#btn-revelar-token');
-  await expect(page.locator('#cfg-token')).toHaveValue(/EAAB_exemplo_demo/);
-  await page.click('#btn-copiar-token');
+  const corpo = payloadMensagem('wamid.IN1', '5511977776666', 'Bom dia', 'Contato Webhook');
+  expect((await webhook(request, corpo)).status()).toBe(200);
+  await page.goto('/inbox', { waitUntil: 'networkidle' });
+  await page.locator('#conv-list .conv-item', { hasText: 'Contato Webhook' }).click();
+  await expect(page.locator('#contato-painel')).toContainText('Sem autorização');
+  await page.click('#btn-opt-in');
+  await expect(page.locator('#contato-painel')).toContainText('Autorizado pelo contato');
+});
 
-  // Idempotência do webhook: 2x mesmo id não duplica
-  const evtBody = {
-    id: 'evt-e2e-idemp-1',
-    event: 'messages.status',
-    status: 'read',
-    message_id: 'wamid.exemplo.conv-1.1',
-    simulacao: true,
-  };
-  const r1 = await request.post('/webhooks/whatsapp', { data: evtBody });
-  const r2 = await request.post('/webhooks/whatsapp', { data: evtBody });
-  expect(r1.status()).toBe(200);
-  expect(((await r2.json()) as { duplicado?: boolean }).duplicado).toBe(true);
+test('recuperação de senha: link só por e-mail, de uso único', async ({ browser, request }) => {
+  const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const page = await ctx.newPage();
+  await page.goto('/recuperar');
+  await page.fill('#rec-email', E2E.email);
+  const resposta = page.waitForResponse((r) => r.url().endsWith('/api/auth/recuperar'));
+  await page.click('#form-recuperar [type="submit"]');
+  expect(await (await resposta).text()).not.toContain('token=');
 
-  // Guard de produção: ativar e verificar bloqueio
-  await page.click('.mode-switch .mode-prod');
-  await expect(page.locator('#modal-prod')).toHaveClass(/open/);
-  await page.click('#confirm-prod');
-  await expect(page.locator('#visto-guard')).toHaveClass(/show/);
-  await page.click('#btn-testar-wh');
-  await expect(page.locator('#modal-guard')).toHaveClass(/open/);
-  await page.click('#guard-voltar-teste');
-  await expect(page.locator('#visto-guard')).not.toHaveClass(/show/);
+  const mail = (await estadoFalso(request)).mails.find((m) => m.para === E2E.email);
+  const base64 = mail?.bruto.split('\r\n\r\n')[1] ?? '';
+  const texto = Buffer.from(base64, 'base64').toString('utf8');
+  const token = /recuperar\?token=([a-f0-9]+)/.exec(texto)?.[1] ?? '';
+  expect(token).not.toBe('');
+
+  const trocar = () =>
+    ctx.request.post(`${E2E.appUrl}/api/auth/redefinir`, {
+      data: { token, novaSenha: E2E.senha },
+    });
+  expect((await trocar()).status()).toBe(200);
+  expect((await trocar()).status()).toBe(400);
+  await ctx.close();
+});
+
+test('recuperação de senha com SMTP recusando não responde ok', async ({ browser }) => {
+  const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const conta = { nome: 'Conta Dois', email: 'recusa@visto.test', senha: E2E.senha };
+  expect(
+    (await ctx.request.post(`${E2E.appUrl}/api/auth/cadastro`, { data: conta })).status(),
+  ).toBe(201);
+  const res = await ctx.request.post(`${E2E.appUrl}/api/auth/recuperar`, {
+    data: { email: conta.email },
+  });
+  expect(res.status()).toBe(502);
+  // A segunda conta não opera o número do deploy
+  const envio = await ctx.request.post(`${E2E.appUrl}/api/conectar/testar`, {
+    data: { destino: '+5511987654321' },
+  });
+  expect(envio.status()).toBe(403);
+  await ctx.close();
 });

@@ -161,9 +161,9 @@
       "optIn": 0,
       "status": "resolvida",
       "atendente": "Mariana Lopes",
-      "janelaRestante": "11h05",
-      "janelaPct": 46,
-      "janelaUrgente": 0,
+      "janelaRestante": "00h00",
+      "janelaPct": 0,
+      "janelaUrgente": 1,
       "tags": ["Reserva", "Confirmado"],
       "notas": ["Mesa para 6 pessoas no salão interno."],
       "mensagens": [
