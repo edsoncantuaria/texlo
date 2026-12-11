@@ -2,21 +2,26 @@
 
 > [English](README.md) · [Português (Brasil)](README.pt-BR.md)
 
-**Visto** es un starter reutilizable de la **WhatsApp Cloud API (Meta)** construido con Cloudflare Workers, D1, Hono, Drizzle ORM y TypeScript (strict). Opera en modo sandbox (`APP_ENV=test`) con simulador determinista, inbox de 3 columnas, ventana de 24h, plantillas, campañas con opt-in, automatizaciones, métricas con exportación CSV y webhooks firmados con HMAC-SHA256.
+**Visto** es una consola de la **WhatsApp Cloud API (Meta)** sobre Cloudflare Workers, D1, Hono y Drizzle ORM: inbox con la ventana de 24h, plantillas, campañas con opt-in, automatizaciones y métricas. La interfaz está en portugués de Brasil.
+
+Envía por la Cloud API oficial, recibe mensajes y estados por un webhook firmado (`X-Hub-Signature-256`) y recupera contraseñas por SMTP. Sin credenciales responde con un error: no simula envíos. Cada despliegue opera un solo número, y la primera cuenta creada es su dueña.
 
 ## Inicio rápido
 
 ```bash
-npm install
+npm ci
+cp .env.example .dev.vars
 npm run db:migrate:local
-npm run seed
 npm run dev
 ```
+
+La tabla de variables, las credenciales de Meta y el despliegue paso a paso están en el [README en inglés](README.md#configuration).
 
 ## Validación
 
 ```bash
+npx playwright install chromium
 npm run check
 ```
 
-Licencia [MIT](LICENSE). Todos los datos del seed son ficticios (Pizzaria Forno Alto).
+Licencia [MIT](LICENSE).

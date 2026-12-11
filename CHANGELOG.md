@@ -1,5 +1,25 @@
 # Changelog
 
+## Não lançado — 2026-12-11
+
+### Mudou
+- A Cloud API da Meta é o único provedor de WhatsApp, configurado por variáveis de ambiente. Removidos a trava `APP_ENV=test`, o simulador, o seletor teste/produção e as credenciais de exemplo no banco.
+- Webhook no formato oficial da Meta, só com `X-Hub-Signature-256` válida; o estado das mensagens e das campanhas vem dele.
+- Recuperação de senha por SMTP real, com erro visível quando não há SMTP ou o envio falha.
+- Métricas calculadas das mensagens registradas (7 ou 30 dias), no lugar da tabela de números fixos.
+- Templates são enviados e sincronizados com a Meta.
+- `database_id` do D1 sai do repositório e passa a ser um passo do deploy.
+- Seed opcional, local, com login escolhido por quem executa.
+
+### Corrigido
+- O navegador marcava mensagens como entregues e lidas por temporizador.
+- Contato que escrevia para o número entrava com opt-in de campanha; agora a equipe registra a autorização.
+- Disparos simultâneos podiam enviar a mesma campanha duas vezes e reabrir campanha cancelada.
+- O seletor de campanha oferecia templates com variáveis, sempre recusados.
+- Nomes de atendente sem escape nas listas de seleção.
+- Taxa de resposta passava de 100%: agora conta mensagens lidas que receberam resposta.
+- Textos da landing e dos planos prometiam mídia, múltiplos atendentes e fila dedicada.
+
 ## 1.0.0 — 2026-12-09
 
 - Fundação Cloudflare Workers + D1 + Hono + Drizzle ORM + TypeScript strict na porta `8789`.

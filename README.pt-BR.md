@@ -2,44 +2,120 @@
 
 > [English](README.md) · [Español](README.es.md)
 
-O **Visto** é um starter completo e reutilizável da **WhatsApp Cloud API (Meta)** em Cloudflare Workers + D1 + Hono + Drizzle ORM + TypeScript (strict). Cada mensagem exibe seu ciclo de entrega (`✓` enviada → `✓✓` entregue → `✓✓` azul lida), protegido por um guard rígido de ambiente (`APP_ENV=test`).
+O **Visto** é um console da **WhatsApp Cloud API (Meta)** em Cloudflare Workers, D1, Hono e Drizzle ORM: inbox com a janela de 24h, templates, campanhas com opt-in, automações por palavra-chave e métricas de entrega.
 
-![Preview interativo do Visto](docs/assets/preview.gif)
+![Prévia do Visto](docs/assets/preview.gif)
 
-## O que é / O que não é
+## O que faz
 
-- **O que é:** console multiatendente com onboarding Meta em 4 passos, inbox em 3 colunas com janela de 24h, templates com prévia ao vivo, campanhas com opt-in obrigatório, motor de automações, métricas com seletor de período + CSV e monitor de webhooks com HMAC-SHA256 e idempotência.
-- **O que não é:** não usa API não oficial/scraping de WhatsApp Web, não envia mensagens reais em modo teste e não dispara campanhas sem opt-in.
+- Envia texto, template, botões e lista pela Cloud API oficial.
+- Recebe mensagens e estados de entrega (enviada, entregue, lida, falhou) por um webhook que exige `X-Hub-Signature-256` válida.
+- Submete templates à Meta e mantém o status de aprovação sincronizado.
+- Dispara campanhas só para contatos com opt-in registrado, com templates aprovados sem variáveis. Um cron despacha as agendadas a cada 5 minutos, até 40 destinatários por execução.
+- Redefine senha por e-mail (SMTP), com link de uso único válido por 30 minutos.
 
-## Início rápido
+## Limites
+
+- Cada deploy opera **um** número de WhatsApp. A primeira conta criada é a dona dele e dos dados. Outras contas (`ALLOW_SIGNUP=true`) ganham um espaço vazio e isolado e não enviam: não há inbox de equipe compartilhado entre logins.
+- Envio de mídia não é suportado. Mídia recebida aparece como aviso para abrir no app do WhatsApp.
+- O contato surge quando escreve para o seu número, **sem** opt-in. Registre o opt-in no painel do contato quando ele autorizar. Não há importação de contatos.
+- Não há cobrança nem processamento de pagamento.
+
+## Requisitos
+
+Node.js 24+, conta Cloudflare, conta de desenvolvedor Meta com um número do WhatsApp Business e um provedor SMTP.
+
+## Configuração
+
+Tudo é variável de ambiente do Worker. No local: `cp .env.example .dev.vars`. Em produção: `npx wrangler secret put NOME`.
+
+| Variável | Obrigatória | O que é |
+|---|---|---|
+| `APP_URL` | sim | URL pública do deploy (por exemplo, a URL `workers.dev`). Usada nos links de e-mail e no callback do webhook. |
+| `ALLOW_SIGNUP` | não | `true` libera contas além da primeira. |
+| `META_APP_ID`, `META_APP_SECRET` | sim | Credenciais do app Meta. O segredo valida a assinatura do webhook. |
+| `META_WABA_ID` | sim | ID da conta do WhatsApp Business. |
+| `META_PHONE_NUMBER_ID` | sim | ID do número remetente (não é o telefone). |
+| `META_ACCESS_TOKEN` | sim | Token permanente de usuário do sistema. |
+| `META_WEBHOOK_VERIFY_TOKEN` | sim | Texto aleatório escolhido por você, ex.: `openssl rand -hex 32`. |
+| `META_GRAPH_BASE_URL` | não | Substitui `https://graph.facebook.com/v21.0`. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM` | sim | Servidor SMTP e remetente. A Cloudflare bloqueia a porta 25; use 587 ou 465. |
+| `SMTP_USER`, `SMTP_PASS` | se o servidor autentica | Login SMTP (`AUTH LOGIN`). |
+| `SMTP_SECURE` | não | `tls`, `starttls` ou `none`. Padrão: `tls` na 465, `starttls` nas demais. |
+
+Sem credenciais da Meta o app recusa o envio e diz quais variáveis faltam. Sem SMTP, a recuperação de senha responde com erro. Nada é simulado.
+
+### Como obter as credenciais da Meta
+
+1. Em [developers.facebook.com](https://developers.facebook.com/apps), crie um app do tipo **Empresa** e adicione o produto **WhatsApp**.
+2. **Configurações do app → Básico**: copie o App ID (`META_APP_ID`) e a Chave secreta (`META_APP_SECRET`).
+3. **WhatsApp → Configuração da API**: adicione e verifique o número da empresa e copie o ID do número (`META_PHONE_NUMBER_ID`) e o ID da conta do WhatsApp Business (`META_WABA_ID`).
+4. Nas [Configurações do negócio](https://business.facebook.com/settings) → **Usuários → Usuários do sistema**, crie um usuário administrador, atribua o app e a conta do WhatsApp e gere um token com `whatsapp_business_messaging` e `whatsapp_business_management` (`META_ACCESS_TOKEN`).
+5. Depois do deploy, em **WhatsApp → Configuração**: informe a URL de callback `APP_URL/webhooks/whatsapp`, o token de verificação igual ao seu `META_WEBHOOK_VERIFY_TOKEN` e assine `messages` e `message_template_status_update`.
+6. Inscreva o app na sua conta do WhatsApp (necessário para receber eventos de números reais):
+
+   ```bash
+   curl -X POST "https://graph.facebook.com/v21.0/$META_WABA_ID/subscribed_apps" \
+     -H "Authorization: Bearer $META_ACCESS_TOKEN"
+   ```
+
+7. Coloque o app em modo **Ativo** (Live).
+
+## Deploy
 
 ```bash
-npm install
+npm ci
+npx wrangler login
+npx wrangler d1 create visto-db
+```
+
+Cole o id impresso no `wrangler.jsonc`, dentro de `d1_databases[0]`, como `"database_id": "<id>"`. Depois:
+
+```bash
+npx wrangler d1 execute visto-db --remote --file=schema.sql
+npx wrangler deploy
+
+npx wrangler secret put APP_URL
+npx wrangler secret put META_APP_ID
+npx wrangler secret put META_APP_SECRET
+npx wrangler secret put META_WABA_ID
+npx wrangler secret put META_PHONE_NUMBER_ID
+npx wrangler secret put META_ACCESS_TOKEN
+npx wrangler secret put META_WEBHOOK_VERIFY_TOKEN
+npx wrangler secret put SMTP_HOST
+npx wrangler secret put SMTP_PORT
+npx wrangler secret put SMTP_FROM
+npx wrangler secret put SMTP_USER
+npx wrangler secret put SMTP_PASS
+```
+
+Abra **imediatamente** `APP_URL/cadastro` e crie a primeira conta: ela é a dona do número. Em seguida, em `/conectar`, verifique o número, envie uma mensagem de teste e conclua o webhook (passo 5 acima).
+
+## Desenvolvimento local
+
+```bash
+npm ci
+cp .env.example .dev.vars   # preencha os valores
 npm run db:migrate:local
-npm run seed
-npm run dev
+npm run dev                 # http://127.0.0.1:8789
 ```
 
-Saída esperada:
-```text
-Seed local concluído (Pizzaria Forno Alto — dados de demonstração).
-Ready on http://127.0.0.1:8789
-```
-
-Credenciais demo (nunca exibidas na interface): `mariana@fornoalto.exemplo` / `visto-demo`.
-
-## Como testar (mesmo comando do CI)
+Dados de exemplo opcionais (só no banco local, **apaga** o que houver). Você escolhe o login; não existe um padrão:
 
 ```bash
+SEED_EMAIL=<seu e-mail> SEED_PASSWORD=<8+ caracteres> npm run seed
+```
+
+## Testes
+
+```bash
+npx playwright install chromium
 npm run check
 ```
 
-## Documentação
+`npm test` roda os testes unitários e os de integração sobre um D1 local. `npm run test:e2e` roda o Worker real contra dublês da Graph API e de um servidor SMTP que só existem em `test/`.
 
-- Decisões técnicas e de design: [docs/decisions.md](docs/decisions.md)
-- Revisão e rubrica com números reais: [docs/revisao.md](docs/revisao.md)
-- Guia de reaproveitamento: [docs/guia-reaproveitamento.md](docs/guia-reaproveitamento.md)
+## Mais
 
-## Licença e privacidade
-
-Licença [MIT](LICENSE) · Autor: Edson Cantuária. Todos os dados do seed (Pizzaria Forno Alto, telefones e tokens `EAAB_exemplo…9f2c`) são fictícios.
+- [Decisões](docs/decisions.md) · [Guia de reaproveitamento](docs/guia-reaproveitamento.md) · [Changelog](CHANGELOG.md)
+- [Contribuindo](CONTRIBUTING.md) · [Segurança](SECURITY.md) · [Licença](LICENSE) (MIT)

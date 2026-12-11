@@ -5,8 +5,8 @@ O **Visto** foi desenhado como camada reutilizável da WhatsApp Cloud API para o
 ## O que reaproveitar direto
 
 1. **Camada WhatsApp (`src/whatsapp/`):**
-   - `guard.ts`: trava de ambiente (`APP_ENV=test`) e auditoria.
-   - `meta-client.ts`: interface `WhatsAppProvider` com `SimuladorProvider` e `MetaProvider`.
+   - `credenciais.ts` e `provider.ts`: leitura das variáveis `META_*` e escolha do dono do número.
+   - `meta-client.ts`: interface `WhatsAppProvider` e o `MetaProvider` (Cloud API).
    - `webhook.ts`: validação HMAC-SHA256 (`X-Hub-Signature-256`) em tempo constante + idempotência por `idempotency_key`.
    - `janela.ts`: cálculo e validação da janela de 24 horas da Meta.
    - `templates.ts`, `campanhas.ts`, `automacoes.ts`: regras puras sem dependência de framework.
@@ -19,10 +19,9 @@ O **Visto** foi desenhado como camada reutilizável da WhatsApp Cloud API para o
 
 ```bash
 cp .env.example .dev.vars
-npm install
+npm ci
 npm run db:migrate:local
-npm run seed
 npm run dev
 ```
 
-Quando for ativar credenciais reais da Meta em ambiente próprio de produção, configure `META_APP_ID`, `META_PHONE_NUMBER_ID`, `META_ACCESS_TOKEN`, `META_WEBHOOK_SECRET` e `META_WEBHOOK_VERIFY_TOKEN` via `wrangler secret put` (nunca no git).
+As variáveis e o deploy estão no [README](../README.pt-BR.md#configuração).
