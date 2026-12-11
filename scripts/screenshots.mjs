@@ -49,6 +49,14 @@ async function esperarHealth(url, tentativas = 40) {
   return false;
 }
 
+async function entrar(page) {
+  const email = process.env.SEED_EMAIL;
+  const senha = process.env.SEED_PASSWORD;
+  if (!email || !senha) throw new Error('Defina SEED_EMAIL e SEED_PASSWORD usados no seed.');
+  const res = await page.request.post(`${BASE}/api/auth/login`, { data: { email, senha } });
+  if (!res.ok()) throw new Error(`Login falhou: HTTP ${res.status()}`);
+}
+
 async function main() {
   mkdirSync(OUT, { recursive: true });
   mkdirSync(PUBLIC_ASSETS, { recursive: true });
@@ -67,6 +75,7 @@ async function main() {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
+    await entrar(page);
     for (const cap of CAPTURAS) {
       await page.setViewportSize({ width: cap.width, height: cap.height });
       await page.goto(`${BASE}${cap.url}`, { waitUntil: 'networkidle' });

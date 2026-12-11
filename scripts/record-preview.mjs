@@ -20,6 +20,14 @@ async function esperarHealth(url, tentativas = 40) {
   return false;
 }
 
+async function entrar(page) {
+  const email = process.env.SEED_EMAIL;
+  const senha = process.env.SEED_PASSWORD;
+  if (!email || !senha) throw new Error('Defina SEED_EMAIL e SEED_PASSWORD usados no seed.');
+  const res = await page.request.post(`${BASE}/api/auth/login`, { data: { email, senha } });
+  if (!res.ok()) throw new Error(`Login falhou: HTTP ${res.status()}`);
+}
+
 async function main() {
   mkdirSync(join(process.cwd(), 'docs', 'assets'), { recursive: true });
   rmSync(TMP_DIR, { recursive: true, force: true });
@@ -39,13 +47,14 @@ async function main() {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    await entrar(page);
     const etapas = [
       { url: '/', acao: async () => page.click('#btn-replay-tick') },
       { url: '/inbox', acao: async () => page.click('#inbox-filtros [data-filtro="aguardando"]') },
       { url: '/conversa/conv-1', acao: async () => page.click('.msg-tab[data-tipo="template"]') },
       { url: '/templates', acao: async () => page.click('#tpl-filtros [data-tf="aprovado"]') },
       { url: '/metricas', acao: async () => page.selectOption('#met-sel-periodo', '7d') },
-      { url: '/configuracoes', acao: async () => page.click('#btn-revelar-token') },
+      { url: '/configuracoes', acao: async () => page.click('#btn-testar-wh') },
     ];
 
     let frameIdx = 1;
