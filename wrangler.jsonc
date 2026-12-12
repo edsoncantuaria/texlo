@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "visto",
+  "name": "texlo",
   "main": "src/index.ts",
   "compatibility_date": "2025-04-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -14,8 +14,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "visto-db",
-      // Antes do primeiro deploy: rode `npx wrangler d1 create visto-db` e adicione aqui
+      "database_name": "texlo",
+      // Antes do primeiro deploy: rode `npx wrangler d1 create texlo` e adicione aqui
       // a linha "database_id" com o id que o comando imprimir (passo a passo no README).
       "migrations_dir": "drizzle"
     }

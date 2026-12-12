@@ -1,4 +1,4 @@
-# Visto — Reusable WhatsApp Cloud API Starter
+# Texlo — Reusable WhatsApp Cloud API Starter
 
 ![Node 24](https://img.shields.io/badge/Node-24-0B6FA4)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-0B6FA4)
@@ -7,9 +7,9 @@
 
 > [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
 
-**Visto** is a **WhatsApp Cloud API (Meta)** console on Cloudflare Workers, D1, Hono and Drizzle ORM: inbox with the 24-hour window, message templates, opt-in campaigns, keyword automations and delivery metrics. The interface is in Brazilian Portuguese.
+**Texlo** is a **WhatsApp Cloud API (Meta)** console on Cloudflare Workers, D1, Hono and Drizzle ORM: inbox with the 24-hour window, message templates, opt-in campaigns, keyword automations and delivery metrics. The interface is in Brazilian Portuguese.
 
-![Visto preview](docs/assets/preview.gif)
+![Texlo preview](docs/assets/preview.gif)
 
 ## What it does
 
@@ -71,13 +71,13 @@ Without Meta credentials the app refuses to send and says which variables are mi
 ```bash
 npm ci
 npx wrangler login
-npx wrangler d1 create visto-db
+npx wrangler d1 create texlo-db
 ```
 
 Copy the printed id into `wrangler.jsonc`, inside `d1_databases[0]`, as `"database_id": "<id>"`. Then:
 
 ```bash
-npx wrangler d1 execute visto-db --remote --file=schema.sql
+npx wrangler d1 execute texlo-db --remote --file=schema.sql
 npx wrangler deploy
 
 npx wrangler secret put APP_URL

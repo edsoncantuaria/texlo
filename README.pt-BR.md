@@ -1,10 +1,10 @@
-# Visto — Starter reutilizável da WhatsApp Cloud API
+# Texlo — Starter reutilizável da WhatsApp Cloud API
 
 > [English](README.md) · [Español](README.es.md)
 
-O **Visto** é um console da **WhatsApp Cloud API (Meta)** em Cloudflare Workers, D1, Hono e Drizzle ORM: inbox com a janela de 24h, templates, campanhas com opt-in, automações por palavra-chave e métricas de entrega.
+O **Texlo** é um console da **WhatsApp Cloud API (Meta)** em Cloudflare Workers, D1, Hono e Drizzle ORM: inbox com a janela de 24h, templates, campanhas com opt-in, automações por palavra-chave e métricas de entrega.
 
-![Prévia do Visto](docs/assets/preview.gif)
+![Prévia do Texlo](docs/assets/preview.gif)
 
 ## O que faz
 
@@ -66,13 +66,13 @@ Sem credenciais da Meta o app recusa o envio e diz quais variáveis faltam. Sem 
 ```bash
 npm ci
 npx wrangler login
-npx wrangler d1 create visto-db
+npx wrangler d1 create texlo-db
 ```
 
 Cole o id impresso no `wrangler.jsonc`, dentro de `d1_databases[0]`, como `"database_id": "<id>"`. Depois:
 
 ```bash
-npx wrangler d1 execute visto-db --remote --file=schema.sql
+npx wrangler d1 execute texlo-db --remote --file=schema.sql
 npx wrangler deploy
 
 npx wrangler secret put APP_URL
@@ -89,7 +89,7 @@ npx wrangler secret put SMTP_USER
 npx wrangler secret put SMTP_PASS
 ```
 
-Abra **imediatamente** `APP_URL/cadastro` e crie a primeira conta: ela é a dona do número. Em seguida, em `/conectar`, verifique o número, envie uma mensagem de teste e conclua o webhook (passo 5 acima).
+Abra **imediamente** `APP_URL/cadastro` e crie a primeira conta: ela é a dona do número. Em seguida, em `/conectar`, verifique o número, envie uma mensagem de teste e conclua o webhook (passo 5 acima).
 
 ## Desenvolvimento local
 
