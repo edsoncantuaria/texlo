@@ -196,6 +196,30 @@ inboxRoutes.patch('/api/contatos/:id/opt-in', async (c) => {
   return c.json({ ok: true, optIn: body.optIn });
 });
 
+inboxRoutes.patch('/api/contatos/:id/foto', async (c) => {
+  const db = createDb(c.env.DB);
+  const user = await resolveUsuario(c, db);
+  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  const body = (await c.req.json().catch(() => ({}))) as { fotoUrl?: unknown };
+  const fotoUrl = typeof body.fotoUrl === 'string' ? body.fotoUrl.trim() : null;
+  if (
+    fotoUrl === null ||
+    fotoUrl.length > 360_000 ||
+    (fotoUrl !== '' &&
+      !/^https:\/\//.test(fotoUrl) &&
+      !/^data:image\/(png|jpeg|webp);base64,/.test(fotoUrl))
+  ) {
+    return c.json({ ok: false, erro: 'Foto inválida.' }, 400);
+  }
+  const alterados = await db
+    .update(contatos)
+    .set({ fotoUrl })
+    .where(and(eq(contatos.id, c.req.param('id')), eq(contatos.usuarioId, user.id)))
+    .returning({ id: contatos.id });
+  if (!alterados[0]) return c.json({ ok: false, erro: 'Contato não encontrado.' }, 404);
+  return c.json({ ok: true, fotoUrl });
+});
+
 inboxRoutes.patch('/api/conversas/:id', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);

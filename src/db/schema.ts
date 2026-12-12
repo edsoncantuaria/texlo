@@ -40,6 +40,7 @@ export const contatos = sqliteTable('contatos', {
   tagsJson: text('tags_json').notNull().default('[]'),
   notasJson: text('notas_json').notNull().default('[]'),
   atendente: text('atendente').notNull().default('Equipe'),
+  fotoUrl: text('foto_url').notNull().default(''),
   criadoEm: text('criado_em').notNull(),
 });
 

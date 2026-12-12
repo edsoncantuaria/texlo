@@ -92,7 +92,7 @@
 .field .err-msg { display: none; font-size: 0.75rem; font-weight: 600; color: var(--perigo); }
 .field.invalid .err-msg { display: block; }
 .field.invalid input, .field.invalid select, .field.invalid textarea { border: 2px solid var(--falha); }
-input:not([type='hidden']), select, textarea {
+input:not([type='hidden']), textarea {
   width: 100%;
   min-height: 40px;
   padding: 8px 12px;
@@ -118,3 +118,32 @@ input:disabled, input[readonly] { background: var(--folha-2); }
   cursor: pointer;
 }
 .filter-pill.active { background: var(--acao-bg); border-color: var(--acao-bg); color: var(--acao-tx); }
+
+/* Controles proprios (seletor, calendario, hora, numero, foto, sugestoes, acordeao) */
+.controle-oculto{display:none!important}
+.seletor{position:relative;display:block;width:100%}
+.seletor-botao{width:100%;min-height:40px;padding:8px 36px 8px 12px;position:relative;border:1.5px solid #5F87A3;border-radius:6px;background:#F8FCFE;color:#17202A;font:inherit;text-align:left;cursor:pointer;font-variant-numeric:tabular-nums}
+.seletor-seta{position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg)}
+.seletor-caixa,.calendario-caixa{position:fixed;z-index:200;max-height:min(320px,calc(100dvh - 24px));overflow:auto;padding:4px;border:1px solid #B9C9D6;border-radius:8px;background:#F8FCFE;color:#17202A;box-shadow:0 12px 32px rgba(8,20,32,.28)}
+.seletor-opcao{display:flex;justify-content:space-between;gap:16px;align-items:center;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;white-space:nowrap;font-variant-numeric:tabular-nums}
+.seletor-opcao.ativa{background:#E6EBEF}
+.seletor-opcao[aria-selected="true"]{font-weight:700}
+.calendario-caixa{width:288px;padding:12px}
+.cal-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;text-transform:capitalize}
+.cal-cab button{width:40px;height:40px;border:1px solid #B9C9D6;border-radius:6px;background:#E6EBEF;color:#17202A;cursor:pointer;font-size:18px}
+.cal-grade{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-grade button{min-height:40px;border:0;border-radius:6px;background:transparent;color:#17202A;cursor:pointer;font:inherit;font-variant-numeric:tabular-nums}
+.cal-grade button:hover:not(:disabled){background:#E6EBEF}
+.cal-grade button:disabled{opacity:.35;cursor:not-allowed}
+.cal-grade button.escolhido{background:#0A4D73;color:#EEF2F5;font-weight:800}
+.numero{display:grid;grid-template-columns:44px 1fr 44px;border:1.5px solid #5F87A3;border-radius:6px;background:#F8FCFE;overflow:hidden}
+.numero button{border:0;background:#E6EBEF;color:#17202A;font-size:18px;cursor:pointer;min-height:40px}
+.numero input{border:0!important;border-radius:0!important;text-align:center;min-height:40px;background:transparent;width:100%}
+.foto-campo{display:flex;gap:12px;align-items:center}
+.foto-previa,.foto-mini{width:56px;height:56px;flex:none;display:grid;place-items:center;overflow:hidden;border:1px solid var(--linha-forte);border-radius:6px;background:var(--folha-2);color:#0A4D73;font-size:22px}
+.foto-previa img,.foto-mini img,.avatar img{width:100%;height:100%;object-fit:cover}
+.foto-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pergunta-botao{width:100%;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:0;border:0;background:transparent;color:inherit;cursor:pointer;font:inherit;font-weight:700;text-align:left;min-height:44px}
+.pergunta-sinal{font-size:20px;line-height:1;flex:none}
+
+.foto-acoes [hidden] { display: none !important; }

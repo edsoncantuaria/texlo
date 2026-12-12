@@ -34,7 +34,7 @@
   --s7: 32px;
   --s8: 48px;
   --s9: 72px;
-  --r: 3px;
+  --r: 6px;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --indice-w: 232px;
   --topbar-h: 60px;
@@ -95,3 +95,27 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 }
 .brand-mark { width: 32px; height: 32px; display: block; flex-shrink: 0; transform: rotate(-4deg); }
 .brand-mark svg { width: 100%; height: 100%; display: block; }
+
+/* App: neutro profundo e quieto; petroleo fica como acento. Landing mantem o campo petroleo. */
+body:has(.app-shell) {
+  --campo: #141A20;
+  --campo-escuro: #0F1419;
+  --folha: #F4F6F8;
+  --folha-2: #E6EBEF;
+  --texto: #EEF2F5;
+  --texto-2: #B8C2CC;
+  --linha: rgba(238, 242, 245, 0.18);
+  --linha-forte: rgba(238, 242, 245, 0.45);
+  --realce: #8FC9EC;
+  --acao-bg: #EEF2F5;
+  --acao-tx: #0A4D73;
+  background: #141A20;
+}
+body:has(.app-shell) :is(.card, .kpi, .modal, .info-pop, .rr-popup, .folha, .faq-item, .conv-item.active, .nav-link.active, .mobile-nav a.active, .inbox-chat-col) {
+  --texto: #17202A;
+  --texto-2: #4A5A68;
+  --linha: #D3DBE2;
+  --linha-forte: #7D8B99;
+  --realce: #0A4D73;
+}
+body { font-variant-numeric: tabular-nums; }

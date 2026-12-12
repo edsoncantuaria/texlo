@@ -39,6 +39,7 @@ export async function carregarConversasCompletas(db: AppDb, usuarioId: string) {
       contatoId: cv.contatoId,
       contato: ct?.nome ?? 'Contato',
       iniciais: ct?.iniciais ?? 'CT',
+      fotoUrl: ct?.fotoUrl ?? '',
       telefone: ct?.telefone ?? '',
       optIn: ct?.optIn === 1,
       status: cv.status,

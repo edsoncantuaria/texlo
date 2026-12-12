@@ -8,11 +8,24 @@
     if (!V || !c || !p) return;
     p.innerHTML = `
       <div style="display:flex;align-items:center;gap:12px">
-        <span class="avatar" style="width:40px;height:40px">${V.esc(c.iniciais)}</span>
+        <span class="avatar" style="width:40px;height:40px">${c.fotoUrl ? `<img src="${V.esc(c.fotoUrl)}" alt="">` : V.esc(c.iniciais)}</span>
         <div>
           <div style="font-weight:600">${V.esc(c.contato)}</div>
           <div class="mono muted" style="font-size:12px">${V.esc(c.telefone)}</div>
         </div>
+      </div>
+      <div class="field">
+        <label>Foto do contato (opcional)</label>
+        <span class="foto-campo" data-foto>
+          <span class="foto-previa" data-foto-previa></span>
+          <span class="foto-acoes">
+            <button type="button" class="btn btn-sm" data-foto-botao data-adicionar="Adicionar foto" data-trocar="Trocar foto">Adicionar foto</button>
+            <button type="button" class="btn btn-sm" data-foto-remover hidden>Remover</button>
+            <span class="muted" style="font-size:12px" data-foto-ajuda data-erro="Foto acima de 240 KB. Escolha uma menor.">PNG, JPG ou WebP, até 240 KB.</span>
+          </span>
+          <input type="file" accept="image/png,image/jpeg,image/webp" class="controle-oculto" tabindex="-1" aria-label="Foto do contato">
+          <input type="hidden" id="foto-contato" value="${V.esc(c.fotoUrl || '')}">
+        </span>
       </div>
       <div class="field">
         <label for="sel-atendente">Atendente atribuído</label>
@@ -40,6 +53,15 @@
         </div>
       </div>`;
 
+    document.getElementById('foto-contato')?.addEventListener('change', async (e) => {
+      const r = await V.api(`/api/contatos/${c.contatoId}/foto`, {
+        method: 'PATCH',
+        body: JSON.stringify({ fotoUrl: e.target.value }),
+      });
+      if (!r.ok) { V.toast(r.erro || 'Não foi possível salvar a foto.', 'err'); return; }
+      V.toast(e.target.value ? 'Foto do contato salva.' : 'Foto do contato removida.');
+      await onReload();
+    });
     document.getElementById('sel-atendente')?.addEventListener('change', async (e) => {
       await V.api(`/api/conversas/${c.id}`, {
         method: 'PATCH',

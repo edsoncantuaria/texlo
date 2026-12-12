@@ -1,0 +1,1 @@
+ALTER TABLE contatos ADD COLUMN foto_url TEXT NOT NULL DEFAULT '';

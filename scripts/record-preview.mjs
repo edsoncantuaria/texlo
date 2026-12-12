@@ -53,7 +53,14 @@ async function main() {
       { url: '/inbox', acao: async () => page.click('#inbox-filtros [data-filtro="aguardando"]') },
       { url: '/conversa/conv-1', acao: async () => page.click('.msg-tab[data-tipo="template"]') },
       { url: '/templates', acao: async () => page.click('#tpl-filtros [data-tf="aprovado"]') },
-      { url: '/metricas', acao: async () => page.selectOption('#met-sel-periodo', '7d') },
+      {
+        url: '/metricas',
+        acao: async () =>
+          page
+            .getByRole('button', { name: 'Selecionar período' })
+            .click()
+            .then(() => page.getByRole('option', { name: 'Últimos 7 dias' }).click()),
+      },
       { url: '/configuracoes', acao: async () => page.click('#btn-testar-wh') },
     ];
 

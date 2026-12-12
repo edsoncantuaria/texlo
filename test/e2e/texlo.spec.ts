@@ -144,8 +144,9 @@ test('inbox: filtros em 1 linha, envio real, estado via webhook e bloqueio fora 
 test('conversa detalhada: envio de template com variáveis', async ({ page }) => {
   await page.goto('/conversa/conv-1', { waitUntil: 'networkidle' });
   await page.click('.msg-tab[data-tipo="template"]');
-  await expect(page.locator('#cf-tpl')).toBeVisible();
-  await page.selectOption('#cf-tpl', 'tpl-1');
+  await expect(page.getByRole('button', { name: 'Template aprovado' })).toBeVisible();
+  await page.getByRole('button', { name: 'Template aprovado' }).click();
+  await page.getByRole('option').first().click();
   await page.fill('#var-1', 'Ana');
   await page.fill('#var-2', '1842');
   await page.fill('#var-3', '17h35');
@@ -209,7 +210,8 @@ test('métricas: trocar período e exportar CSV', async ({ page, request }) => {
   await page.goto('/metricas', { waitUntil: 'networkidle' });
   await expect(page.locator('#met-periodo')).toContainText('Últimos 7 dias');
   await expect(page.locator('#met-kpis .kpi')).toHaveCount(4);
-  await page.selectOption('#met-sel-periodo', '30d');
+  await page.getByRole('button', { name: 'Selecionar período' }).click();
+  await page.getByRole('option', { name: 'Últimos 30 dias' }).click();
   await expect(page.locator('#met-periodo')).toContainText('Últimos 30 dias');
   const csvRes = await request.get('/api/metricas/export.csv?periodo=30d');
   expect(csvRes.status()).toBe(200);

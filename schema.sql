@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS contatos (
   tags_json TEXT NOT NULL DEFAULT '[]',
   notas_json TEXT NOT NULL DEFAULT '[]',
   atendente TEXT NOT NULL DEFAULT 'Equipe',
+  foto_url TEXT NOT NULL DEFAULT '',
   criado_em TEXT NOT NULL,
   UNIQUE(usuario_id, telefone)
 );
