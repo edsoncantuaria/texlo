@@ -12,7 +12,7 @@ const CAPTURAS = [
   { nome: 'landing-mobile.png', url: '/', width: 390, height: 844, fullPage: true },
   { nome: 'conectar-desktop.png', url: '/conectar', width: 1440, height: 900, fullPage: true },
   { nome: 'inbox-desktop.png', url: '/inbox', width: 1440, height: 900, fullPage: false },
-  { nome: 'inbox-mobile.png', url: '/inbox', width: 390, height: 844, fullPage: true },
+  { nome: 'inbox-mobile.png', url: '/inbox', width: 390, height: 844, fullPage: false },
   {
     nome: 'conversa-desktop.png',
     url: '/conversa/conv-1',
@@ -24,7 +24,7 @@ const CAPTURAS = [
   { nome: 'campanhas-desktop.png', url: '/campanhas', width: 1440, height: 900, fullPage: true },
   { nome: 'automacoes-desktop.png', url: '/automacoes', width: 1440, height: 900, fullPage: true },
   { nome: 'metricas-desktop.png', url: '/metricas', width: 1440, height: 900, fullPage: true },
-  { nome: 'metricas-mobile.png', url: '/metricas', width: 390, height: 844, fullPage: true },
+  { nome: 'metricas-mobile.png', url: '/metricas', width: 390, height: 844, fullPage: false },
   {
     nome: 'configuracoes-desktop.png',
     url: '/configuracoes',
@@ -76,6 +76,8 @@ async function main() {
   try {
     const page = await browser.newPage();
     await entrar(page);
+    // Com credenciais configuradas, o cabeçalho mostra o número devolvido pela Graph API.
+    await page.request.post(`${BASE}/api/conectar/verificar`);
     for (const cap of CAPTURAS) {
       await page.setViewportSize({ width: cap.width, height: cap.height });
       await page.goto(`${BASE}${cap.url}`, { waitUntil: 'networkidle' });
