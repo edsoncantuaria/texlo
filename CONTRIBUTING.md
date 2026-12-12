@@ -1,4 +1,4 @@
-# Contribuindo com o Visto
+# Contribuindo com o Texlo
 
 1. Faça um fork e crie uma branch a partir de `main`.
 2. Instale com `npm ci` e aplique o schema com `npm run db:migrate:local`. Dados de exemplo são opcionais (`npm run seed`, ver README).

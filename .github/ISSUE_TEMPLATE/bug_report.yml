@@ -1,5 +1,5 @@
 name: Bug report
-description: Relate um erro encontrado no Visto
+description: Relate um erro encontrado no Texlo
 labels: ["bug"]
 body:
   - type: textarea

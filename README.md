@@ -1,13 +1,13 @@
 # Texlo — Reusable WhatsApp Cloud API Starter
 
-![Node 24](https://img.shields.io/badge/Node-24-0B6FA4)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-0B6FA4)
-![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-0B6FA4)
-![License MIT](https://img.shields.io/badge/License-MIT-1B2432)
+![Node 24](https://img.shields.io/badge/Node-24-0A4D73)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-0A4D73)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-0A4D73)
+![License MIT](https://img.shields.io/badge/License-MIT-0C2233)
 
 > [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
 
-**Texlo** is a **WhatsApp Cloud API (Meta)** console on Cloudflare Workers, D1, Hono and Drizzle ORM: inbox with the 24-hour window, message templates, opt-in campaigns, keyword automations and delivery metrics. The interface is in Brazilian Portuguese.
+**Texlo** is a starter codebase for developers building on the **WhatsApp Cloud API (Meta)**: Cloudflare Workers, D1, Hono and Drizzle ORM, with a signed webhook, an inbox with the 24-hour window, message templates, opt-in campaigns, keyword automations and delivery metrics already written. Clone it, set the environment variables and build your own product on top. The interface is in Brazilian Portuguese.
 
 ![Texlo preview](docs/assets/preview.gif)
 
@@ -25,6 +25,20 @@
 - Sending media is not supported. Incoming media appears as a notice to open it in the WhatsApp app.
 - A contact appears when they first write to your number, **without** opt-in. Record the opt-in in the contact panel once they authorize it. There is no contact import.
 - There is no billing or payment processing.
+
+## Architecture and reuse
+
+| Layer | Where | Reuse it for |
+|---|---|---|
+| Cloud API client (`WhatsAppProvider`) | `src/whatsapp/meta-client.ts` | Sending from any Worker |
+| Signed webhook and idempotency | `src/whatsapp/webhook.ts`, `src/whatsapp/webhook-meta.ts` | Receiving messages and statuses |
+| Pure rules (24h window, templates, campaigns, automations) | `src/whatsapp/` | Your own routes or bots |
+| Schema | `src/db/schema.ts`, `schema.sql` | Contacts, conversations, messages, events |
+| Auth, sessions, audit trail | `src/auth.ts`, `src/auditoria.ts` | Console access |
+| Brand and theme | `public/css/texlo-base.css`, `src/views/layout.ts` | Making it yours |
+| Landing page building blocks | `config/planos.json` | Your own copy and links |
+
+More detail in the [reuse guide](docs/guia-reaproveitamento.md).
 
 ## Requirements
 

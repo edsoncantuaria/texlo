@@ -2,7 +2,7 @@
 
 > [English](README.md) · [Español](README.es.md)
 
-O **Texlo** é um console da **WhatsApp Cloud API (Meta)** em Cloudflare Workers, D1, Hono e Drizzle ORM: inbox com a janela de 24h, templates, campanhas com opt-in, automações por palavra-chave e métricas de entrega.
+O **Texlo** é uma base de código para desenvolvedor construir sobre a **WhatsApp Cloud API (Meta)**: Cloudflare Workers, D1, Hono e Drizzle ORM, com webhook assinado, inbox com a janela de 24h, templates, campanhas com opt-in, automações por palavra-chave e métricas de entrega já escritos. Clone, configure as variáveis de ambiente e desenvolva o seu produto em cima.
 
 ![Prévia do Texlo](docs/assets/preview.gif)
 
@@ -20,6 +20,20 @@ O **Texlo** é um console da **WhatsApp Cloud API (Meta)** em Cloudflare Workers
 - Envio de mídia não é suportado. Mídia recebida aparece como aviso para abrir no app do WhatsApp.
 - O contato surge quando escreve para o seu número, **sem** opt-in. Registre o opt-in no painel do contato quando ele autorizar. Não há importação de contatos.
 - Não há cobrança nem processamento de pagamento.
+
+## Arquitetura e reaproveitamento
+
+| Camada | Onde | Reaproveite para |
+|---|---|---|
+| Cliente da Cloud API (`WhatsAppProvider`) | `src/whatsapp/meta-client.ts` | Enviar de qualquer Worker |
+| Webhook assinado e idempotência | `src/whatsapp/webhook.ts`, `src/whatsapp/webhook-meta.ts` | Receber mensagens e estados |
+| Regras puras (janela de 24h, templates, campanhas, automações) | `src/whatsapp/` | Suas próprias rotas ou bots |
+| Schema | `src/db/schema.ts`, `schema.sql` | Contatos, conversas, mensagens, eventos |
+| Acesso, sessões e auditoria | `src/auth.ts`, `src/auditoria.ts` | Proteger o console |
+| Marca e tema | `public/css/texlo-base.css`, `src/views/layout.ts` | Deixar com a sua cara |
+| Blocos da landing | `config/planos.json` | Seus textos e links |
+
+Mais no [guia de reaproveitamento](docs/guia-reaproveitamento.md).
 
 ## Requisitos
 

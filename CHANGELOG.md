@@ -1,6 +1,15 @@
 # Changelog
 
-## Não lançado — 2026-12-11
+## Não lançado — 2026-12-12
+
+### Mudou
+- O projeto passa a se chamar **Texlo** (antes, Visto) e é apresentado como starter para desenvolvedor.
+- Identidade nova: campo azul-petróleo, folhas com picote de selo, navegação em índice de páginas, carimbos de estado e landing em documento contínuo.
+- Estados de mensagem sempre com ícone e rótulo.
+- Códigos de erro passam de `VISTO-*` para `TEXLO-*`, o cookie de sessão para `texlo_session` (sessões abertas precisam entrar de novo) e o CSV para `texlo-metricas-*.csv`.
+- O banco D1 passa a se chamar `texlo-db`.
+
+## 2026-12-11
 
 ### Mudou
 - A Cloud API da Meta é o único provedor de WhatsApp, configurado por variáveis de ambiente. Removidos a trava `APP_ENV=test`, o simulador, o seletor teste/produção e as credenciais de exemplo no banco.
@@ -27,4 +36,4 @@
 - Guard rígido de ambiente (`APP_ENV=test` obrigatório) e `SimuladorProvider` / `MetaProvider` (Graph API v21.0).
 - Webhook `GET`/`POST /webhooks/whatsapp` com HMAC-SHA256 em tempo constante, validação de timestamp e idempotência.
 - Inbox em 3 colunas com regra de ticks na última mensagem real, janela de 24h (`scaleX` discreto), respostas rápidas `/` e notas internas.
-- Templates com prévia ao vivo, campanhas com opt-in obrigatório, motor de automações + fora de horário, métricas com seletor de período + exportação CSV, monitor de webhooks, 9 estados do sistema e landing page com os 7 ajustes finais do portão Gemini Neon.
+- Templates com prévia ao vivo, campanhas com opt-in obrigatório, motor de automações + fora de horário, métricas com seletor de período + exportação CSV, monitor de webhooks, 9 estados do sistema e landing page.

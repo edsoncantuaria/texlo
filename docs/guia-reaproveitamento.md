@@ -1,6 +1,6 @@
-# Guia de reaproveitamento — Visto
+# Guia de reaproveitamento — Texlo
 
-O **Visto** foi desenhado como camada reutilizável da WhatsApp Cloud API para outros projetos (bots de atendimento, agendamento e plataformas de integração).
+O **Texlo** foi desenhado como camada reutilizável da WhatsApp Cloud API para outros projetos (bots de atendimento, agendamento e plataformas de integração).
 
 ## O que reaproveitar direto
 
@@ -12,10 +12,12 @@ O **Visto** foi desenhado como camada reutilizável da WhatsApp Cloud API para o
    - `templates.ts`, `campanhas.ts`, `automacoes.ts`: regras puras sem dependência de framework.
 2. **Schema D1 (`src/db/schema.ts` e `schema.sql`):**
    - Tabelas normalizadas de contatos, conversas, mensagens, templates, campanhas, automações e `webhook_events`.
-3. **Configuração de planos (`config/planos.json`):**
-   - Edite o JSON para ajustar nomes, descrições e valores sem alterar código.
+3. **Blocos da landing (`config/planos.json`):**
+   - Edite o JSON para ajustar nomes, descrições e links sem alterar código.
+4. **Identidade (`public/css/texlo-*.css` e `src/views/layout.ts`):**
+   - Cores em `texlo-base.css`; marca, índice e barra inferior em `layout.ts`.
 
-## Passos para subir um novo projeto a partir do Visto
+## Passos para subir um novo projeto a partir do Texlo
 
 ```bash
 cp .env.example .dev.vars

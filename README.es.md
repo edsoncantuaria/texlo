@@ -2,9 +2,22 @@
 
 > [English](README.md) · [Português (Brasil)](README.pt-BR.md)
 
-**Texlo** es una consola de la **WhatsApp Cloud API (Meta)** sobre Cloudflare Workers, D1, Hono y Drizzle ORM: inbox con la ventana de 24h, plantillas, campañas con opt-in, automatizaciones y métricas. La interfaz está en portugués de Brasil.
+**Texlo** es una base de código para que un desarrollador construya sobre la **WhatsApp Cloud API (Meta)**: Cloudflare Workers, D1, Hono y Drizzle ORM, con webhook firmado, inbox con la ventana de 24h, plantillas, campañas con opt-in, automatizaciones y métricas ya escritos. La interfaz está en portugués de Brasil.
+
+![Vista previa de Texlo](docs/assets/preview.gif)
 
 Envía por la Cloud API oficial, recibe mensajes y estados por un webhook firmado (`X-Hub-Signature-256`) y recupera contraseñas por SMTP. Sin credenciales responde con un error: no simula envíos. Cada despliegue opera un solo número, y la primera cuenta creada es su dueña.
+
+## Arquitectura y reutilización
+
+| Capa | Dónde | Reutilízala para |
+|---|---|---|
+| Cliente de la Cloud API (`WhatsAppProvider`) | `src/whatsapp/meta-client.ts` | Enviar desde cualquier Worker |
+| Webhook firmado e idempotencia | `src/whatsapp/webhook.ts`, `src/whatsapp/webhook-meta.ts` | Recibir mensajes y estados |
+| Reglas puras (ventana de 24h, plantillas, campañas, automatizaciones) | `src/whatsapp/` | Tus propias rutas o bots |
+| Esquema | `src/db/schema.ts`, `schema.sql` | Contactos, conversaciones, mensajes, eventos |
+| Acceso, sesiones y auditoría | `src/auth.ts`, `src/auditoria.ts` | Proteger la consola |
+| Marca y tema | `public/css/texlo-base.css`, `src/views/layout.ts` | Hacerlo tuyo |
 
 ## Inicio rápido
 

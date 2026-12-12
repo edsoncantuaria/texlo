@@ -1,6 +1,6 @@
-# Verificação — Visto
+# Verificação — Texlo
 
-Data: 2026-12-11 · Branch: `producao`.
+Data: 2026-12-12 · Branch: `rebrand-texlo`.
 
 | Gate | Comando | Cobre |
 |---|---|---|
