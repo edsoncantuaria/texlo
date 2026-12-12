@@ -25,10 +25,10 @@ export function renderLandingPage(opts: {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Visto — Starter reutilizável da WhatsApp Cloud API</title>
-  <meta name="description" content="Base pronta de WhatsApp Cloud API com inbox compartilhado, templates aprovados, campanhas com opt-in, automações e webhook assinado.">
-  <meta property="og:title" content="Visto — Starter WhatsApp Cloud API">
-  <meta property="og:description" content="Cada mensagem com estado visível: enviada, entregue e lida. Inbox, templates, campanhas e webhook prontos para reutilizar.">
+  <title>Texlo — Starter WhatsApp Cloud API</title>
+  <meta name="description" content="Starter Texlo: WhatsApp Cloud API com inbox multiatendente, templates aprovados, campanhas com opt-in, automações e webhook assinado.">
+  <meta property="og:title" content="Texlo — Starter WhatsApp Cloud API">
+  <meta property="og:description" content="Starter Texlo: WhatsApp Cloud API com estados visíveis (entregue, lida, falha), inbox, templates e webhook assinado.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -42,7 +42,7 @@ export function renderLandingPage(opts: {
     <div class="land-inner land-nav">
       <a class="brand" href="/">
         <span class="brand-mark">${LOGO_SVG}</span>
-        <span>Visto</span>
+        <span>Texlo</span>
         <span class="brand-tag">WhatsApp Cloud API</span>
       </a>
       <nav class="land-links" aria-label="Seções">
@@ -63,8 +63,8 @@ export function renderLandingPage(opts: {
     <section class="hero">
       <div class="land-inner hero-grid">
         <div>
-          <span class="chip chip-aprovado" style="margin-bottom:16px">WhatsApp Cloud API oficial da Meta</span>
-          <h1>WhatsApp Cloud API com cada estado visível, do envio ao visto.</h1>
+          <span class="chip chip-aprovado" style="margin-bottom:16px">WhatsApp Cloud API oficial da Meta · Texlo</span>
+          <h1>WhatsApp Cloud API com cada estado visível, do envio ao selo.</h1>
           <p class="hero-lead">Starter reutilizável com inbox multiatendente, templates da Meta, campanhas com opt-in, automações e webhook assinado.</p>
           <div class="hero-cta">
             <a class="btn btn-primary btn-lg" href="/inbox">Abrir o inbox</a>
@@ -118,12 +118,12 @@ export function renderLandingPage(opts: {
       </div>
     </section>
 
-    <section class="visto-strip" aria-label="A linha do visto">
+    <section class="visto-strip" aria-label="A linha do selo">
       <div class="land-inner" data-rev>
         <div class="visto-strip-head">
           <div>
-            <span class="visto-strip-kicker mono">A LINHA DO VISTO · PEDIDO #1842</span>
-            <h2>Uma mensagem real, três estados auditáveis na Cloud API</h2>
+            <span class="visto-strip-kicker mono">TEXLO AQUI • PEDIDO #1842</span>
+            <h2>Starter WhatsApp Cloud API com estados visíveis: entregue, lida, falha</h2>
           </div>
           <button type="button" class="btn btn-sm btn-soft" id="btn-replay-strip">Simular ciclo</button>
         </div>
@@ -146,7 +146,7 @@ export function renderLandingPage(opts: {
           </li>
           <li class="visto-step active" data-step="lida">
             <div class="visto-step-top"><span class="mono">03 · Lida</span>${ticksSvg('lida')}</div>
-            <p class="muted">Webhook <span class="mono">messages.status (read)</span> acende o duplo check em azul-visto.</p>
+            <p class="muted">Webhook <span class="mono">messages.status (read)</span> acende o duplo check no selo de aprovação.</p>
           </li>
         </ol>
       </div>
@@ -155,7 +155,7 @@ export function renderLandingPage(opts: {
     <section class="land-section" id="como-funciona">
       <div class="land-inner" data-rev>
         <div class="sec-head">
-          <h2>Da conta Meta ao primeiro visto em quatro etapas</h2>
+          <h2>Do selo do Primeiro check ao selo final, quatro estados</h2>
           <p>O mesmo fluxo que os bots e integrações da casa reaproveitam, sem esconder webhook nem credencial.</p>
         </div>
         <div class="step-grid stagger">
@@ -242,6 +242,7 @@ export function renderLandingPage(opts: {
     </section>
 
     ${renderLandingSecoesInferiores()}
+  </main>
 
   <script src="/js/visto.js"></script>
   <script src="/js/landing.js"></script>

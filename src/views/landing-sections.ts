@@ -5,11 +5,11 @@ import { escHtml } from './layout';
 export function renderLandingSecoesInferiores(): string {
   const planos = planosConfig.planos as PlanoItem[];
 
-  return `<!-- Seção escura (#1B2432) para quebrar o ritmo claro da landing (ajuste #7 Gemini Neon) -->
+  return `<!-- Seção escura (#0C2233) para quebrar o ritmo claro da landing (ajuste #7 Gemini Neon) -->
     <section class="land-section dark-band" id="nao-faz">
       <div class="land-inner" data-rev>
         <div class="sec-head">
-          <h2>O que o Visto não faz (por escolha)</h2>
+          <h2>O que o Texlo não faz (por escolha)</h2>
           <p>Escopo honesto de starter oficial sobre a WhatsApp Cloud API — sem atalhos que derrubam número comercial.</p>
         </div>
         <div class="grid-3">
@@ -65,14 +65,14 @@ export function renderLandingSecoesInferiores(): string {
         <div class="faq-list">
           <details class="faq-item" open>
             <summary>Por que existe a janela de 24 horas no inbox?<span>+</span></summary>
-            <p>Na WhatsApp Cloud API, mensagens de texto livre só podem ser enviadas até 24 horas após a última mensagem do cliente. Depois disso, o envio exige um template aprovado pela Meta — por isso o Visto mostra o fio do tempo restante sob o nome do contato.</p>
+            <p>Na WhatsApp Cloud API, mensagens de texto livre só podem ser enviadas até 24 horas após a última mensagem do cliente. Depois disso, o envio exige um template aprovado pela Meta — por isso o Texlo mostra o fio do tempo restante sob o nome do contato.</p>
           </details>
           <details class="faq-item">
             <summary>As mensagens saem pelo número oficial da Meta?<span>+</span></summary>
-            <p>Sim. Todo envio passa pela WhatsApp Cloud API oficial com o número e o token configurados no seu Worker. Sem credenciais, o Visto recusa o envio com um erro claro em vez de fingir que enviou.</p>
+            <p>Sim. Todo envio passa pela WhatsApp Cloud API oficial com o número e o token configurados no seu Worker. Sem credenciais, o Texlo recusa o envio com um erro claro em vez de fingir que enviou.</p>
           </details>
           <details class="faq-item">
-            <summary>Como outros projetos reaproveitam o Visto?<span>+</span></summary>
+            <summary>Como outros projetos reaproveitam o Texlo?<span>+</span></summary>
             <p>O starter expõe o mesmo contrato de webhook assinado (HMAC-SHA256), cliente da Cloud API e gestão de templates para ser plugado em bots de atendimento ou plataformas de integração.</p>
           </details>
         </div>
@@ -82,7 +82,7 @@ export function renderLandingSecoesInferiores(): string {
 
   <footer class="land-footer">
     <div class="land-inner" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
-      <div><strong>Visto</strong> · Starter WhatsApp Cloud API · Autor: Edson Cantuária · Licença MIT.</div>
+      <div><strong>Texlo</strong> · Starter WhatsApp Cloud API · Autor: Edson Cantuária · Licença MIT.</div>
       <div style="display:flex;gap:16px;flex-wrap:wrap">
         <a href="/inbox">Inbox</a>
         <a href="/conectar">Conectar</a>
