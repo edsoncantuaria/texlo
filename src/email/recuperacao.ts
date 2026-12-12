@@ -8,11 +8,11 @@ export function montarEmailRecuperacao(opts: {
 }): EmailMensagem {
   return {
     to: opts.destino,
-    subject: 'Redefinição de senha — Visto',
+    subject: 'Redefinição de senha — Texlo',
     text: [
       `Olá, ${opts.nome}.`,
       '',
-      'Recebemos um pedido para redefinir a senha da sua conta no Visto.',
+      'Recebemos um pedido para redefinir a senha da sua conta no Texlo.',
       `Use o link abaixo (válido por ${opts.validadeMinutos} minutos e de uso único):`,
       '',
       opts.link,

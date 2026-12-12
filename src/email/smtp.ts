@@ -171,7 +171,7 @@ async function dialogo(cfg: SmtpConfig, msg: EmailMensagem, abrir: AbrirSocket):
   const sessao = new Sessao(socket);
   try {
     await sessao.esperar([220], 'a saudação');
-    const ehlo = 'EHLO visto.local';
+    const ehlo = 'EHLO texlo.local';
     await sessao.comando(ehlo, [250]);
     if (cfg.seguranca === 'starttls') {
       await sessao.comando('STARTTLS', [220]);

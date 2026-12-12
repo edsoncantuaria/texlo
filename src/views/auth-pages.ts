@@ -6,7 +6,7 @@ function authWrapper(titulo: string, content: string): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escHtml(titulo)} — Visto</title>
+  <title>${escHtml(titulo)} — Texlo</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/css/visto.css">
   <link rel="stylesheet" href="/css/visto-app.css">
@@ -15,7 +15,7 @@ function authWrapper(titulo: string, content: string): string {
   <main class="card auth-card">
     <a class="brand" href="/">
       <span class="brand-mark">${LOGO_SVG}</span>
-      <span>Visto</span>
+      <span>Texlo</span>
     </a>
     ${content}
   </main>
@@ -55,7 +55,7 @@ export function renderCadastroPage(): string {
   return authWrapper(
     'Criar conta',
     `<div>
-      <h1 style="font-size:24px;margin-bottom:6px">Criar conta no Visto</h1>
+      <h1 style="font-size:24px;margin-bottom:6px">Criar conta no Texlo</h1>
       <p class="muted">Conecte seu número da WhatsApp Cloud API e comece a atender.</p>
     </div>
     <div class="auth-err" id="auth-err" role="alert"></div>
@@ -109,7 +109,7 @@ export function render404Page(path = '/pagina-desconhecida'): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mensagem não entregue (404) — Visto</title>
+  <title>Mensagem não entregue (404) — Texlo</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/css/visto.css">
   <link rel="stylesheet" href="/css/visto-app.css">
@@ -118,7 +118,7 @@ export function render404Page(path = '/pagina-desconhecida'): string {
   <main class="card" style="max-width:500px;width:100%;display:flex;flex-direction:column;gap:20px">
     <a class="brand" href="/">
       <span class="brand-mark">${LOGO_SVG}</span>
-      <span>Visto</span>
+      <span>Texlo</span>
     </a>
     <div style="background:var(--nevoa);border:1px solid var(--linha);border-radius:12px;padding:16px">
       <div class="bolha-row minha" style="max-width:100%">

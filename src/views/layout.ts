@@ -75,7 +75,7 @@ export function renderAppShell(opts: {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${escHtml(titulo)} — Visto</title>
+  <title>${escHtml(titulo)} — Texlo</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/css/visto.css">
   <link rel="stylesheet" href="/css/visto-app.css">
@@ -86,7 +86,8 @@ export function renderAppShell(opts: {
       <div class="sidebar-head">
         <a class="brand" href="/">
           <span class="brand-mark">${LOGO_SVG}</span>
-          <span>Visto</span>
+          <span>Texlo</span>
+          <span class="brand-tag">WhatsApp Cloud API</span>
         </a>
       </div>
       <nav class="sidebar-nav" aria-label="Navegação principal">

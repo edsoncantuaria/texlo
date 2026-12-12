@@ -34,7 +34,7 @@ import { agregarMetricas } from './whatsapp/metricas';
 
 const app = new Hono<{ Bindings: Env }>();
 
-app.get('/health', (c) => c.json({ ok: true, app: 'visto' }));
+app.get('/health', (c) => c.json({ ok: true, app: 'texlo' }));
 
 app.onError((err, c) => {
   if (err instanceof CredenciaisMetaAusentes) {
@@ -50,7 +50,7 @@ app.onError((err, c) => {
   if (err instanceof NumeroDeOutraConta) {
     return c.json({ ok: false, code: 'VISTO-NUMERO-DE-OUTRA-CONTA', erro: err.message }, 403);
   }
-  console.error('[visto] erro não tratado:', err);
+  console.error('[texlo] erro não tratado:', err);
   return c.json({ ok: false, erro: 'Erro interno do servidor.' }, 500);
 });
 
