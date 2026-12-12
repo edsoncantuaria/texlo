@@ -55,7 +55,7 @@ metricasRoutes.get('/api/metricas/export.csv', async (c) => {
     status: 200,
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="visto-metricas-${periodo}.csv"`,
+      'Content-Disposition': `attachment; filename="texlo-metricas-${periodo}.csv"`,
     },
   });
 });

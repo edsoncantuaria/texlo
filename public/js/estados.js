@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const V = window.Visto;
+  const V = window.Texlo;
   if (!V) return;
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -40,7 +40,7 @@
         box.style.borderColor = '#B7D7EA';
         box.innerHTML =
           '<strong style="color:var(--visto-escuro)">Conexão restabelecida com a WhatsApp Cloud API</strong><p style="font-size:13px;margin-top:4px">Fila drenada sem perda de mensagens.</p>';
-        V.toast('Reconexão bem-sucedida após VISTO-NET-503.');
+        V.toast('Reconexão bem-sucedida após TEXLO-NET-503.');
       }, 600);
     });
 

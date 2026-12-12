@@ -128,7 +128,7 @@ async function main(): Promise<void> {
         'wrangler',
         'd1',
         'execute',
-        'visto-db',
+        'texlo-db',
         '--local',
         ...(persist ? ['--persist-to', persist] : []),
         '--file',

@@ -41,14 +41,14 @@ app.onError((err, c) => {
     return c.json(
       {
         ok: false,
-        code: 'VISTO-META-NAO-CONFIGURADA',
+        code: 'TEXLO-META-NAO-CONFIGURADA',
         erro: `A WhatsApp Cloud API não está configurada: defina ${err.faltando.join(', ')}.`,
       },
       503,
     );
   }
   if (err instanceof NumeroDeOutraConta) {
-    return c.json({ ok: false, code: 'VISTO-NUMERO-DE-OUTRA-CONTA', erro: err.message }, 403);
+    return c.json({ ok: false, code: 'TEXLO-NUMERO-DE-OUTRA-CONTA', erro: err.message }, 403);
   }
   console.error('[texlo] erro não tratado:', err);
   return c.json({ ok: false, erro: 'Erro interno do servidor.' }, 500);

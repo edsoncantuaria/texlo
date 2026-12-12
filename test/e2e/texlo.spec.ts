@@ -138,7 +138,7 @@ test('inbox: filtros em 1 linha, envio real, estado via webhook e bloqueio fora 
     data: { tipo: 'texto', texto: 'Tentativa fora da janela' },
   });
   expect(rBloq.status()).toBe(422);
-  expect(((await rBloq.json()) as { code?: string }).code).toBe('VISTO-JANELA-24H');
+  expect(((await rBloq.json()) as { code?: string }).code).toBe('TEXLO-JANELA-24H');
 });
 
 test('conversa detalhada: envio de template com variáveis', async ({ page }) => {
@@ -279,7 +279,7 @@ test('recuperação de senha: link só por e-mail, de uso único', async ({ brow
 
 test('recuperação de senha com SMTP recusando não responde ok', async ({ browser }) => {
   const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
-  const conta = { nome: 'Conta Dois', email: 'recusa@visto.test', senha: E2E.senha };
+  const conta = { nome: 'Conta Dois', email: 'recusa@texlo.test', senha: E2E.senha };
   expect(
     (await ctx.request.post(`${E2E.appUrl}/api/auth/cadastro`, { data: conta })).status(),
   ).toBe(201);

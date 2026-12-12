@@ -48,15 +48,15 @@ const recuperar = (extra: Partial<Env>) =>
 
 describe('Falhas visíveis sem configuração', () => {
   it('recuperação de senha sem SMTP responde 503 e não gera token', async () => {
-    const res = await recuperar({ APP_URL: 'https://visto.dominio.test' });
+    const res = await recuperar({ APP_URL: 'https://texlo.dominio.test' });
     expect(res.status).toBe(503);
-    expect(await res.json()).toMatchObject({ ok: false, code: 'VISTO-SMTP-NAO-CONFIGURADO' });
+    expect(await res.json()).toMatchObject({ ok: false, code: 'TEXLO-SMTP-NAO-CONFIGURADO' });
     expect(await createDb(env.DB).select().from(tokensReset)).toHaveLength(0);
   });
 
   it('falha de envio SMTP responde 502 e descarta o token', async () => {
     const res = await recuperar({
-      APP_URL: 'https://visto.dominio.test',
+      APP_URL: 'https://texlo.dominio.test',
       SMTP_HOST: 'smtp.dominio.test',
       SMTP_PORT: '587',
       SMTP_FROM: 'a@dominio.test',

@@ -106,7 +106,7 @@ export async function despacharCampanhasVencidas(env: Env, db: AppDb): Promise<n
       await dispararLote(db, provider, camp.id);
       despachadas += 1;
     } catch (err) {
-      console.error(`[visto] campanha ${camp.id} não despachada:`, err);
+      console.error(`[texlo] campanha ${camp.id} não despachada:`, err);
     }
   }
   return despachadas;

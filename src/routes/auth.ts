@@ -132,11 +132,11 @@ authRoutes.post('/api/auth/recuperar', async (c) => {
     if (!appUrl) throw new SmtpNaoConfigurado(['APP_URL']);
     smtp = lerConfigSmtp(c.env);
   } catch (err) {
-    console.error('[visto] recuperação de senha indisponível:', err);
+    console.error('[texlo] recuperação de senha indisponível:', err);
     return c.json(
       {
         ok: false,
-        code: 'VISTO-SMTP-NAO-CONFIGURADO',
+        code: 'TEXLO-SMTP-NAO-CONFIGURADO',
         erro: 'O envio de e-mail não está configurado neste ambiente. Avise o administrador.',
       },
       503,
@@ -168,12 +168,12 @@ authRoutes.post('/api/auth/recuperar', async (c) => {
         abrirSocketWorkers,
       );
     } catch (err) {
-      console.error('[visto] falha ao enviar e-mail de recuperação:', err);
+      console.error('[texlo] falha ao enviar e-mail de recuperação:', err);
       await db.delete(tokensReset).where(eq(tokensReset.id, tokenId));
       return c.json(
         {
           ok: false,
-          code: 'VISTO-SMTP-FALHA',
+          code: 'TEXLO-SMTP-FALHA',
           erro: 'Não foi possível enviar o e-mail de redefinição agora. Tente novamente em instantes.',
         },
         502,

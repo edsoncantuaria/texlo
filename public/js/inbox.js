@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const V = window.Visto;
+  const V = window.Texlo;
   if (!V) return;
 
   let conversas = [];
@@ -169,7 +169,7 @@
 
   function renderContato() {
     const c = conversas.find((x) => x.id === ativaId) || conversas[0];
-    if (window.VistoInboxContato) window.VistoInboxContato(c, carregarDados);
+    if (window.TexloInboxContato) window.TexloInboxContato(c, carregarDados);
   }
 
   function renderTudo() {

@@ -52,7 +52,7 @@ export default defineConfig({
     {
       command: [
         `node -e "require('node:fs').rmSync('${E2E.persist}',{recursive:true,force:true})"`,
-        `npx wrangler d1 execute visto-db --local --persist-to ${E2E.persist} --file=schema.sql`,
+        `npx wrangler d1 execute texlo-db --local --persist-to ${E2E.persist} --file=schema.sql`,
         'npm run seed',
         `npx wrangler dev --port 8789 --persist-to ${E2E.persist} ${varFlags}`,
       ].join(' && '),

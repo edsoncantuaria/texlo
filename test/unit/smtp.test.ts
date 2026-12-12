@@ -13,7 +13,7 @@ const ENV = {
   SMTP_PORT: '587',
   SMTP_USER: 'u',
   SMTP_PASS: 'p',
-  SMTP_FROM: 'Visto <nao-responda@dominio.test>',
+  SMTP_FROM: 'Texlo <nao-responda@dominio.test>',
 };
 
 /** Servidor SMTP de mentira em memória: responde cada comando com o código roteirizado. */

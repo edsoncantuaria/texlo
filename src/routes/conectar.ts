@@ -51,7 +51,7 @@ conectarRoutes.post('/api/conectar/verificar', async (c) => {
     return c.json(
       {
         ok: false,
-        code: 'VISTO-META-VERIFICACAO',
+        code: 'TEXLO-META-VERIFICACAO',
         erro: `A Meta recusou a consulta do número: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
       },
       502,
@@ -73,7 +73,7 @@ conectarRoutes.post('/api/conectar/testar', async (c) => {
       400,
     );
   }
-  const texto = (body.texto ?? '').trim() || 'Olá! Conexão Visto verificada com sucesso.';
+  const texto = (body.texto ?? '').trim() || 'Olá! Conexão Texlo verificada com sucesso.';
   if (texto.length > 4096) {
     return c.json({ ok: false, erro: 'A mensagem de teste excede 4096 caracteres.' }, 400);
   }
@@ -86,7 +86,7 @@ conectarRoutes.post('/api/conectar/testar', async (c) => {
     ok: envio.ok,
   });
   if (!envio.ok) {
-    return c.json({ ok: false, code: 'VISTO-META-ENVIO', erro: envio.erro }, 502);
+    return c.json({ ok: false, code: 'TEXLO-META-ENVIO', erro: envio.erro }, 502);
   }
   return c.json({
     ok: true,

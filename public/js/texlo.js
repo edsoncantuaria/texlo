@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const V = (window.Visto = {});
+  const V = (window.Texlo = {});
 
   V.icons = {
     clock:

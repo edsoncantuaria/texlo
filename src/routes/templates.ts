@@ -98,7 +98,7 @@ templateRoutes.post('/api/templates', async (c) => {
     return c.json(
       {
         ok: false,
-        code: 'VISTO-META-TEMPLATE',
+        code: 'TEXLO-META-TEMPLATE',
         erro: `A Meta recusou o template: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
       },
       502,
@@ -159,7 +159,7 @@ templateRoutes.post('/api/templates/:id/reenviar', async (c) => {
     return c.json(
       {
         ok: false,
-        code: 'VISTO-META-TEMPLATE',
+        code: 'TEXLO-META-TEMPLATE',
         erro: `A Meta recusou o reenvio: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
       },
       502,
@@ -188,7 +188,7 @@ templateRoutes.post('/api/templates/sincronizar', async (c) => {
     return c.json(
       {
         ok: false,
-        code: 'VISTO-META-TEMPLATE',
+        code: 'TEXLO-META-TEMPLATE',
         erro: `Não foi possível consultar a Meta: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
       },
       502,

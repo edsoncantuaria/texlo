@@ -2,8 +2,8 @@
   'use strict';
   const atendentesDe = (atual) => [...new Set([document.body.dataset.usuario, atual].filter(Boolean))];
 
-  window.VistoInboxContato = function renderContato(c, onReload) {
-    const V = window.Visto;
+  window.TexloInboxContato = function renderContato(c, onReload) {
+    const V = window.Texlo;
     const p = document.getElementById('contato-painel');
     if (!V || !c || !p) return;
     p.innerHTML = `

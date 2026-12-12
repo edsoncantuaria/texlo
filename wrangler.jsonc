@@ -14,8 +14,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "texlo",
-      // Antes do primeiro deploy: rode `npx wrangler d1 create texlo` e adicione aqui
+      "database_name": "texlo-db",
+      // Antes do primeiro deploy: rode `npx wrangler d1 create texlo-db` e adicione aqui
       // a linha "database_id" com o id que o comando imprimir (passo a passo no README).
       "migrations_dir": "drizzle"
     }

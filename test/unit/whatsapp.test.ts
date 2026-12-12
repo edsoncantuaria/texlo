@@ -235,9 +235,9 @@ describe('Regra de ticks no Inbox e Métricas conferidas', () => {
 
 describe('Auth PBKDF2-SHA256', () => {
   it('gera hash e valida senha corretamente', async () => {
-    const hash = await hashPassword('visto-teste-123');
+    const hash = await hashPassword('texlo-teste-123');
     expect(hash.startsWith('pbkdf2_sha256$100000$')).toBe(true);
-    expect(await verifyPassword('visto-teste-123', hash)).toBe(true);
+    expect(await verifyPassword('texlo-teste-123', hash)).toBe(true);
     expect(await verifyPassword('senha-errada', hash)).toBe(false);
     expect(isValidEmail('mariana@fornoalto.exemplo')).toBe(true);
     expect(isValidEmail('invalido')).toBe(false);

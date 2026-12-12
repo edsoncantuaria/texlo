@@ -77,7 +77,7 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
     return c.json(
       {
         ok: false,
-        code: 'VISTO-MIDIA-NAO-SUPORTADA',
+        code: 'TEXLO-MIDIA-NAO-SUPORTADA',
         erro: 'O envio de mídia ainda não é suportado. Use texto, template, botões ou lista.',
       },
       422,
@@ -86,7 +86,7 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
 
   const janelaVal = validarEnvioNaJanela(tipo, conv.janelaExpiraEm);
   if (!janelaVal.ok) {
-    return c.json({ ok: false, code: 'VISTO-JANELA-24H', erro: janelaVal.erro }, 422);
+    return c.json({ ok: false, code: 'TEXLO-JANELA-24H', erro: janelaVal.erro }, 422);
   }
 
   let corpoFinal = (body.texto ?? '').trim();
@@ -157,7 +157,7 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
     criadaEm: nowIso,
   });
   if (!envio.ok) {
-    return c.json({ ok: false, id: msgId, code: 'VISTO-META-ENVIO', erro: envio.erro }, 502);
+    return c.json({ ok: false, id: msgId, code: 'TEXLO-META-ENVIO', erro: envio.erro }, 502);
   }
 
   if (conv.status === 'aguardando') {

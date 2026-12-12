@@ -149,7 +149,7 @@ export function renderAppShell(opts: {
       .join('')}
   </nav>
 
-  <script src="/js/visto.js"></script>
+  <script src="/js/texlo.js"></script>
   ${scriptSrc ? `<script src="${scriptSrc}"></script>` : ''}
 </body>
 </html>`;

@@ -12,8 +12,8 @@ export const E2E = {
   metaPhoneId: '100200300',
   metaWabaId: '900800700',
   senha: 'senha-e2e-123',
-  email: 'e2e@visto.test',
-  smtpFrom: 'Visto <nao-responda@visto.test>',
+  email: 'e2e@texlo.test',
+  smtpFrom: 'Texlo <nao-responda@texlo.test>',
 } as const;
 
 export function assinarPayload(corpo: string): string {

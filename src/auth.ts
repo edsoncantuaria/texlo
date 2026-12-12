@@ -9,7 +9,7 @@ import { mascarar, variaveisMetaAusentes } from './whatsapp/credenciais';
 const PBKDF2_ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 const HASH_BYTES = 32;
-export const SESSION_COOKIE = 'visto_session';
+export const SESSION_COOKIE = 'texlo_session';
 
 export function randomHex(byteLength: number): string {
   const bytes = new Uint8Array(byteLength);

@@ -2,11 +2,11 @@
   "name": "texlo",
   "version": "1.0.0",
   "private": true,
-  "description": "Texlo — starter reutilizável da WhatsApp Cloud API (Meta) com inbox multiatendente, templates, campanhas com opt-in, automações e webhook assinado em Cloudflare Workers + D1",
+  "description": "Texlo — starter reutilizável da WhatsApp Cloud API (Meta) com inbox com atribuição de atendente, templates, campanhas com opt-in, automações e webhook assinado em Cloudflare Workers + D1",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --port 8789",
-    "db:migrate:local": "wrangler d1 execute visto-db --local --file=schema.sql",
+    "db:migrate:local": "wrangler d1 execute texlo-db --local --file=schema.sql",
     "seed": "tsx scripts/seed.ts",
     "lint": "eslint src test scripts",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\" \"scripts/**/*.{ts,mjs}\" \"config/**/*.json\"",

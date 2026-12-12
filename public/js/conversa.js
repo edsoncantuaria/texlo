@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const V = window.Visto;
+  const V = window.Texlo;
   if (!V) return;
 
   const convId = document.body.dataset.convId || '';

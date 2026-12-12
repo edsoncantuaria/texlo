@@ -26,7 +26,7 @@ async function tentarRespostaAutomatica(
   try {
     await responderAutomaticamente(db, await obterProvider(env, db, usuarioId), usuarioId, evento);
   } catch (err) {
-    console.error('[visto] resposta automática falhou:', err);
+    console.error('[texlo] resposta automática falhou:', err);
   }
 }
 
@@ -109,7 +109,7 @@ webhookRoutes.post('/api/webhooks/testar', async (c) => {
     return c.json(
       {
         ok: false,
-        code: 'VISTO-META-NAO-CONFIGURADA',
+        code: 'TEXLO-META-NAO-CONFIGURADA',
         erro: `Configure ${[...ausentes, ...((c.env.APP_URL ?? '').trim() ? [] : ['APP_URL'])].join(', ')} antes de testar o webhook.`,
       },
       503,

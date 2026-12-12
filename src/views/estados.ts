@@ -59,7 +59,7 @@ export function renderEstadosPage(opts: {
         <div id="est-err-box" style="background:var(--perigo-fundo);border:1px solid #F2B8B5;border-radius:10px;padding:14px;margin-bottom:14px">
           <strong style="color:var(--perigo);display:block;margin-bottom:4px">Não foi possível alcançar a WhatsApp Cloud API</strong>
           <p style="font-size:13px;color:var(--tinta);margin-bottom:6px">A fila preservou suas mensagens. Tente reconectar agora ou informe o código ao suporte.</p>
-          <span class="mono" style="font-size:12px;color:var(--perigo)">Código: VISTO-NET-503</span>
+          <span class="mono" style="font-size:12px;color:var(--perigo)">Código: TEXLO-NET-503</span>
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="btn-retry-503">Tentar novamente</button>
       </article>

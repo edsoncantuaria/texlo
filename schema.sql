@@ -1,4 +1,4 @@
--- Visto — Schema unificado D1 (Cloudflare Workers + Drizzle ORM)
+-- Texlo — Schema unificado D1 (Cloudflare Workers + Drizzle ORM)
 
 CREATE TABLE IF NOT EXISTS usuarios (
   id TEXT PRIMARY KEY,

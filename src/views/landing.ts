@@ -244,7 +244,7 @@ export function renderLandingPage(opts: {
     ${renderLandingSecoesInferiores()}
   </main>
 
-  <script src="/js/visto.js"></script>
+  <script src="/js/texlo.js"></script>
   <script src="/js/landing.js"></script>
 </body>
 </html>`;
