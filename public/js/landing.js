@@ -4,65 +4,35 @@
   if (!V) return;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const heroSlot = document.getElementById('hero-tick-slot');
-  const heroLabel = document.getElementById('hero-tick-label');
+  const slot = document.getElementById('hero-tick-slot');
+  const passos = document.querySelectorAll('#ciclo-estados [data-step]');
+  const ORDEM = ['enviada', 'entregue', 'lida'];
+  let agendados = [];
 
-  function tocarHero() {
-    if (!heroSlot || !heroLabel) return;
-    if (reduced) {
-      heroSlot.innerHTML = V.ticksHtml('lida', false);
-      heroLabel.textContent = 'Lida';
-      return;
-    }
-    heroSlot.innerHTML = V.ticksHtml('enviada', true);
-    heroLabel.textContent = 'Enviada';
-    setTimeout(() => {
-      heroLabel.textContent = 'Entregue';
-    }, 200);
-    setTimeout(() => {
-      heroSlot.innerHTML = V.ticksHtml('lida', false);
-      heroLabel.textContent = 'Lida';
-    }, 620);
+  function marcar(estado) {
+    slot.innerHTML = V.ticksHtml(estado, !reduced);
+    passos.forEach((el) =>
+      el.classList.toggle('atual', ORDEM.indexOf(el.dataset.step) <= ORDEM.indexOf(estado)),
+    );
   }
 
-  const stripSlot = document.getElementById('strip-tick-slot');
-  const stripLabel = document.getElementById('strip-msg-label');
-  const stripSteps = document.querySelectorAll('#visto-timeline .visto-step');
-
-  function setStripStep(step) {
-    const order = { enviada: 0, entregue: 1, lida: 2 };
-    const idx = order[step] ?? 2;
-    stripSteps.forEach((el, i) => el.classList.toggle('active', i <= idx));
-  }
-
-  function tocarStrip() {
-    if (!stripSlot || !stripLabel) return;
+  function tocarCiclo() {
+    if (!slot) return;
+    agendados.forEach(clearTimeout);
     if (reduced) {
-      stripSlot.innerHTML = V.ticksHtml('lida', false);
-      stripLabel.textContent = 'Lida';
-      setStripStep('lida');
+      marcar('lida');
       return;
     }
-    stripSlot.innerHTML = V.ticksHtml('enviada', true);
-    stripLabel.textContent = 'Enviada';
-    setStripStep('enviada');
-    setTimeout(() => {
-      stripLabel.textContent = 'Entregue';
-      setStripStep('entregue');
-    }, 200);
-    setTimeout(() => {
-      stripSlot.innerHTML = V.ticksHtml('lida', false);
-      stripLabel.textContent = 'Lida';
-      setStripStep('lida');
-    }, 620);
+    marcar('enviada');
+    agendados = [
+      setTimeout(() => marcar('entregue'), 180),
+      setTimeout(() => marcar('lida'), 400),
+    ];
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    tocarHero();
-    tocarStrip();
-    document.getElementById('btn-replay-tick')?.addEventListener('click', tocarHero);
-    document.getElementById('btn-replay-strip')?.addEventListener('click', tocarStrip);
+    tocarCiclo();
+    document.getElementById('btn-replay-tick')?.addEventListener('click', tocarCiclo);
     V.initReveal();
-    V.initJanelaDiscreta();
   });
 })();

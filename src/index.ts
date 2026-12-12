@@ -10,7 +10,6 @@ import { campanhaRoutes } from './routes/campanhas';
 import { conectarRoutes } from './routes/conectar';
 import { carregarConversasCompletas, inboxRoutes } from './routes/inbox';
 import { metricasRoutes } from './routes/metricas';
-import { carregarSerieDiaria } from './routes/metricas-queries';
 import { templateRoutes } from './routes/templates';
 import { webhookRoutes } from './routes/webhooks';
 import type { Env } from './types';
@@ -30,7 +29,6 @@ import { renderInboxPage } from './views/inbox';
 import { renderLandingPage } from './views/landing';
 import { renderMetricasPage } from './views/metricas';
 import { renderTemplatesPage } from './views/templates';
-import { agregarMetricas } from './whatsapp/metricas';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -73,14 +71,7 @@ async function carregarContextoShell(c: Context<{ Bindings: Env }>) {
   return { db, usuario, config, convs, abertasCount };
 }
 
-app.get('/', async (c) => {
-  const db = createDb(c.env.DB);
-  const usuario = await resolveUsuario(c, db);
-  const diario = usuario ? await carregarSerieDiaria(db, usuario.id, 7) : [];
-  const metricas = agregarMetricas(diario, '7d');
-  const convs = usuario ? await carregarConversasCompletas(db, usuario.id) : [];
-  return c.html(renderLandingPage({ metricas, previewConvs: convs.slice(0, 3) }));
-});
+app.get('/', (c) => c.html(renderLandingPage()));
 
 app.get('/entrar', (c) => c.html(renderLoginPage()));
 app.get('/cadastro', (c) => c.html(renderCadastroPage()));

@@ -2,94 +2,177 @@ import planosConfig from '../../config/planos.json';
 import type { PlanoItem } from '../types';
 import { escHtml } from './layout';
 
-export function renderLandingSecoesInferiores(): string {
+const MODULOS = [
+  [
+    'Inbox e janela de 24h',
+    'Atribuição de atendente, notas internas e respostas rápidas.',
+    'routes/inbox.ts · whatsapp/janela.ts',
+    '/inbox',
+  ],
+  [
+    'Templates',
+    'Envio para aprovação da Meta e sincronização do status.',
+    'routes/templates.ts · whatsapp/templates.ts',
+    '/templates',
+  ],
+  [
+    'Campanhas',
+    'Somente contatos com opt-in; o destinatário é reservado antes do envio.',
+    'whatsapp/campanha-envio.ts',
+    '/campanhas',
+  ],
+  [
+    'Automações',
+    'Palavra-chave, fora de horário e passagem para atendente.',
+    'whatsapp/automacoes.ts',
+    '/automacoes',
+  ],
+  [
+    'Métricas',
+    'Entrega, leitura e resposta calculadas das mensagens, com CSV.',
+    'routes/metricas-queries.ts',
+    '/metricas',
+  ],
+  [
+    'Webhook',
+    'HMAC-SHA256, idempotência por evento e log consultável.',
+    'routes/webhooks.ts · whatsapp/webhook.ts',
+    '/configuracoes',
+  ],
+  [
+    'Acesso e auditoria',
+    'PBKDF2, sessão httpOnly, limite de tentativas e trilha de ações.',
+    'auth.ts · auditoria.ts',
+    '/entrar',
+  ],
+];
+
+const PASSOS = [
+  ['Clonar e instalar', 'Node 24 e uma conta Cloudflare.', 'npm ci\ncp .env.example .dev.vars'],
+  [
+    'Subir localmente',
+    'D1 local; o seed é opcional e você escolhe o login.',
+    'npm run db:migrate:local\nnpm run dev',
+  ],
+  [
+    'Trocar marca e tema',
+    'Tokens de cor em um arquivo; marca e índice em outro.',
+    'public/css/texlo-base.css\nsrc/views/layout.ts',
+  ],
+  ['Estender', 'Regras puras ficam em src/whatsapp, sem framework.', 'src/whatsapp/\ntest/unit/'],
+];
+
+const VARIAVEIS = [
+  ['APP_URL, ALLOW_SIGNUP', 'URL pública e abertura de cadastro além da primeira conta.'],
+  ['META_APP_ID, META_APP_SECRET', 'App da Meta; o segredo valida a assinatura do webhook.'],
+  ['META_WABA_ID, META_PHONE_NUMBER_ID', 'Conta do WhatsApp Business e número de envio.'],
+  ['META_ACCESS_TOKEN', 'Token permanente de usuário do sistema.'],
+  ['META_WEBHOOK_VERIFY_TOKEN', 'Texto aleatório que você define para o desafio do webhook.'],
+  ['SMTP_HOST, SMTP_PORT, SMTP_FROM, SMTP_USER, SMTP_PASS', 'Recuperação de senha por e-mail.'],
+];
+
+const LIMITES = [
+  [
+    'Um número por deploy',
+    'A primeira conta é a dona do número; não há inbox compartilhado entre logins.',
+  ],
+  ['Sem API não oficial', 'Nada de automação do WhatsApp Web ou sessão por QR code.'],
+  ['Sem envio de mídia', 'Mídia recebida aparece como aviso para abrir no aplicativo.'],
+  ['Sem cobrança', 'Não há processamento de pagamento.'],
+];
+
+const DUVIDAS = [
+  [
+    'Por que existe a janela de 24 horas?',
+    'Na Cloud API, texto livre só é aceito até 24 horas depois da última mensagem da pessoa. Depois disso o envio exige um template aprovado pela Meta.',
+  ],
+  [
+    'O que acontece sem as credenciais?',
+    'O envio é recusado com um erro que lista as variáveis ausentes. Nada é simulado fora dos testes.',
+  ],
+  [
+    'Posso trocar o provedor?',
+    'O envio passa pela interface WhatsAppProvider em src/whatsapp/meta-client.ts. Os testes usam dublês que vivem apenas em test/.',
+  ],
+];
+
+function secao(id: string, titulo: string, sub: string, corpo: string): string {
+  return `<section class="land-section" id="${id}">
+      <div class="land-inner" data-rev>
+        <div class="sec-head"><h2>${titulo}</h2><p>${sub}</p></div>
+        ${corpo}
+      </div>
+    </section>`;
+}
+
+export function renderLandingSecoes(): string {
   const planos = planosConfig.planos as PlanoItem[];
 
-  return `<!-- Seção escura (#0C2233) para quebrar o ritmo claro da landing (ajuste #7 Gemini Neon) -->
-    <section class="land-section dark-band" id="nao-faz">
-      <div class="land-inner" data-rev>
-        <div class="sec-head">
-          <h2>O que o Texlo não faz (por escolha)</h2>
-          <p>Escopo honesto de starter oficial sobre a WhatsApp Cloud API — sem atalhos que derrubam número comercial.</p>
-        </div>
-        <div class="grid-3">
-          <div class="card-soft">
-            <h3 style="margin-bottom:6px">Sem API não oficial</h3>
-            <p class="muted">Não usa scraping de WhatsApp Web nem sessão pirata de QR code que coloca o número em risco de banimento.</p>
-          </div>
-          <div class="card-soft">
-            <h3 style="margin-bottom:6px">Sem disparo sem opt-in</h3>
-            <p class="muted">Campanhas exigem lista com consentimento explícito registrado e template aprovado pela Meta.</p>
-          </div>
-          <div class="card-soft">
-            <h3 style="margin-bottom:6px">Credenciais só no ambiente</h3>
-            <p class="muted">Token, segredo do app e token do webhook ficam em variáveis do Worker, nunca no banco nem no navegador.</p>
-          </div>
-        </div>
-      </div>
-    </section>
+  const modulos = `<ol class="folha selo sumario">
+    ${MODULOS.map(
+      ([nome, texto, arquivo, href]) => `<li>
+      <div class="sumario-linha"><h3>${nome}</h3><span class="sumario-guia" aria-hidden="true"></span><a href="${href}" aria-label="Abrir ${nome}">abrir</a></div>
+      <p>${texto}</p>
+      <code class="mono">${arquivo}</code>
+    </li>`,
+    ).join('')}
+  </ol>`;
 
-    <section class="land-section alt" id="planos">
-      <div class="land-inner" data-rev>
-        <div class="sec-head">
-          <h2>Planos de referência (piloto)</h2>
-          <p>${escHtml(planosConfig.aviso)}</p>
-        </div>
-        <div class="grid-3">
-          ${planos
-            .map(
-              (
-                p,
-              ) => `<article class="card" style="display:flex;flex-direction:column;gap:12px${p.destaque ? ';border-color:var(--visto);border-width:2px' : ''}">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <span style="font-weight:600;${p.destaque ? 'color:var(--visto-escuro)' : 'color:var(--muted)'}">${escHtml(p.nome)}</span>
-              ${p.badge ? `<span class="chip chip-aprovado">${escHtml(p.badge)}</span>` : ''}
-            </div>
-            <div class="kpi-val" style="font-size:1.45rem">${escHtml(p.precoLabel)}</div>
-            <div class="muted" style="font-size:12px">${escHtml(p.periodo)}</div>
-            <p class="muted" style="margin-bottom:8px">${escHtml(p.descricao)}</p>
-            <a class="btn${p.destaque ? ' btn-primary' : ''}" style="width:100%;margin-top:auto" href="${escHtml(p.href)}">${escHtml(p.cta)}</a>
-          </article>`,
-            )
-            .join('')}
-        </div>
-      </div>
-    </section>
+  const passos = `<ol class="passos">
+    ${PASSOS.map(
+      ([nome, texto, comando]) =>
+        `<li><h3>${nome}</h3><p class="muted">${texto}</p><pre class="mono">${comando}</pre></li>`,
+    ).join('')}
+  </ol>`;
 
-    <section class="land-section" id="faq">
-      <div class="land-inner" data-rev>
-        <div class="sec-head">
-          <h2>Dúvidas frequentes</h2>
-          <p>Respostas diretas sobre a Cloud API, janela de 24h e reaproveitamento.</p>
-        </div>
-        <div class="faq-list">
-          <details class="faq-item" open>
-            <summary>Por que existe a janela de 24 horas no inbox?<span>+</span></summary>
-            <p>Na WhatsApp Cloud API, mensagens de texto livre só podem ser enviadas até 24 horas após a última mensagem do cliente. Depois disso, o envio exige um template aprovado pela Meta — por isso o Texlo mostra o fio do tempo restante sob o nome do contato.</p>
-          </details>
-          <details class="faq-item">
-            <summary>As mensagens saem pelo número oficial da Meta?<span>+</span></summary>
-            <p>Sim. Todo envio passa pela WhatsApp Cloud API oficial com o número e o token configurados no seu Worker. Sem credenciais, o Texlo recusa o envio com um erro claro em vez de fingir que enviou.</p>
-          </details>
-          <details class="faq-item">
-            <summary>Como outros projetos reaproveitam o Texlo?<span>+</span></summary>
-            <p>O starter expõe o mesmo contrato de webhook assinado (HMAC-SHA256), cliente da Cloud API e gestão de templates para ser plugado em bots de atendimento ou plataformas de integração.</p>
-          </details>
-        </div>
-      </div>
-    </section>
+  const variaveis = `<div class="folha selo">
+    <dl class="variaveis">
+      ${VARIAVEIS.map(([nome, texto]) => `<div><dt class="mono">${nome}</dt><dd>${texto}</dd></div>`).join('')}
+    </dl>
+  </div>`;
+
+  const pontos = `<div class="pontos">
+    ${planos
+      .map(
+        (p) => `<article class="card${p.destaque ? ' destaque' : ''}">
+      <div class="card-head"><h3 class="card-title">${escHtml(p.nome)}</h3>${p.badge ? `<span class="chip chip-neutro">${escHtml(p.badge)}</span>` : ''}</div>
+      <p class="pontos-rotulo">${escHtml(p.precoLabel)}</p>
+      <p class="mono muted">${escHtml(p.periodo)}</p>
+      <p>${escHtml(p.descricao)}</p>
+      <a class="btn${p.destaque ? ' btn-primary' : ''}" href="${escHtml(p.href)}">${escHtml(p.cta)}</a>
+    </article>`,
+      )
+      .join('')}
+  </div>`;
+
+  const limites = `<ul class="limites">
+    ${LIMITES.map(([nome, texto]) => `<li><h3>${nome}</h3><p>${texto}</p></li>`).join('')}
+  </ul>`;
+
+  const faq = `<div class="faq-list">
+    ${DUVIDAS.map(
+      ([pergunta, resposta], i) =>
+        `<details class="faq-item"${i === 0 ? ' open' : ''}><summary>${pergunta}<span aria-hidden="true">+</span></summary><p>${resposta}</p></details>`,
+    ).join('')}
+  </div>`;
+
+  return `${secao('modulos', 'Índice do repositório', 'O que já está pronto para reaproveitar e onde fica em src/.', modulos)}
+    ${secao('reaproveitar', 'Como reaproveitar', 'Do clone ao primeiro ajuste.', passos)}
+    ${secao('configuracao', 'Configuração', 'Tudo por variável de ambiente do Worker; nenhuma credencial no banco.', variaveis)}
+    ${secao('pontos-de-partida', 'Pontos de partida', escHtml(planosConfig.aviso), pontos)}
+    ${secao('limites', 'O que o Texlo não faz', 'Limites atuais, para você decidir o que construir.', limites)}
+    ${secao('faq', 'Dúvidas', 'Cloud API, janela de 24h e extensão.', faq)}
   </main>
 
   <footer class="land-footer">
-    <div class="land-inner" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
-      <div><strong>Texlo</strong> · Starter WhatsApp Cloud API · Autor: Edson Cantuária · Licença MIT.</div>
-      <div style="display:flex;gap:16px;flex-wrap:wrap">
+    <div class="land-inner land-footer-linha">
+      <div><strong>Texlo</strong> · starter da WhatsApp Cloud API · Edson Cantuária · licença MIT</div>
+      <nav aria-label="Rodapé">
         <a href="/inbox">Inbox</a>
         <a href="/conectar">Conectar</a>
         <a href="/estados">Estados</a>
         <a href="/entrar">Entrar</a>
-        <a href="/404">Página 404</a>
-      </div>
+      </nav>
     </div>
   </footer>`;
 }
