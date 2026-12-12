@@ -1,0 +1,120 @@
+/* Texlo — botões, carimbos de estado, etiquetas e formulários */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--linha-forte);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--texto);
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 140ms var(--ease);
+}
+.btn:hover:not(:disabled) { border-color: var(--texto); transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* Ação primária: invertida em relação ao contexto, com moldura de selo */
+.btn-primary, .btn-send-ghost {
+  background: var(--acao-bg);
+  border-color: var(--acao-bg);
+  color: var(--acao-tx);
+  box-shadow: inset 0 0 0 2px var(--acao-bg), inset 0 0 0 3px var(--acao-tx);
+}
+.btn-primary:hover:not(:disabled), .btn-send-ghost:hover:not(:disabled) { border-color: var(--acao-bg); }
+.btn-soft { background: rgba(53, 167, 232, 0.16); }
+.btn-ghost { border-color: transparent; }
+.btn-ghost:hover:not(:disabled) { border-color: var(--linha); }
+.btn-danger { background: var(--falha); border-color: var(--falha); color: #FFFFFF; }
+.btn-danger-outline { border-color: var(--perigo); color: var(--perigo); }
+.btn-sm { min-height: 34px; padding: 0 12px; font-size: 0.8125rem; }
+.btn-lg { min-height: 50px; padding: 0 24px; font-size: 1rem; }
+
+/* Carimbos: ícone + rótulo, inclinados. Verde fica reservado aos ticks de leitura. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1.5px solid var(--tinta);
+  border-radius: var(--r);
+  background: var(--folha);
+  color: var(--tinta);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-2deg);
+}
+.chip svg { width: 13px; height: 13px; flex-shrink: 0; }
+.chip-aberta::before { content: ''; width: 7px; height: 7px; border: 1.5px solid currentColor; border-radius: 50%; }
+.chip-resolvida, .chip-aprovado, .chip-concluida, .chip-ok {
+  background: var(--campo);
+  border-color: var(--folha);
+  color: var(--folha);
+  box-shadow: 0 0 0 1.5px var(--campo);
+}
+.chip-aguardando, .chip-pendente, .chip-agendada { border: 1.5px dashed var(--campo); color: var(--campo); }
+.chip-rejeitado, .chip-erro, .chip-cancelada { border: 2px solid var(--falha); color: #A93226; }
+.chip-rascunho, .chip-neutro { background: var(--folha-2); border-color: #5F87A3; color: #2C475C; }
+
+.tag {
+  display: inline-flex;
+  padding: 2px 8px;
+  border: 1px dashed var(--linha-forte);
+  border-radius: var(--r);
+  color: var(--texto);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.tpl-var {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  padding: 0 1px;
+  border-bottom: 2px dotted currentColor;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 0.8125rem; font-weight: 600; }
+.field .err-msg { display: none; font-size: 0.75rem; font-weight: 600; color: var(--perigo); }
+.field.invalid .err-msg { display: block; }
+.field.invalid input, .field.invalid select, .field.invalid textarea { border: 2px solid var(--falha); }
+input:not([type='hidden']), select, textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1.5px solid #5F87A3;
+  border-radius: var(--r);
+  background: #F8FCFE;
+  color: var(--tinta);
+}
+::placeholder { color: #53697A; }
+textarea { min-height: 88px; resize: vertical; line-height: 1.5; }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--entregue); outline-offset: 0; }
+input:disabled, input[readonly] { background: var(--folha-2); }
+
+.filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-pill {
+  padding: 5px 10px;
+  border: 1.5px solid var(--linha);
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--texto);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.filter-pill.active { background: var(--acao-bg); border-color: var(--acao-bg); color: var(--acao-tx); }

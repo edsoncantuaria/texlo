@@ -90,7 +90,7 @@
     const corpo = document.getElementById('tpl-corpo')?.value || '';
     const prev = document.getElementById('tpl-previa-live');
     if (prev) {
-      prev.innerHTML = `${V.fmtTemplate(corpo || 'Digite o corpo do template...')}<div class="bolha-meta"><span>prévia</span>${V.ticksHtml('lida')}</div>`;
+      prev.innerHTML = `${V.fmtTemplate(corpo || 'Digite o corpo do template...')}<div class="bolha-meta"><span>prévia</span></div>`;
     }
   }
 

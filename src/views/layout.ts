@@ -1,7 +1,30 @@
 import type { ConfiguracaoMeta, UsuarioContext } from '../types';
 
 export const LOGO_SVG =
-  '<svg viewBox="0 0 24 24" fill="none"><path d="M3.5 12.8 8.2 17.5 16.5 6.5" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.8 15.2 12.6 17.5 20.8 6.5" stroke="#E3F0F7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="3" fill="#EAF4FA"/><path d="M7 2h0M13 2h0M19 2h0M25 2h0M7 30h0M13 30h0M19 30h0M25 30h0M2 7v0M2 13v0M2 19v0M2 25v0M30 7v0M30 13v0M30 19v0M30 25v0" stroke="#0A4D73" stroke-width="4" stroke-linecap="round"/><rect x="6" y="6" width="20" height="20" rx="2" fill="#0A4D73"/><path d="m9 16.5 3.4 3.4 6.4-7.6M15.2 18.7l1.4 1.2 6.4-7.6" fill="none" stroke="#EAF4FA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const FOLHAS = [
+  'base',
+  'controles',
+  'paineis',
+  'mensagens',
+  'shell',
+  'paginas',
+  'landing',
+  'movimento',
+  'responsivo',
+];
+
+export const CSS_LINKS = FOLHAS.map(
+  (nome) => `<link rel="stylesheet" href="/css/texlo-${nome}.css">`,
+).join('\n  ');
+
+const ROTULOS_TICK = { enviada: 'Enviada', entregue: 'Entregue', lida: 'Lida' };
+
+/** Estado de mensagem no servidor: sempre ícone + rótulo (espelha V.ticksHtml no cliente). */
+export function ticksSvg(estado: keyof typeof ROTULOS_TICK): string {
+  return `<span class="ticks" data-estado="${estado}"><svg viewBox="0 0 18 12" aria-hidden="true"><path class="t1" d="M1.5 6.5 4.8 9.8 11.2 2.2"/><path class="t2" d="M7.2 8.2 9.2 9.8 15.8 2.2"/></svg><span class="ticks-rotulo">${ROTULOS_TICK[estado]}</span></span>`;
+}
 
 export const NAV_ICONS: Record<string, string> = {
   inbox:
@@ -70,6 +93,9 @@ export function renderAppShell(opts: {
     { ...links[5]!, label: 'Config.' },
   ];
 
+  const itemIndice = (l: { id: string; href: string; label: string; badge?: number }) =>
+    `<a class="nav-link${l.id === paginaAtiva ? ' active' : ''}" href="${l.href}"${l.id === paginaAtiva ? ' aria-current="page"' : ''}><span>${l.label}</span>${l.badge ? `<span class="nav-badge" id="nav-badge-inbox">${l.badge}</span>` : ''}</a>`;
+
   return `<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -77,48 +103,26 @@ export function renderAppShell(opts: {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escHtml(titulo)} — Texlo</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-  <link rel="stylesheet" href="/css/visto.css">
-  <link rel="stylesheet" href="/css/visto-app.css">
+  ${CSS_LINKS}
 </head>
 <body data-usuario="${escHtml(usuario.nome)}"${extraBodyAttrs ? ` ${extraBodyAttrs}` : ''}>
   <div class="app-shell">
-    <aside class="sidebar">
-      <div class="sidebar-head">
-        <a class="brand" href="/">
-          <span class="brand-mark">${LOGO_SVG}</span>
-          <span>Texlo</span>
-          <span class="brand-tag">WhatsApp Cloud API</span>
-        </a>
+    <aside class="indice">
+      <div class="indice-capa">
+        <a class="brand" href="/"><span class="brand-mark">${LOGO_SVG}</span><span>Texlo</span></a>
       </div>
-      <nav class="sidebar-nav" aria-label="Navegação principal">
-        ${links
-          .map(
-            (
-              l,
-            ) => `<a class="nav-link${l.id === paginaAtiva ? ' active' : ''}" href="${l.href}"${l.id === paginaAtiva ? ' aria-current="page"' : ''}>
-          ${NAV_ICONS[l.id] ?? ''}
-          <span>${l.label}</span>
-          ${l.badge ? `<span class="nav-badge" id="nav-badge-inbox">${l.badge}</span>` : ''}
-        </a>`,
-          )
-          .join('')}
-        <div class="nav-sep"></div>
-        ${extras
-          .map(
-            (
-              l,
-            ) => `<a class="nav-link${l.id === paginaAtiva ? ' active' : ''}" href="${l.href}"${l.id === paginaAtiva ? ' aria-current="page"' : ''}>
-          ${NAV_ICONS[l.id] ?? ''}
-          <span>${l.label}</span>
-        </a>`,
-          )
-          .join('')}
+      <nav aria-label="Navegação principal" style="display:contents">
+        <div class="indice-titulo" aria-hidden="true">Índice</div>
+        <ol class="indice-lista">
+          ${links.map((l) => `<li>${itemIndice(l)}</li>`).join('')}
+          ${extras.map((l, i) => `<li${i === 0 ? ' class="indice-apendice"' : ''}>${itemIndice(l)}</li>`).join('')}
+        </ol>
       </nav>
-      <div class="sidebar-foot">
+      <div class="indice-pe">
         <span class="avatar">${escHtml(usuario.iniciais)}</span>
-        <div style="min-width:0;flex:1">
-          <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(usuario.nome)}</div>
-          <div class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escHtml(usuario.empresaNome)}</div>
+        <div class="indice-pe-nome">
+          <strong>${escHtml(usuario.nome)}</strong>
+          <span class="muted">${escHtml(usuario.empresaNome)}</span>
         </div>
         ${usuario.authenticated ? '<button type="button" class="btn btn-ghost btn-sm" id="btn-logout" title="Sair">Sair</button>' : '<a class="btn btn-ghost btn-sm" href="/entrar">Entrar</a>'}
       </div>
@@ -126,14 +130,13 @@ export function renderAppShell(opts: {
 
     <div class="app-main">
       <header class="topbar">
-        <div class="topbar-left">
-          <span class="topbar-title">${escHtml(titulo)}</span>
-          <span class="num-pill" title="Número conectado">
+        <a class="brand" href="/" aria-label="Texlo"><span class="brand-mark">${LOGO_SVG}</span></a>
+        <span class="topbar-title">${escHtml(titulo)}</span>
+        <span class="num-pill" title="Número conectado">
             <span class="num-dot" aria-hidden="true"></span>
             <span>${escHtml(config.nomeExibicao || 'Número não conectado')}</span>
             <span class="mono muted">${escHtml(config.numeroConectado)}</span>
-          </span>
-        </div>
+        </span>
       </header>
       ${bodyHtml}
     </div>

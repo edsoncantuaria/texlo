@@ -1,0 +1,37 @@
+/* Texlo — assinatura de movimento: o carimbo bate, os ticks acendem em sequência.
+   Somente transform e opacity. */
+@keyframes carimbo-bate {
+  0% { opacity: 0; transform: scale(1.5) rotate(-12deg); }
+  70% { opacity: 1; transform: scale(0.96) rotate(-1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-2deg); }
+}
+@keyframes tick-acende {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes skel-pulso { 50% { opacity: 0.45; } }
+@keyframes folha-entra {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chat-head .chip, .conv-head-title .chip, .carimba { animation: carimbo-bate 320ms var(--ease) both; }
+.ticks.animando .t1 { animation: tick-acende 180ms var(--ease) both; }
+.ticks.animando .t2 { animation: tick-acende 180ms var(--ease) 200ms both; }
+.stagger > * { animation: folha-entra 260ms var(--ease) both; }
+.stagger > *:nth-child(2) { animation-delay: 40ms; }
+.stagger > *:nth-child(3) { animation-delay: 80ms; }
+.stagger > *:nth-child(n + 4) { animation-delay: 120ms; }
+[data-rev] { opacity: 0; transform: translateY(16px); transition: opacity 420ms var(--ease), transform 420ms var(--ease); }
+[data-rev].in { opacity: 1; transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-rev] { opacity: 1 !important; transform: none !important; }
+}

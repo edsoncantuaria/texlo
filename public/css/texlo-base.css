@@ -1,0 +1,97 @@
+/* Texlo — tokens, contextos de cor e tipografia.
+   Dois contextos: o campo azul-petróleo (padrão) e a folha clara. Os componentes
+   leem --texto, --linha e --acao-*, que mudam conforme o contexto. */
+@import url('./fonts.css');
+
+:root {
+  --campo: #0A4D73;
+  --campo-escuro: #083E5D;
+  --folha: #EAF4FA;
+  --folha-2: #D9EAF5;
+  --tinta: #0C2233;
+  --entregue: #35A7E8;
+  --lida: #25C26E;
+  --falha: #C0392B;
+
+  --texto: #EAF4FA;
+  --texto-2: #C3DCEA;
+  --linha: rgba(234, 244, 250, 0.24);
+  --linha-forte: rgba(234, 244, 250, 0.6);
+  --realce: #EAF4FA;
+  --acao-bg: #EAF4FA;
+  --acao-tx: #0A4D73;
+  --perigo: #FFD0C9;
+
+  --font-ui: 'Sora', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s7: 32px;
+  --s8: 48px;
+  --s9: 72px;
+  --r: 3px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --indice-w: 232px;
+  --topbar-h: 60px;
+}
+
+/* Contexto folha: toda superfície clara */
+.card, .kpi, .modal, .info-pop, .rr-popup, .folha, .flow-node, .onb-step, .faq-item, #toast,
+.conv-item.active, .nav-link.active, .mobile-nav a.active, .inbox-chat-col {
+  --texto: #0C2233;
+  --texto-2: #3D5669;
+  --linha: #BCD5E5;
+  --linha-forte: #5F87A3;
+  --realce: #0A4D73;
+  --acao-bg: #0A4D73;
+  --acao-tx: #EAF4FA;
+  --perigo: #A93226;
+  color: var(--texto);
+}
+
+.folha { background: var(--folha); }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--texto);
+  background: var(--campo);
+}
+::selection { background: var(--entregue); color: var(--tinta); }
+:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+
+h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+a { color: var(--realce); text-underline-offset: 3px; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--texto-2); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* Marca: selo picotado + wordmark */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--texto);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+.brand-mark { width: 32px; height: 32px; display: block; flex-shrink: 0; transform: rotate(-4deg); }
+.brand-mark svg { width: 100%; height: 100%; display: block; }

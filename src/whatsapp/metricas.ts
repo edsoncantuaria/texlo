@@ -21,7 +21,7 @@ export function fmtPctPtBr(num: number, den: number): string {
 }
 
 /**
- * Calcula teto do eixo Y com folga visível acima do pico (ajuste #5 do Gemini Neon).
+ * Calcula teto do eixo Y com folga visível acima do pico.
  * Nunca deixa a maior barra colada no topo.
  */
 export function calcularTetoEixoY(valores: number[]): { yMax: number; yTicks: number[] } {
@@ -80,7 +80,7 @@ export interface MensagemParaPrevia {
 }
 
 /**
- * Regra de ticks (portão Gemini):
+ * Regra de ticks:
  * - Prévia deriva da ÚLTIMA mensagem real (ignorando notas internas).
  * - Ticks e prefixo "Você:" aparecem SOMENTE quando a última mensagem é da equipe (direcao === 'saida').
  */

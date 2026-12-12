@@ -10,7 +10,7 @@ export function renderEstadosPage(opts: {
     <div class="page-head">
       <div>
         <h1>Estados do sistema</h1>
-        <p class="page-sub">Todos os 9 estados desenhados e interativos: vazio, carregando, erro com retry, parcial, offline, sem permissão e sucesso.</p>
+        <p class="page-sub">Como o console se comporta: vazio, carregando, erro com nova tentativa, parcial, offline, sem permissão e sucesso.</p>
       </div>
       <div class="page-actions">
         <button type="button" class="btn btn-primary" id="btn-toast-demo">Disparar toast</button>
@@ -37,7 +37,7 @@ export function renderEstadosPage(opts: {
       </article>
 
       <article class="card">
-        <div class="card-head"><h2 class="card-title">3. Conclusão — inbox zerado</h2><span class="chip chip-resolvida">Tudo visto</span></div>
+        <div class="card-head"><h2 class="card-title">3. Conclusão — inbox zerado</h2><span class="chip chip-resolvida">Fila zerada</span></div>
         <div class="card-soft" style="text-align:center;padding:24px">
           <strong style="display:block;margin-bottom:6px">Todas as conversas abertas foram respondidas</strong>
           <p class="muted">A fila de atendimento está em dia. Novas mensagens aparecerão aqui automaticamente.</p>
@@ -56,9 +56,9 @@ export function renderEstadosPage(opts: {
 
       <article class="card">
         <div class="card-head"><h2 class="card-title">5. Erro de conexão com a Meta</h2><span class="chip chip-erro" id="est-err-chip">Falha 503</span></div>
-        <div id="est-err-box" style="background:var(--perigo-fundo);border:1px solid #F2B8B5;border-radius:10px;padding:14px;margin-bottom:14px">
+        <div id="est-err-box" style="border:2px solid var(--falha);border-radius:3px;padding:14px;margin-bottom:14px">
           <strong style="color:var(--perigo);display:block;margin-bottom:4px">Não foi possível alcançar a WhatsApp Cloud API</strong>
-          <p style="font-size:13px;color:var(--tinta);margin-bottom:6px">A fila preservou suas mensagens. Tente reconectar agora ou informe o código ao suporte.</p>
+          <p style="font-size:13px;margin-bottom:6px">A fila preservou suas mensagens. Tente reconectar agora ou informe o código ao suporte.</p>
           <span class="mono" style="font-size:12px;color:var(--perigo)">Código: TEXLO-NET-503</span>
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="btn-retry-503">Tentar novamente</button>
@@ -93,14 +93,14 @@ export function renderEstadosPage(opts: {
       </article>
 
       <article class="card">
-        <div class="card-head"><h2 class="card-title">10. Sucesso — duplo check azul</h2><span class="chip chip-ok">Lida</span></div>
-        <div style="padding:12px;background:var(--nevoa);border-radius:10px;border:1px solid var(--linha);margin-bottom:12px">
+        <div class="card-head"><h2 class="card-title">10. Sucesso — mensagem lida</h2><span class="chip chip-ok">Lida</span></div>
+        <div style="padding:12px;background:var(--folha-2);border-radius:10px;border:1px solid var(--linha);margin-bottom:12px">
           <div class="bolha bolha-minha">
             Pedido entregue com sucesso. Obrigado pela preferência!
-            <div class="bolha-meta"><span id="est-suc-lbl">Lida</span><span>17:25</span><span id="est-suc-tick"></span></div>
+            <div class="bolha-meta"><span>17:25</span><span id="est-suc-tick"></span></div>
           </div>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-replay-est">Reproduzir duplo check</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-replay-est">Reproduzir ticks</button>
       </article>
     </section>
   </main>`;

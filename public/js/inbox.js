@@ -225,7 +225,7 @@
         rrPop.innerHTML = matches
           .map(
             (r) =>
-              `<button type="button" data-rr-txt="${V.esc(r.texto)}"><span class="mono" style="color:var(--visto-escuro)">${V.esc(r.atalho)}</span><span class="muted" style="font-size:12px">${V.esc(r.titulo)}</span></button>`,
+              `<button type="button" data-rr-txt="${V.esc(r.texto)}"><span class="mono" style="color:var(--realce)">${V.esc(r.atalho)}</span><span class="muted" style="font-size:12px">${V.esc(r.titulo)}</span></button>`,
           )
           .join('');
         rrPop.classList.toggle('open', matches.length > 0);

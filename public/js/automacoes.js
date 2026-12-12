@@ -35,7 +35,7 @@
             .map(
               (a) => `<div class="card-soft" style="padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div>
-              <strong>${V.esc(a.nome)}</strong> · <span class="mono" style="font-size:12px;color:var(--visto-escuro)">${V.esc(a.gatilho)}</span>
+              <strong>${V.esc(a.nome)}</strong> · <span class="mono" style="font-size:12px;color:var(--realce)">${V.esc(a.gatilho)}</span>
               <div class="muted" style="font-size:13px">${V.esc(a.resposta)}</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center">
@@ -73,7 +73,7 @@
       .map(
         (r) => `<div class="card-soft" style="padding:12px;display:flex;flex-direction:column;gap:6px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <div><span class="mono" style="color:var(--visto-escuro);font-weight:700">${V.esc(r.atalho)}</span><strong style="margin-left:8px">${V.esc(r.titulo)}</strong></div>
+          <div><span class="mono" style="color:var(--realce);font-weight:700">${V.esc(r.atalho)}</span><strong style="margin-left:8px">${V.esc(r.titulo)}</strong></div>
           <button type="button" class="btn btn-sm btn-ghost" data-del-rr="${r.id}">Remover</button>
         </div>
         <p class="muted" style="font-size:13px">${V.esc(r.texto)}</p>

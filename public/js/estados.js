@@ -36,10 +36,10 @@
         chip.className = 'chip chip-ok';
         chip.textContent = 'Reconectado';
         const box = document.getElementById('est-err-box');
-        box.style.background = 'var(--visto-claro)';
-        box.style.borderColor = '#B7D7EA';
+        box.style.background = 'var(--folha-2)';
+        box.style.borderColor = 'var(--linha-forte)';
         box.innerHTML =
-          '<strong style="color:var(--visto-escuro)">Conexão restabelecida com a WhatsApp Cloud API</strong><p style="font-size:13px;margin-top:4px">Fila drenada sem perda de mensagens.</p>';
+          '<strong style="color:var(--realce)">Conexão restabelecida com a WhatsApp Cloud API</strong><p style="font-size:13px;margin-top:4px">Fila drenada sem perda de mensagens.</p>';
         V.toast('Reconexão bem-sucedida após TEXLO-NET-503.');
       }, 600);
     });
@@ -71,7 +71,7 @@
       } else {
         chip.className = 'chip chip-ok';
         chip.textContent = 'Online';
-        txt.textContent = 'Conexão restaurada — as 2 respostas da fila foram entregues com duplo check.';
+        txt.textContent = 'Conexão restaurada — as 2 respostas da fila foram entregues e confirmadas pelo webhook.';
         e.currentTarget.textContent = 'Simular queda';
         V.toast('Conexão restaurada e fila sincronizada.');
       }
@@ -79,16 +79,13 @@
 
     document.getElementById('btn-replay-est')?.addEventListener('click', () => {
       const slot = document.getElementById('est-suc-tick');
-      const lbl = document.getElementById('est-suc-lbl');
       slot.innerHTML = V.ticksHtml('enviada', true);
-      lbl.textContent = 'Enviada';
       setTimeout(() => {
-        lbl.textContent = 'Entregue';
-      }, 200);
+        slot.innerHTML = V.ticksHtml('entregue', true);
+      }, 300);
       setTimeout(() => {
-        slot.innerHTML = V.ticksHtml('lida', false);
-        lbl.textContent = 'Lida';
-      }, 620);
+        slot.innerHTML = V.ticksHtml('lida', true);
+      }, 700);
     });
   });
 })();

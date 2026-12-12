@@ -54,7 +54,7 @@ export function renderTemplatesPage(opts: {
       </div>
       <div>
         <div style="font-size:13px;font-weight:600;margin-bottom:6px">Prévia ao vivo</div>
-        <div style="padding:14px;background:var(--nevoa);border-radius:10px;border:1px solid var(--linha)">
+        <div style="padding:14px;background:var(--folha-2);border-radius:10px;border:1px solid var(--linha)">
           <div class="bolha bolha-minha" id="tpl-previa-live"></div>
         </div>
       </div>

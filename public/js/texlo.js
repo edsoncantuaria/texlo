@@ -13,6 +13,8 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>',
     note:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
+    cross:
+      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg>',
     send:
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
   };
@@ -27,16 +29,15 @@
   V.fmtNum = (n) => Number(n || 0).toLocaleString('pt-BR');
   V.fmtPct = (num, den) => (!den ? '0,0%' : `${((num / den) * 100).toFixed(1).replace('.', ',')}%`);
 
+  const ROTULOS_TICK = { enviada: 'Enviada', entregue: 'Entregue', lida: 'Lida' };
+  const TRACO_TICK = '<path class="t1" d="M1.5 6.5 4.8 9.8 11.2 2.2"/><path class="t2" d="M7.2 8.2 9.2 9.8 15.8 2.2"/>';
+  const TRACO_FALHA = '<path class="t1" d="M5 2.5 13 9.5M13 2.5 5 9.5"/>';
+
+  /* Estado sempre com ícone + rótulo; falha vira carimbo. */
   V.ticksHtml = (estado = 'lida', animando = false) => {
-    const label =
-      estado === 'enviada'
-        ? 'Enviada'
-        : estado === 'entregue'
-          ? 'Entregue'
-          : estado === 'falha' || estado === 'erro'
-            ? 'Falhou'
-            : 'Lida';
-    return `<span class="ticks${animando ? ' animando' : ''}" data-estado="${estado}" title="${label}" aria-label="${label}"><svg viewBox="0 0 18 12" aria-hidden="true"><path class="t1" d="M1.5 6.5 4.8 9.8 11.2 2.2"/><path class="t2" d="M7.2 8.2 9.2 9.8 15.8 2.2"/></svg></span>`;
+    const falha = estado === 'falha' || estado === 'erro';
+    const rotulo = falha ? 'Falha' : ROTULOS_TICK[estado] || ROTULOS_TICK.lida;
+    return `<span class="ticks${animando ? ' animando' : ''}${falha ? ' carimba' : ''}" data-estado="${V.esc(estado)}"><svg viewBox="0 0 18 12" aria-hidden="true">${falha ? TRACO_FALHA : TRACO_TICK}</svg><span class="ticks-rotulo">${rotulo}</span></span>`;
   };
 
   V.chipStatus = (status, customText) => {
@@ -46,12 +47,12 @@
       resolvida: { cls: 'chip-resolvida', txt: 'Resolvida', ic: V.icons.check2 },
       aprovado: { cls: 'chip-aprovado', txt: 'Aprovado', ic: V.icons.check2 },
       pendente: { cls: 'chip-pendente', txt: 'Pendente', ic: V.icons.clock },
-      rejeitado: { cls: 'chip-rejeitado', txt: 'Rejeitado', ic: '' },
+      rejeitado: { cls: 'chip-rejeitado', txt: 'Rejeitado', ic: V.icons.cross },
       concluida: { cls: 'chip-concluida', txt: 'Concluída', ic: V.icons.check2 },
       agendada: { cls: 'chip-agendada', txt: 'Agendada', ic: V.icons.clock },
-      enviando: { cls: 'chip-aberta', txt: 'Enviando', ic: '' },
-      rascunho: { cls: 'chip-rascunho', txt: 'Rascunho', ic: '' },
-      cancelada: { cls: 'chip-cancelada', txt: 'Cancelada', ic: '' },
+      enviando: { cls: 'chip-aberta', txt: 'Enviando', ic: V.icons.send },
+      rascunho: { cls: 'chip-rascunho', txt: 'Rascunho', ic: V.icons.note },
+      cancelada: { cls: 'chip-cancelada', txt: 'Cancelada', ic: V.icons.cross },
     };
     const item = map[status] || { cls: 'chip-neutro', txt: status, ic: '' };
     return `<span class="chip ${item.cls}">${item.ic}<span>${V.esc(customText || item.txt)}</span></span>`;

@@ -142,7 +142,7 @@
         <div class="bolha-row minha" style="max-width:100%">
           <div class="bolha bolha-minha">
             ${V.esc(texto || 'Olá! Conexão Texlo verificada com sucesso.')}
-            <div class="bolha-meta"><span>Enviada</span><span>agora</span><span>${V.ticksHtml('enviada', true)}</span></div>
+            <div class="bolha-meta"><span>agora</span><span>${V.ticksHtml('enviada', true)}</span></div>
           </div>
         </div>
         <span class="muted" style="font-size:12px">Para ${V.esc(r.destino)} · ${V.esc(r.aviso)}</span>

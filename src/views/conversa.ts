@@ -32,7 +32,7 @@ export function renderConversaPage(opts: {
 
     <section class="conv-deep">
       <div class="card" style="padding:0;overflow:hidden">
-        <div class="chat-messages" id="det-msgs" style="max-height:420px;background:var(--nevoa)"></div>
+        <div class="chat-messages" id="det-msgs" style="max-height:420px;background:var(--folha-2)"></div>
         <div class="chat-composer" style="padding:16px">
           <div class="msg-tabs" id="msg-tabs" role="tablist" aria-label="Tipo de mensagem">
             <button type="button" class="msg-tab active" data-tipo="texto">Texto</button>
@@ -42,7 +42,7 @@ export function renderConversaPage(opts: {
           </div>
           <div id="composer-fields"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
-            <span class="muted" style="font-size:12px">Ticks atualizados pelo webhook: ✓ → ✓✓ → ✓✓ azul</span>
+            <span class="muted" style="font-size:12px">Estado atualizado pelo webhook: enviada → entregue → lida, ou falha</span>
             <button type="button" class="btn btn-send-ghost" id="det-enviar">${ICON_SEND}<span>Enviar mensagem</span></button>
           </div>
         </div>
@@ -55,7 +55,7 @@ export function renderConversaPage(opts: {
         </div>
         <div class="card">
           <div class="card-head"><h2 class="card-title">Prévia como o cliente vê</h2></div>
-          <div id="det-previa" style="padding:12px;background:var(--nevoa);border-radius:10px;border:1px solid var(--linha)"></div>
+          <div id="det-previa" style="padding:12px;background:var(--folha-2);border-radius:10px;border:1px solid var(--linha)"></div>
         </div>
       </div>
     </section>

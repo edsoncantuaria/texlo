@@ -32,25 +32,25 @@ export function renderAutomacoesPage(opts: {
 
       <div class="flow-canvas" id="flow-canvas">
         <div class="flow-node trigger">
-          <span class="mono" style="font-size:11px;color:var(--visto-escuro);font-weight:700">1. Gatilho</span>
+          <span class="mono" style="font-size:11px;color:var(--realce);font-weight:700">1. Gatilho</span>
           <strong>Nova mensagem recebida</strong>
           <p class="muted" style="font-size:13px">Conversa sem atendente atribuído na janela de 24h.</p>
         </div>
         <div class="flow-arrow" aria-hidden="true">→</div>
         <div class="flow-node cond">
-          <span class="mono" style="font-size:11px;color:var(--ambar-escuro);font-weight:700">2. Condição</span>
+          <span class="mono" style="font-size:11px;color:var(--texto);font-weight:700">2. Condição</span>
           <strong>Horário de atendimento</strong>
           <p class="muted" style="font-size:13px">Terça a domingo, <span class="mono">17:00 – 23:30</span>.</p>
         </div>
         <div class="flow-arrow" aria-hidden="true">→</div>
         <div class="flow-node">
-          <span class="mono" style="font-size:11px;color:var(--muted-forte);font-weight:700">3. Resposta</span>
+          <span class="mono" style="font-size:11px;color:var(--texto-2);font-weight:700">3. Resposta</span>
           <strong>Botões de assunto</strong>
           <p class="muted" style="font-size:13px">“Fazer pedido”, “Acompanhar entrega” ou “Falar com equipe”.</p>
         </div>
         <div class="flow-arrow" aria-hidden="true">→</div>
         <div class="flow-node handoff">
-          <span class="mono" style="font-size:11px;color:var(--tinta);font-weight:700">4. Transferir para humano</span>
+          <span class="mono" style="font-size:11px;color:var(--texto);font-weight:700">4. Transferir para humano</span>
           <strong>Fila da equipe</strong>
           <p class="muted" style="font-size:13px">Atribui para a pessoa responsável mantendo todo o histórico.</p>
         </div>

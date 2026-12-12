@@ -84,7 +84,7 @@ export function renderConfiguracoesPage(opts: {
         <h2 id="modal-payload-t">Payload JSON do evento</h2>
         <button type="button" class="btn btn-ghost btn-sm" data-close-modal>Fechar</button>
       </div>
-      <pre id="evt-payload-pre" class="mono" style="background:var(--surface-soft);border:1px solid var(--linha);border-radius:8px;padding:12px;overflow-x:auto;font-size:12px;margin:0"></pre>
+      <pre id="evt-payload-pre" class="mono" style="background:var(--folha-2);border:1px solid var(--linha);border-radius:8px;padding:12px;overflow-x:auto;font-size:12px;margin:0"></pre>
       <div class="modal-foot">
         <button type="button" class="btn btn-primary" data-close-modal>Fechar</button>
       </div>

@@ -106,7 +106,7 @@
     box.innerHTML = `<div class="bolha bolha-minha">
       ${V.esc(p.texto)}
       ${p.botoes ? `<div class="bolha-btns">${p.botoes.map((b) => `<span class="bolha-btn-item">${V.esc(b)}</span>`).join('')}</div>` : ''}
-      <div class="bolha-meta"><span>agora</span>${V.ticksHtml('lida')}</div>
+      <div class="bolha-meta"><span>agora</span></div>
     </div>`;
   }
 
@@ -156,7 +156,7 @@
       .map(
         (r) => `<button type="button" class="card-soft" style="text-align:left;cursor:pointer;padding:12px" data-rr="${V.esc(r.texto)}">
         <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px">
-          <strong>${V.esc(r.titulo)}</strong><span class="mono" style="font-size:12px;color:var(--visto-escuro)">${V.esc(r.atalho)}</span>
+          <strong>${V.esc(r.titulo)}</strong><span class="mono" style="font-size:12px;color:var(--realce)">${V.esc(r.atalho)}</span>
         </div>
         <div class="muted" style="font-size:13px">${V.esc(r.texto)}</div>
       </button>`,

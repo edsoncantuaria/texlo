@@ -1,5 +1,5 @@
 import type { ConfiguracaoMeta, UsuarioContext } from '../types';
-import { renderAppShell } from './layout';
+import { renderAppShell, ticksSvg } from './layout';
 
 export function renderMetricasPage(opts: {
   usuario: UsuarioContext;
@@ -26,10 +26,10 @@ export function renderMetricasPage(opts: {
     <section class="card" style="display:flex;flex-direction:column;gap:12px">
       <div class="card-head" style="margin-bottom:0">
         <h2 class="card-title">Entregues, lidas e respondidas por dia</h2>
-        <div style="display:flex;gap:14px;font-size:12px;flex-wrap:wrap">
-          <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:var(--linha-forte)"></span>Entregues</span>
-          <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:var(--visto)"></span>Lidas</span>
-          <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:var(--tinta)"></span>Respondidas</span>
+        <div class="legenda">
+          <span>${ticksSvg('entregue')}</span>
+          <span>${ticksSvg('lida')}</span>
+          <span><i class="legenda-resp" aria-hidden="true"></i>Respondidas</span>
         </div>
       </div>
       <div class="chart-frame" id="met-chart" aria-label="Gráfico de barras por dia"></div>

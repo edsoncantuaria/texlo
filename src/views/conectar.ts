@@ -44,7 +44,7 @@ export function renderConectarPage(opts: {
           <input id="onb-msg" type="text" value="Olá! Conexão Texlo verificada com sucesso.">
         </div>
         <button type="button" class="btn btn-primary" id="btn-testar-envio" style="align-self:flex-start">Enviar mensagem de teste</button>
-        <div id="onb-preview" style="margin-top:18px;padding:14px;border-radius:12px;background:var(--nevoa);border:1px solid var(--linha);min-height:92px;display:flex;flex-direction:column;justify-content:center;gap:8px">
+        <div id="onb-preview" style="margin-top:18px;padding:14px;border-radius:12px;background:var(--folha-2);border:1px solid var(--linha);min-height:92px;display:flex;flex-direction:column;justify-content:center;gap:8px">
           <span class="muted" style="font-size:13px">Nenhuma mensagem enviada nesta sessão.</span>
         </div>
       </div>
