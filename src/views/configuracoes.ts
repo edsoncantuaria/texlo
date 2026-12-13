@@ -55,6 +55,14 @@ export function renderConfiguracoesPage(opts: {
     </section>
 
     <section class="card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="card-head" style="margin-bottom:0"><h2 class="card-title">Número e estados</h2></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-sm" href="/conectar">Conectar número</a>
+        <a class="btn btn-sm" href="/estados">Estados do app</a>
+      </div>
+    </section>
+
+    <section class="card" style="display:flex;flex-direction:column;gap:12px">
       <div class="card-head" style="margin-bottom:0">
         <h2 class="card-title">Monitor e log do webhook</h2>
         <span class="mono muted" style="font-size:12px" id="wh-total-evts"></span>

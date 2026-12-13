@@ -43,12 +43,19 @@
       ['resolvida', `Resolvidas (${resolv})`],
     ];
     const fBox = document.getElementById('inbox-filtros');
-    fBox.innerHTML = defs
-      .map(
-        ([id, lbl]) =>
-          `<button type="button" class="filter-pill${filtroStatus === id ? ' active' : ''}" data-filtro="${id}">${lbl}</button>`,
-      )
-      .join('');
+    const atual = defs.find(([id]) => id === filtroStatus) || defs[0];
+    fBox.innerHTML = `
+      <button type="button" class="filtro-combo-btn" id="filtro-combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Filtrar por status">${atual[1]}<span aria-hidden="true">▾</span></button>
+      <div class="filtro-combo-menu" role="listbox" aria-label="Filtrar por status" hidden>
+        ${defs.map(([id, lbl]) => `<button type="button" role="option" aria-selected="${filtroStatus === id}" class="filtro-combo-opcao${filtroStatus === id ? ' active' : ''}" data-filtro="${id}">${lbl}</button>`).join('')}
+      </div>`;
+    const comboBtn = fBox.querySelector('#filtro-combo-btn');
+    const comboMenu = fBox.querySelector('.filtro-combo-menu');
+    comboBtn.addEventListener('click', () => {
+      const abrir = comboMenu.hidden;
+      comboMenu.hidden = !abrir;
+      comboBtn.setAttribute('aria-expanded', String(abrir));
+    });
     fBox.querySelectorAll('[data-filtro]').forEach((b) =>
       b.addEventListener('click', () => {
         filtroStatus = b.dataset.filtro;
@@ -72,7 +79,14 @@
     const listEl = document.getElementById('conv-list');
     if (!filtradas.length) {
       listEl.innerHTML =
-        '<div style="padding:24px;text-align:center" class="muted">Nenhuma conversa encontrada com este filtro.</div>';
+        '<div style="padding:24px;text-align:center" class="muted"><p>Nenhuma conversa encontrada com este filtro.</p><button type="button" class="btn btn-sm btn-primary" id="btn-limpar-filtro">Limpar busca e filtro</button></div>';
+      listEl.querySelector('#btn-limpar-filtro')?.addEventListener('click', () => {
+        filtroStatus = 'todas';
+        termoBusca = '';
+        const busca = document.getElementById('inbox-busca');
+        if (busca) busca.value = '';
+        renderLista();
+      });
       return;
     }
     listEl.innerHTML = filtradas
@@ -122,7 +136,8 @@
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         ${V.chipStatus(c.status)}
-        ${c.status !== 'resolvida' ? '<button type="button" class="btn btn-sm btn-primary" id="btn-resolver-conv">Resolver</button>' : '<button type="button" class="btn btn-sm" id="btn-reabrir-conv">Reabrir</button>'}
+        <button type="button" class="btn btn-sm" id="btn-detalhes-contato" aria-expanded="false" aria-controls="contato-painel">Detalhes do contato</button>
+        ${c.status !== 'resolvida' ? '<button type="button" class="btn btn-sm btn-primary" id="btn-resolver-conv">Resolver conversa</button>' : '<button type="button" class="btn btn-sm" id="btn-reabrir-conv">Reabrir conversa</button>'}
       </div>`;
 
     if (window.innerWidth <= 900) {
@@ -133,9 +148,16 @@
       }
     }
 
+    document.getElementById('btn-detalhes-contato')?.addEventListener('click', (e) => {
+      const painel = document.getElementById('contato-painel');
+      const abrir = !painel.classList.contains('aberto');
+      painel.classList.toggle('aberto', abrir);
+      painel.setAttribute('aria-hidden', String(!abrir));
+      e.currentTarget.setAttribute('aria-expanded', String(abrir));
+    });
     const alterarStatus = async (st) => {
       await V.api(`/api/conversas/${c.id}`, { method: 'PATCH', body: JSON.stringify({ status: st }) });
-      V.toast(st === 'resolvida' ? `Conversa com ${c.contato} resolvida.` : `Conversa reaberta.`);
+      V.toast(st === 'resolvida' ? `Conversa com ${c.contato} resolvida.` : `Conversa reaberta.`, 'ok', st === 'resolvida' ? { rotulo: 'Ver aguardando', onClick: () => { filtroStatus = 'aguardando'; renderLista(); } } : undefined);
       await carregarDados();
     };
     document.getElementById('btn-resolver-conv')?.addEventListener('click', () => alterarStatus('resolvida'));
