@@ -44,7 +44,7 @@ export function renderLoginPage(): string {
       <button type="submit" class="btn btn-primary" style="width:100%">Entrar</button>
     </form>
     <div class="auth-links">
-      <a href="/recuperar">Esqueci minha senha</a>
+      <a href="/recuperar">Recuperar senha</a>
       <a href="/cadastro">Criar conta</a>
     </div>`,
   );

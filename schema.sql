@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   senha_hash TEXT NOT NULL,
   cargo TEXT NOT NULL DEFAULT 'Administradora',
   iniciais TEXT NOT NULL DEFAULT 'VS',
-  empresa_nome TEXT NOT NULL DEFAULT 'Minha Empresa',
+  empresa_nome TEXT NOT NULL DEFAULT 'Empresa',
   empresa_desde TEXT NOT NULL DEFAULT '',
   plano_nome TEXT NOT NULL DEFAULT 'Essencial',
   criado_em TEXT NOT NULL
