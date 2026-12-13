@@ -1,0 +1,25 @@
+{
+  "nome": "Texlo",
+  "slug": "texlo",
+  "descricao": "Starter de código aberto para desenvolvedor sobre a WhatsApp Cloud API (Meta): inbox com janela de 24h, templates, campanhas com opt-in, automações, métricas e webhook assinado, em Cloudflare Workers + D1 + Hono.",
+  "paleta": {
+    "campo": "#0A4D73",
+    "campo_escuro": "#083E5D",
+    "folha": "#EAF4FA",
+    "folha_2": "#D8E9F3",
+    "tinta": "#0C2233",
+    "entregue": "#35A7E8",
+    "lida": "#25C26E",
+    "falha": "#C0392B"
+  },
+  "fontes": {
+    "display_ui": "Sora (variável)",
+    "mono": "Space Mono (wamid, status, código)",
+    "origem": "woff2 local em public/fonts, dos pacotes @fontsource; sem CDN"
+  },
+  "forma": "selo picotado e folhas picotadas de raio 3; carimbo rotacionado para falha; picote pintado pela cor do que está atrás",
+  "navegacao": "landing por índice de protocolos numerados (01 Template, 02 Janela, 03 Envio, 04 Webhook, 05 Inbox) em selos picotados; app logado com índice lateral numerado sobre o campo e barra inferior no celular",
+  "anti_padrao": "claro frio genérico, sidebar cinza, balões fora do campo, grade de cards iguais, chat como metáfora de landing",
+  "campo": "campo azul-petróleo dominante na landing e no console; folhas claras empilhadas e deslocadas como protocolos sobre ele",
+  "layout": "landing como folha de protocolo com prova interativa do ciclo da mensagem (template aprovado, janela de 24h, ticks, carimbo do webhook); console em folhas claras com lista e conversa no inbox"
+}

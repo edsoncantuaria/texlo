@@ -6,6 +6,10 @@ O **Texlo** é uma base de código para desenvolvedor construir sobre a **WhatsA
 
 ![Prévia do Texlo](docs/assets/preview.gif)
 
+## Identidade visual
+
+Campo azul-petróleo `#0A4D73` como superfície dominante, folhas claras `#EAF4FA` com picote de selo (raio 3) e carimbos para estados — falha vira carimbo rotacionado. Fontes auto-hospedadas: Sora para display e UI, Space Mono para wamid, status e código (sem CDN). A landing é um protocolo numerado com prova interativa do ciclo de uma mensagem; no console, a navegação é um índice lateral sobre o campo. Detalhes em `docs/decisions.md` e `projeto.json`.
+
 ## O que faz
 
 - Envia texto, template, botões e lista pela Cloud API oficial.

@@ -11,6 +11,10 @@
 
 ![Texlo preview](docs/assets/preview.gif)
 
+## Visual identity
+
+Petroleum-blue field `#0A4D73` as the dominant surface, light `#EAF4FA` protocol sheets with perforated stamp edges (3px radius) and ink stamps for message states — failure becomes a rotated stamp. Self-hosted fonts: Sora for display and UI, Space Mono for wamid, status and code (no CDN). The landing page is a numbered protocol sheet with an interactive walkthrough of a message's lifecycle; the console navigation is a lateral index over the field. Details in `docs/decisions.md` and `projeto.json` (both in Portuguese).
+
 ## What it does
 
 - Sends text, template, button and list messages through the official Cloud API.

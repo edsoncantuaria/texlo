@@ -1,5 +1,14 @@
 # Changelog
 
+## Não lançado — 2026-12-13
+
+### Mudou
+- A identidade declarada em `docs/decisions.md` passa a valer de fato: campo azul-petróleo `#0A4D73` como fundo da landing e do console, folhas claras `#EAF4FA` com tinta `#0C2233`, raio 3 e picote de selo desenhado em CSS.
+- Fontes `Sora` (display e UI) e `Space Mono` (wamid, status, código) auto-hospedadas em `public/fonts/` a partir dos pacotes `@fontsource`; Inter removida.
+- A landing vira uma folha de protocolo sobre o campo: navegação por índice numerado (01 Template, 02 Janela, 03 Envio, 04 Webhook, 05 Inbox) e prova interativa do ciclo de uma mensagem — template aprovado, janela de 24h com contagem, ticks acendendo em sequência e carimbo do webhook assinado, com botões para rodar e simular falha.
+- Módulos e pontos de partida deixam de ser grade de cards e viram protocolos numerados, empilhados e deslocados.
+- No console logado, a navegação sobe para um índice lateral numerado em petróleo-escuro; topbar e barra móvel seguem em campo, e o conteúdo fica em folhas claras.
+
 ## Não lançado — 2026-12-12
 
 ### Mudou

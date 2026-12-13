@@ -63,6 +63,8 @@
   white-space: nowrap;
   text-decoration: none;
 }
+.nav-num { color: var(--texto-2); font-size: 0.625rem; font-weight: 700; }
+.nav-link.active .nav-num { color: var(--realce); }
 .nav-link:hover {
   background: rgba(234, 244, 250, 0.08);
 }

@@ -90,8 +90,8 @@ export function renderAppShell(opts: {
     { ...links[5]!, label: 'Config.' },
   ];
 
-  const itemIndice = (l: { id: string; href: string; label: string; badge?: number }) =>
-    `<a class="nav-link${l.id === paginaAtiva ? ' active' : ''}" href="${l.href}"${l.id === paginaAtiva ? ' aria-current="page"' : ''}><span>${l.label}</span>${l.badge ? `<span class="nav-badge" id="nav-badge-inbox">${l.badge}</span>` : ''}</a>`;
+  const itemIndice = (l: { id: string; href: string; label: string; badge?: number }, i: number) =>
+    `<a class="nav-link${l.id === paginaAtiva ? ' active' : ''}" href="${l.href}"${l.id === paginaAtiva ? ' aria-current="page"' : ''}><span class="mono nav-num" aria-hidden="true">0${i + 1}</span><span>${l.label}</span>${l.badge ? `<span class="nav-badge" id="nav-badge-inbox">${l.badge}</span>` : ''}</a>`;
 
   return `<!doctype html>
 <html lang="pt-BR">
@@ -111,7 +111,7 @@ export function renderAppShell(opts: {
       <nav aria-label="Navegação principal" style="display:contents">
         <div class="indice-titulo" aria-hidden="true">Índice</div>
         <ol class="indice-lista">
-          ${links.map((l) => `<li>${itemIndice(l)}</li>`).join('')}
+          ${links.map((l, i) => `<li>${itemIndice(l, i)}</li>`).join('')}
         </ol>
       </nav>
       <div class="indice-pe">
