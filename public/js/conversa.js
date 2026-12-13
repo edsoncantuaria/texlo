@@ -8,7 +8,9 @@
   let templates = [];
   let respostas = [];
   let tipoAtivo = new URLSearchParams(location.search).get('tipo') || 'texto';
-  const atendentesDe = (atual) => [...new Set([document.body.dataset.usuario, atual].filter(Boolean))];
+  const atendentesDe = (atual) => [
+    ...new Set([document.body.dataset.usuario, atual].filter(Boolean)),
+  ];
 
   async function carregar() {
     const [rC, rT, rA] = await Promise.all([
@@ -31,9 +33,12 @@
       conv.status === 'resolvida' ? 'Reabrir conversa' : 'Resolver conversa';
 
     const sel = document.getElementById('det-transf');
-    sel.innerHTML = atendentesDe(conv.atendente).map(
-      (a) => `<option value="${V.esc(a)}"${a === conv.atendente ? ' selected' : ''}>Atendente: ${V.esc(a)}</option>`,
-    ).join('');
+    sel.innerHTML = atendentesDe(conv.atendente)
+      .map(
+        (a) =>
+          `<option value="${V.esc(a)}"${a === conv.atendente ? ' selected' : ''}>Atendente: ${V.esc(a)}</option>`,
+      )
+      .join('');
 
     const fio = document.getElementById('det-fio');
     fio.className = `fio-janela${conv.janelaUrgente ? ' urgente' : ''}`;
@@ -75,7 +80,9 @@
       const id = document.getElementById('cf-tpl')?.value;
       const t = templates.find((x) => x.id === id) || templates[0];
       if (!t) return { tipo: 'template', texto: '' };
-      const vars = Array.from(document.querySelectorAll('[data-tpl-var]')).map((el) => el.value.trim());
+      const vars = Array.from(document.querySelectorAll('[data-tpl-var]')).map((el) =>
+        el.value.trim(),
+      );
       let txt = t.corpo;
       vars.forEach((v, i) => {
         txt = txt.replaceAll(`{{${i + 1}}}`, v || `{{${i + 1}}}`);
@@ -125,8 +132,15 @@
     atualizarPrevia();
   }
 
+  function sincronizarTipo() {
+    const sel = document.getElementById('cf-tipo');
+    if (!sel) return;
+    if (sel.value !== tipoAtivo) sel.value = tipoAtivo;
+    if (typeof sel._sincronizar === 'function') sel._sincronizar();
+  }
+
   function renderComposer() {
-    document.querySelectorAll('.msg-tab').forEach((b) => b.classList.toggle('active', b.dataset.tipo === tipoAtivo));
+    sincronizarTipo();
     const box = document.getElementById('composer-fields');
     if (tipoAtivo === 'texto') {
       box.innerHTML = `<textarea id="cf-texto" placeholder="Escreva a resposta..." ${conv && !conv.janelaAberta ? 'disabled' : ''}></textarea>`;
@@ -145,8 +159,34 @@
       box.innerHTML = `<div class="field" style="margin-bottom:8px"><label for="${lista ? 'cf-ltxt' : 'cf-btxt'}">${lista ? 'Título da lista' : 'Texto principal'}</label><input id="${lista ? 'cf-ltxt' : 'cf-btxt'}" type="text" maxlength="1024" placeholder="Mensagem enviada ao cliente"></div>
         <div class="grid-${lista ? '3' : '2'}" style="gap:8px"><input id="cf-b1" type="text" maxlength="${lista ? 24 : 20}" placeholder="Opção 1"><input id="cf-b2" type="text" maxlength="${lista ? 24 : 20}" placeholder="Opção 2"><input id="cf-b3" type="text" maxlength="${lista ? 24 : 20}" placeholder="Opção 3"></div>`;
     }
-    box.querySelectorAll('input,select,textarea').forEach((el) => el.addEventListener('input', atualizarPrevia));
+    box
+      .querySelectorAll('input,select,textarea')
+      .forEach((el) => el.addEventListener('input', atualizarPrevia));
     atualizarPrevia();
+  }
+
+  function abrirDrawer(secao) {
+    const drawer = document.getElementById('composer-drawer');
+    if (!drawer) return;
+    const titulo = document.getElementById('composer-drawer-titulo');
+    const ehPrevia = secao === 'previa';
+    if (titulo) titulo.textContent = ehPrevia ? 'Prévia como o cliente vê' : 'Respostas rápidas';
+    document.getElementById('drawer-secao-rr').hidden = ehPrevia;
+    document.getElementById('drawer-secao-previa').hidden = !ehPrevia;
+    if (ehPrevia) atualizarPrevia();
+    drawer.classList.add('aberto');
+    drawer.setAttribute('aria-hidden', 'false');
+    document.getElementById('btn-ver-rr')?.setAttribute('aria-expanded', String(!ehPrevia));
+    document.getElementById('btn-ver-previa')?.setAttribute('aria-expanded', String(ehPrevia));
+  }
+
+  function fecharDrawer() {
+    const drawer = document.getElementById('composer-drawer');
+    if (!drawer) return;
+    drawer.classList.remove('aberto');
+    drawer.setAttribute('aria-hidden', 'true');
+    document.getElementById('btn-ver-rr')?.setAttribute('aria-expanded', 'false');
+    document.getElementById('btn-ver-previa')?.setAttribute('aria-expanded', 'false');
   }
 
   function renderRR() {
@@ -154,7 +194,9 @@
     if (!rrBox) return;
     rrBox.innerHTML = respostas
       .map(
-        (r) => `<button type="button" class="card-soft" style="text-align:left;cursor:pointer;padding:12px" data-rr="${V.esc(r.texto)}">
+        (
+          r,
+        ) => `<button type="button" class="card-soft" style="text-align:left;cursor:pointer;padding:12px" data-rr="${V.esc(r.texto)}">
         <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px">
           <strong>${V.esc(r.titulo)}</strong><span class="mono" style="font-size:12px;color:var(--realce)">${V.esc(r.atalho)}</span>
         </div>
@@ -166,6 +208,7 @@
       b.addEventListener('click', () => {
         tipoAtivo = 'texto';
         renderComposer();
+        fecharDrawer();
         const tx = document.getElementById('cf-texto');
         if (tx) tx.value = b.dataset.rr;
         atualizarPrevia();
@@ -182,26 +225,41 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.msg-tab').forEach((b) =>
-      b.addEventListener('click', () => {
-        tipoAtivo = b.dataset.tipo;
-        renderComposer();
-      }),
-    );
+    document.getElementById('cf-tipo')?.addEventListener('change', (e) => {
+      tipoAtivo = e.target.value;
+      renderComposer();
+    });
+    document.getElementById('btn-ver-rr')?.addEventListener('click', () => abrirDrawer('rr'));
+    document
+      .getElementById('btn-ver-previa')
+      ?.addEventListener('click', () => abrirDrawer('previa'));
+    document.getElementById('btn-fechar-drawer')?.addEventListener('click', fecharDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') fecharDrawer();
+    });
     document.getElementById('det-transf')?.addEventListener('change', async (e) => {
-      await V.api(`/api/conversas/${convId}`, { method: 'PATCH', body: JSON.stringify({ atendente: e.target.value }) });
+      await V.api(`/api/conversas/${convId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ atendente: e.target.value }),
+      });
       V.toast(`Conversa transferida para ${e.target.value}.`);
     });
     document.getElementById('det-toggle-status')?.addEventListener('click', async () => {
       if (!conv) return;
       const prox = conv.status === 'resolvida' ? 'aberta' : 'resolvida';
-      await V.api(`/api/conversas/${convId}`, { method: 'PATCH', body: JSON.stringify({ status: prox }) });
+      await V.api(`/api/conversas/${convId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: prox }),
+      });
       V.toast(prox === 'resolvida' ? 'Conversa resolvida.' : 'Conversa reaberta.');
       await carregar();
     });
     document.getElementById('det-enviar')?.addEventListener('click', async () => {
       const p = obterPayload();
-      const r = await V.api(`/api/conversas/${convId}/mensagens`, { method: 'POST', body: JSON.stringify(p) });
+      const r = await V.api(`/api/conversas/${convId}/mensagens`, {
+        method: 'POST',
+        body: JSON.stringify(p),
+      });
       if (!r.ok) {
         V.toast(r.erro || 'Erro ao enviar mensagem.', 'err');
         return;

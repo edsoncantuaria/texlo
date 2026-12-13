@@ -34,31 +34,48 @@ export function renderConversaPage(opts: {
       <div class="card" style="padding:0;overflow:hidden">
         <div class="chat-messages" id="det-msgs" style="max-height:420px;background:var(--folha-2)"></div>
         <div class="chat-composer" style="padding:16px">
-          <div class="msg-tabs" id="msg-tabs" role="tablist" aria-label="Tipo de mensagem">
-            <button type="button" class="msg-tab active" data-tipo="texto">Texto</button>
-            <button type="button" class="msg-tab" data-tipo="template">Template</button>
-            <button type="button" class="msg-tab" data-tipo="botoes">Botões</button>
-            <button type="button" class="msg-tab" data-tipo="lista">Lista</button>
+          <div class="field" style="margin-bottom:10px;max-width:280px">
+            <label for="cf-tipo">Tipo de mensagem</label>
+            <select id="cf-tipo">
+              <option value="texto">Texto</option>
+              <option value="template">Template</option>
+              <option value="botoes">Botões</option>
+              <option value="lista">Lista</option>
+            </select>
           </div>
           <div id="composer-fields"></div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap">
-            <span class="muted" style="font-size:12px">Estado atualizado pelo webhook: enviada → entregue → lida, ou falha</span>
+            <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="info-wrap">
+                <button type="button" class="info-btn" aria-label="Sobre o estado da mensagem" aria-expanded="false">i</button>
+                <span class="info-pop">
+                  <strong>Estado da mensagem</strong>
+                  Estado atualizado pelo webhook: enviada → entregue → lida, ou falha.
+                  <button type="button" class="btn btn-sm info-pop-close">Entendi</button>
+                </span>
+              </span>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-ver-rr" aria-expanded="false" aria-controls="composer-drawer">Respostas rápidas</button>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-ver-previa" aria-expanded="false" aria-controls="composer-drawer">Prévia</button>
+            </span>
             <button type="button" class="btn btn-send-ghost" id="det-enviar">${ICON_SEND}<span>Enviar mensagem</span></button>
           </div>
         </div>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:var(--s4)">
-        <div class="card">
-          <div class="card-head"><h2 class="card-title">Respostas rápidas</h2></div>
-          <div id="det-rr" style="display:flex;flex-direction:column;gap:8px"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><h2 class="card-title">Prévia como o cliente vê</h2></div>
-          <div id="det-previa" style="padding:12px;background:var(--folha-2);border-radius:10px;border:1px solid var(--linha)"></div>
-        </div>
-      </div>
     </section>
+
+    <aside class="inbox-info-col contato-drawer" id="composer-drawer" aria-label="Respostas e prévia" aria-hidden="true">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+        <strong id="composer-drawer-titulo" style="font-size:15px">Respostas rápidas</strong>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-fechar-drawer" aria-label="Fechar painel">Fechar</button>
+      </div>
+      <div id="drawer-secao-rr" style="display:flex;flex-direction:column;gap:8px">
+        <div id="det-rr" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+      <div id="drawer-secao-previa" hidden>
+        <div id="det-previa" style="padding:12px;background:var(--folha-2);border-radius:10px;border:1px solid var(--linha)"></div>
+      </div>
+    </aside>
   </main>`;
 
   return renderAppShell({
