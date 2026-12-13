@@ -45,7 +45,7 @@ export function renderLandingPage(): string {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Texlo — starter da WhatsApp Cloud API</title>
   <meta name="description" content="Texlo é uma base de código para construir sobre a WhatsApp Cloud API: inbox, templates, campanhas com opt-in, automações e webhook assinado em Cloudflare Workers + D1.">
-  <meta name="theme-color" content="#0A4D73">
+  <meta name="theme-color" content="#FFFFFF">
   <meta property="og:title" content="Texlo — starter da WhatsApp Cloud API">
   <meta property="og:description" content="Base de código para desenvolvedor: webhook assinado, inbox, templates e automações em Cloudflare Workers + D1.">
   <meta property="og:type" content="website">

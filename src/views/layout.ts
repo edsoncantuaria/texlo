@@ -1,7 +1,7 @@
 import type { ConfiguracaoMeta, UsuarioContext } from '../types';
 
 export const LOGO_SVG =
-  '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="3" fill="#EAF4FA"/><path d="M7 2h0M13 2h0M19 2h0M25 2h0M7 30h0M13 30h0M19 30h0M25 30h0M2 7v0M2 13v0M2 19v0M2 25v0M30 7v0M30 13v0M30 19v0M30 25v0" stroke="#0A4D73" stroke-width="4" stroke-linecap="round"/><rect x="6" y="6" width="20" height="20" rx="2" fill="#0A4D73"/><path d="m9 16.5 3.4 3.4 6.4-7.6M15.2 18.7l1.4 1.2 6.4-7.6" fill="none" stroke="#EAF4FA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#1F2328"/><path d="M9 10h14M16 10v13" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="23.5" cy="23.5" r="2.5" fill="#0F5E73"/></svg>';
 
 const FOLHAS = [
   'base',

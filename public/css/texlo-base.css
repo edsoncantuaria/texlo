@@ -4,26 +4,27 @@
 @import url('./fonts.css');
 
 :root {
-  --campo: #0A4D73;
-  --campo-escuro: #083E5D;
-  --folha: #EAF4FA;
-  --folha-2: #D9EAF5;
-  --tinta: #0C2233;
-  --entregue: #35A7E8;
-  --lida: #25C26E;
-  --falha: #C0392B;
+  --campo: #F7F8FA;
+  --campo-escuro: #EEF0F3;
+  --folha: #FFFFFF;
+  --folha-2: #EEF0F3;
+  --tinta: #1A1D21;
+  --acento: #0F5E73;
+  --entregue: #0F5E73;
+  --lida: #1A7F37;
+  --falha: #B42318;
 
-  --texto: #EAF4FA;
-  --texto-2: #C3DCEA;
-  --linha: rgba(234, 244, 250, 0.24);
-  --linha-forte: rgba(234, 244, 250, 0.6);
-  --realce: #EAF4FA;
-  --acao-bg: #EAF4FA;
-  --acao-tx: #0A4D73;
-  --perigo: #FFD0C9;
+  --texto: #1A1D21;
+  --texto-2: #5F6B7A;
+  --linha: #E3E6EA;
+  --linha-forte: #C9D1D9;
+  --realce: #0F5E73;
+  --acao-bg: #1F2328;
+  --acao-tx: #FFFFFF;
+  --perigo: #B42318;
 
-  --font-ui: 'Sora', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   --s1: 4px;
   --s2: 8px;
@@ -33,24 +34,24 @@
   --s6: 24px;
   --s7: 32px;
   --s8: 48px;
-  --s9: 72px;
+  --s9: 64px;
   --r: 6px;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --indice-w: 232px;
-  --topbar-h: 60px;
+  --topbar-h: 44px;
 }
 
 /* Contexto folha: toda superfície clara */
 .card, .kpi, .modal, .info-pop, .rr-popup, .folha, .flow-node, .onb-step, .faq-item, #toast,
 .conv-item.active, .nav-link.active, .mobile-nav a.active, .inbox-chat-col {
-  --texto: #0C2233;
-  --texto-2: #3D5669;
-  --linha: #BCD5E5;
-  --linha-forte: #5F87A3;
-  --realce: #0A4D73;
-  --acao-bg: #0A4D73;
-  --acao-tx: #EAF4FA;
-  --perigo: #A93226;
+  --texto: #1A1D21;
+  --texto-2: #5F6B7A;
+  --linha: #E3E6EA;
+  --linha-forte: #C9D1D9;
+  --realce: #0F5E73;
+  --acao-bg: #1F2328;
+  --acao-tx: #FFFFFF;
+  --perigo: #B42318;
   color: var(--texto);
 }
 
@@ -62,13 +63,13 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: var(--font-ui);
-  font-size: 0.875rem;
-  line-height: 1.55;
+  font-size: 0.8125rem;
+  line-height: 1.5;
   color: var(--texto);
   background: var(--campo);
 }
-::selection { background: var(--entregue); color: var(--tinta); }
-:focus-visible { outline: 3px solid var(--texto); outline-offset: 2px; }
+::selection { background: #D9E8ED; color: var(--tinta); }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
 
 h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
@@ -86,36 +87,14 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: var(--texto);
-  font-weight: 700;
-  font-size: 1.25rem;
-  letter-spacing: -0.04em;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
-.brand-mark { width: 32px; height: 32px; display: block; flex-shrink: 0; transform: rotate(-4deg); }
+.brand-mark { width: 28px; height: 28px; display: block; flex-shrink: 0; }
 .brand-mark svg { width: 100%; height: 100%; display: block; }
 
-/* App: neutro profundo e quieto; petroleo fica como acento. Landing mantem o campo petroleo. */
-body:has(.app-shell) {
-  --campo: #141A20;
-  --campo-escuro: #0F1419;
-  --folha: #F4F6F8;
-  --folha-2: #E6EBEF;
-  --texto: #EEF2F5;
-  --texto-2: #B8C2CC;
-  --linha: rgba(238, 242, 245, 0.18);
-  --linha-forte: rgba(238, 242, 245, 0.45);
-  --realce: #8FC9EC;
-  --acao-bg: #EEF2F5;
-  --acao-tx: #0A4D73;
-  background: #141A20;
-}
-body:has(.app-shell) :is(.card, .kpi, .modal, .info-pop, .rr-popup, .folha, .faq-item, .conv-item.active, .nav-link.active, .mobile-nav a.active, .inbox-chat-col) {
-  --texto: #17202A;
-  --texto-2: #4A5A68;
-  --linha: #D3DBE2;
-  --linha-forte: #7D8B99;
-  --realce: #0A4D73;
-}
 body { font-variant-numeric: tabular-nums; }
