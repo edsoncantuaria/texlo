@@ -68,20 +68,31 @@
   };
 
   let toastTimer = null;
-  V.toast = (msg, tipo = 'ok') => {
+  V.toast = (msg, tipo = 'ok', acao) => {
     let el = document.getElementById('toast');
     if (!el) {
       el = document.createElement('div');
       el.id = 'toast';
       el.setAttribute('role', 'status');
-      el.setAttribute('aria-live', 'polite');
       document.body.appendChild(el);
     }
     el.textContent = msg;
+    if (acao && acao.rotulo) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'toast-acao';
+      b.textContent = acao.rotulo;
+      b.addEventListener('click', () => {
+        el.classList.remove('show');
+        if (acao.href) location.href = acao.href;
+        else if (acao.onClick) acao.onClick();
+      });
+      el.appendChild(b);
+    }
     el.classList.toggle('toast-err', tipo === 'err');
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    toastTimer = setTimeout(() => el.classList.remove('show'), acao ? 6000 : 2800);
   };
 
   V.api = async (url, opts = {}) => {

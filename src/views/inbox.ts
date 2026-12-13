@@ -17,7 +17,7 @@ export function renderInboxPage(opts: {
     <section class="inbox-col inbox-list-col" aria-label="Lista de conversas">
       <div class="inbox-filters">
         <input type="search" id="inbox-busca" placeholder="Buscar contato ou telefone..." aria-label="Buscar conversas">
-        <div class="filter-pills" id="inbox-filtros" role="tablist" aria-label="Filtrar por status"></div>
+        <div class="filtro-combo" id="inbox-filtros"></div>
       </div>
       <div class="conv-list" id="conv-list"></div>
     </section>
@@ -45,7 +45,7 @@ export function renderInboxPage(opts: {
       </div>
     </section>
 
-    <aside class="inbox-col inbox-info-col" id="contato-painel" aria-label="Dados do contato"></aside>
+    <aside class="inbox-info-col contato-drawer" id="contato-painel" aria-label="Dados do contato" aria-hidden="true"></aside>
   </main>
   <script src="/js/inbox-contato.js"></script>`;
 

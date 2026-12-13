@@ -109,14 +109,10 @@ test('inbox: filtros em 1 linha, envio real, estado via webhook e bloqueio fora 
   await page.goto('/inbox', { waitUntil: 'networkidle' });
   await expect(page.locator('#conv-list .conv-item')).toHaveCount(8);
 
-  const filterWrap = await page.evaluate(() => {
-    const el = document.getElementById('inbox-filtros');
-    if (!el) return true;
-    const pills = Array.from(el.querySelectorAll('.filter-pill'));
-    const tops = new Set(pills.map((p) => Math.round(p.getBoundingClientRect().top)));
-    return tops.size === 1;
-  });
-  expect(filterWrap).toBe(true);
+  await expect(page.locator('#filtro-combo-btn')).toContainText('Todas');
+  await page.click('#filtro-combo-btn');
+  await expect(page.locator('.filtro-combo-opcao')).toHaveCount(4);
+  await page.locator('.filtro-combo-opcao[data-filtro="todas"]').click();
 
   await page.fill('#inbox-input', 'Sua pizza saiu do forno agora!');
   const resposta = page.waitForResponse(
@@ -250,6 +246,7 @@ test('mensagem recebida entra sem opt-in e a equipe registra a autorização', a
   expect((await webhook(request, corpo)).status()).toBe(200);
   await page.goto('/inbox', { waitUntil: 'networkidle' });
   await page.locator('#conv-list .conv-item', { hasText: 'Contato Webhook' }).click();
+  await page.click('#btn-detalhes-contato');
   await expect(page.locator('#contato-painel')).toContainText('Sem autorização');
   await page.click('#btn-opt-in');
   await expect(page.locator('#contato-painel')).toContainText('Autorizado pelo contato');

@@ -81,10 +81,6 @@ export function renderAppShell(opts: {
     { id: 'metricas', href: '/metricas', label: 'Métricas' },
     { id: 'configuracoes', href: '/configuracoes', label: 'Configurações' },
   ];
-  const extras = [
-    { id: 'conectar', href: '/conectar', label: 'Conectar número' },
-    { id: 'estados', href: '/estados', label: 'Estados do app' },
-  ];
   const mobileLinks = [
     links[0]!,
     links[1]!,
@@ -115,7 +111,6 @@ export function renderAppShell(opts: {
         <div class="indice-titulo" aria-hidden="true">Índice</div>
         <ol class="indice-lista">
           ${links.map((l) => `<li>${itemIndice(l)}</li>`).join('')}
-          ${extras.map((l, i) => `<li${i === 0 ? ' class="indice-apendice"' : ''}>${itemIndice(l)}</li>`).join('')}
         </ol>
       </nav>
       <div class="indice-pe">
