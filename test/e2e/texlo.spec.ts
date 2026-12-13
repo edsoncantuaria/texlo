@@ -139,7 +139,18 @@ test('inbox: filtros em 1 linha, envio real, estado via webhook e bloqueio fora 
 
 test('conversa detalhada: envio de template com variáveis', async ({ page }) => {
   await page.goto('/conversa/conv-1', { waitUntil: 'networkidle' });
-  await page.click('.msg-tab[data-tipo="template"]');
+  await page.getByRole('button', { name: 'Tipo de mensagem' }).click();
+  await page.getByRole('option', { name: 'Template' }).click();
+  // Drawer do composer: respostas rápidas e prévia sob demanda
+  await page.getByRole('button', { name: 'Respostas rápidas' }).click();
+  await expect(page.locator('#composer-drawer')).toHaveClass(/aberto/);
+  await expect(page.locator('#det-rr')).toContainText('/cardapio');
+  await page.getByRole('button', { name: 'Prévia', exact: true }).click();
+  await expect(page.locator('#det-previa')).toBeVisible();
+  await page.getByRole('button', { name: 'Fechar painel' }).click();
+  await expect(page.locator('#composer-drawer')).not.toHaveClass(/aberto/);
+  await page.getByRole('button', { name: 'Tipo de mensagem' }).click();
+  await page.getByRole('option', { name: 'Template' }).click();
   await expect(page.getByRole('button', { name: 'Template aprovado' })).toBeVisible();
   await page.getByRole('button', { name: 'Template aprovado' }).click();
   await page.getByRole('option').first().click();
@@ -171,6 +182,10 @@ test('campanhas: agendar com opt-in e cancelar em modal próprio', async ({ page
   );
 
   await page.goto('/campanhas', { waitUntil: 'networkidle' });
+  await page.getByRole('button', { name: 'Sobre campanhas e opt-in' }).click();
+  await expect(page.locator('.info-pop.open')).toContainText('opt-in ativo');
+  await expect(page.locator('.info-pop.open')).toContainText('rascunho');
+  await page.keyboard.press('Escape');
   await page.click('#btn-nova-camp');
   await page.fill('#camp-nome', 'Campanha E2E Forno Alto');
   const quando = new Date(Date.now() + 7 * 86_400_000);
@@ -194,6 +209,11 @@ test('automações: criar automação e resposta rápida', async ({ page }) => {
   await page.click('#btn-salvar-aut');
   await expect(page.locator('#aut-extra-list')).toContainText('Fluxo E2E Entrega');
 
+  await page.click('#btn-editar-fora');
+  await expect(page.locator('#modal-fora')).toHaveClass(/open/);
+  await expect(page.getByRole('button', { name: 'Início do expediente' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Fim do expediente' })).toBeVisible();
+  await page.click('#modal-fora [data-close-modal]');
   await page.click('#btn-nova-rr');
   await page.fill('#rr-atalho', '/teste');
   await page.fill('#rr-titulo', 'Atalho E2E');
@@ -205,7 +225,9 @@ test('automações: criar automação e resposta rápida', async ({ page }) => {
 test('métricas: trocar período e exportar CSV', async ({ page, request }) => {
   await page.goto('/metricas', { waitUntil: 'networkidle' });
   await expect(page.locator('#met-periodo')).toContainText('Últimos 7 dias');
-  await expect(page.locator('#met-kpis .kpi')).toHaveCount(4);
+  await expect(page.locator('#met-kpis')).toContainText('enviadas');
+  await expect(page.locator('#met-kpis')).toContainText('respondidas');
+  await expect(page.locator('#met-kpis .kpi')).toHaveCount(0);
   await page.getByRole('button', { name: 'Selecionar período' }).click();
   await page.getByRole('option', { name: 'Últimos 30 dias' }).click();
   await expect(page.locator('#met-periodo')).toContainText('Últimos 30 dias');
