@@ -17,12 +17,19 @@ export function renderCampanhasPage(opts: {
       </div>
     </div>
 
-    <section class="grid-4" id="camp-kpis"></section>
+    <section id="camp-kpis"></section>
 
     <section class="card" style="display:flex;flex-direction:column;gap:12px">
       <div class="card-head" style="margin-bottom:0">
         <h2 class="card-title">Histórico e agendamentos</h2>
-        <span class="muted" style="font-size:13px">Rascunho → agendada → enviando → concluída</span>
+        <span class="info-wrap">
+          <button type="button" class="info-btn" aria-label="Sobre campanhas e opt-in" aria-expanded="false">i</button>
+          <span class="info-pop">
+            <strong>Regras de disparo</strong>
+            Somente contatos com opt-in ativo entram nas listas de disparo. Fluxo: rascunho → agendada → enviando → concluída.
+            <button type="button" class="btn btn-sm info-pop-close">Entendi</button>
+          </span>
+        </span>
       </div>
       <div class="table-wrap">
         <table class="vtable">
@@ -40,10 +47,6 @@ export function renderCampanhasPage(opts: {
           </thead>
           <tbody id="camp-tbody"></tbody>
         </table>
-      </div>
-      <div class="card-foot">
-        <span class="muted" style="font-size:12px">Somente contatos com opt-in ativo entram nas listas de disparo.</span>
-        <span class="chip chip-neutro">Opt-in obrigatório</span>
       </div>
     </section>
   </main>

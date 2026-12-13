@@ -13,7 +13,8 @@
       campanhas = rC.campanhas || [];
       optInCount = rC.optInCount || 0;
       const lista = document.getElementById('camp-lista');
-      if (lista) lista.innerHTML = `<option value="${optInCount}">Contatos com opt-in (${V.fmtNum(optInCount)})</option>`;
+      if (lista)
+        lista.innerHTML = `<option value="${optInCount}">Contatos com opt-in (${V.fmtNum(optInCount)})</option>`;
     }
     if (rT.ok) {
       // Campanhas não preenchem variáveis: só templates aprovados sem {{n}} são elegíveis.
@@ -41,11 +42,8 @@
     const totLid = campanhas.reduce((s, c) => s + c.lidas, 0);
     const totRes = campanhas.reduce((s, c) => s + c.respondidas, 0);
 
-    document.getElementById('camp-kpis').innerHTML = `
-      <div class="kpi"><div class="kpi-label">Enviadas em campanhas</div><div class="kpi-val">${V.fmtNum(totEnv)}</div><div class="kpi-sub">${campanhas.length} campanhas no período</div></div>
-      <div class="kpi"><div class="kpi-label">Entregues</div><div class="kpi-val">${V.fmtNum(totEnt)}</div><div class="kpi-sub">${V.fmtPct(totEnt, totEnv)} de entrega</div></div>
-      <div class="kpi"><div class="kpi-label">Lidas</div><div class="kpi-val">${V.fmtNum(totLid)}</div><div class="kpi-sub">${V.fmtPct(totLid, totEnt)} das entregues</div></div>
-      <div class="kpi"><div class="kpi-label">Respondidas</div><div class="kpi-val">${V.fmtNum(totRes)}</div><div class="kpi-sub">${V.fmtPct(totRes, totLid)} das lidas</div></div>`;
+    document.getElementById('camp-kpis').innerHTML =
+      `<p class="muted" style="font-size:13px;margin:0">${V.fmtNum(totEnv)} enviadas · ${V.fmtNum(totEnt)} entregues (${V.fmtPct(totEnt, totEnv)}) · ${V.fmtNum(totLid)} lidas (${V.fmtPct(totLid, totEnt)}) · ${V.fmtNum(totRes)} respondidas (${V.fmtPct(totRes, totLid)}) · ${campanhas.length} campanhas no período</p>`;
 
     const tbody = document.getElementById('camp-tbody');
     tbody.innerHTML = campanhas
@@ -81,7 +79,8 @@
     tbody.querySelectorAll('[data-rel]').forEach((b) =>
       b.addEventListener('click', () => {
         const c = campanhas.find((x) => x.id === b.dataset.rel);
-        if (c) V.toast(`${c.nome}: ${V.fmtNum(c.lidas)} lidas e ${V.fmtNum(c.respondidas)} respostas.`);
+        if (c)
+          V.toast(`${c.nome}: ${V.fmtNum(c.lidas)} lidas e ${V.fmtNum(c.respondidas)} respostas.`);
       }),
     );
     V.checkTableOverflow();
