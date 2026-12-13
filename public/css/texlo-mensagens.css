@@ -1,4 +1,4 @@
-/* Texlo — ticks (ícone + rótulo), balões, janela de 24h e compositor */
+/* Texlo — ticks (ícone + rótulo), folhas de mensagem, janela de 24h e compositor */
 .ticks {
   display: inline-flex;
   align-items: center;
@@ -6,7 +6,7 @@
   padding: 1px 5px;
   border-radius: var(--r);
   background: var(--folha-2);
-  color: var(--texto-2);
+  color: #5F6B7A;
   font-family: var(--font-ui);
   font-size: 0.625rem;
   font-weight: 600;
@@ -26,15 +26,15 @@
 .bolha-row.minha { align-self: flex-end; align-items: flex-end; }
 .bolha-row.sistema { align-self: center; align-items: center; max-width: 90%; }
 .bolha {
-  --texto: #1A1D21;
-  --linha: #E3E6EA;
+  --texto: #0C2233;
+  --linha: #CFE3EF;
   padding: 8px 12px 6px;
   border-radius: var(--r);
   color: var(--tinta);
   overflow-wrap: anywhere;
 }
 .bolha-cliente { background: #FFFFFF; border: 1px solid var(--linha); }
-.bolha-minha { background: #EEF0F3; border: 1px solid var(--linha); }
+.bolha-minha { background: #D8E9F3; border: 1px solid var(--linha); }
 .bolha-nota { background: #FFFFFF; border: 1px solid var(--linha); border-left: 2px solid #B54708; font-size: 0.8125rem; }
 .bolha-meta {
   display: flex;

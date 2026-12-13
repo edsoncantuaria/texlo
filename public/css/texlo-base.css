@@ -1,30 +1,33 @@
 /* Texlo — tokens, contextos de cor e tipografia.
-   Dois contextos: o campo azul-petróleo (padrão) e a folha clara. Os componentes
-   leem --texto, --linha e --acao-*, que mudam conforme o contexto. */
+   Dois contextos: o campo azul-petróleo (padrão) e a folha clara picotada.
+   Os componentes leem --texto, --linha e --acao-*, que mudam conforme o contexto. */
 @import url('./fonts.css');
 
 :root {
-  --campo: #F7F8FA;
-  --campo-escuro: #EEF0F3;
-  --folha: #FFFFFF;
-  --folha-2: #EEF0F3;
-  --tinta: #1A1D21;
-  --acento: #0F5E73;
-  --entregue: #0F5E73;
-  --lida: #1A7F37;
-  --falha: #B42318;
+  /* Campo petróleo */
+  --campo: #0A4D73;
+  --campo-escuro: #083E5D;
+  /* Folha de protocolo */
+  --folha: #EAF4FA;
+  --folha-2: #D8E9F3;
+  --tinta: #0C2233;
+  --acento: #35A7E8;
+  --entregue: #35A7E8;
+  --lida: #25C26E;
+  --falha: #C0392B;
 
-  --texto: #1A1D21;
-  --texto-2: #5F6B7A;
-  --linha: #E3E6EA;
-  --linha-forte: #C9D1D9;
-  --realce: #0F5E73;
-  --acao-bg: #1F2328;
-  --acao-tx: #FFFFFF;
-  --perigo: #B42318;
+  /* Contexto campo: texto claro sobre petróleo */
+  --texto: #EAF4FA;
+  --texto-2: #A9CBE0;
+  --linha: rgba(234, 244, 250, 0.22);
+  --linha-forte: #5E9CBC;
+  --realce: #7FC5EF;
+  --acao-bg: #35A7E8;
+  --acao-tx: #0C2233;
+  --perigo: #FFA69B;
 
-  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-ui: 'Sora', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   --s1: 4px;
   --s2: 8px;
@@ -35,22 +38,27 @@
   --s7: 32px;
   --s8: 48px;
   --s9: 64px;
-  --r: 6px;
+  --r: 3px;
   --ease: cubic-bezier(.2, .8, .2, 1);
   --indice-w: 232px;
   --topbar-h: 44px;
 }
 
-/* Contexto folha: toda superfície clara */
+/* Contexto folha: superfícies claras de protocolo sobre o campo */
 .card, .kpi, .modal, .info-pop, .rr-popup, .folha, .flow-node, .onb-step, .faq-item, #toast,
-.conv-item.active, .nav-link.active, .mobile-nav a.active, .inbox-chat-col {
-  --texto: #1A1D21;
+.conv-item.active, .nav-link.active, .mobile-nav a.active, .inbox-wrap, .inbox-chat-col {
+  --campo: #F4F9FC;
+  --campo-escuro: #E4EFF6;
+  --texto: #0C2233;
   --texto-2: #5F6B7A;
-  --linha: #E3E6EA;
-  --linha-forte: #C9D1D9;
-  --realce: #0F5E73;
-  --acao-bg: #1F2328;
+  --linha: #CFE3EF;
+  --linha-forte: #A8C4D8;
+  --realce: #0A4D73;
+  --acento: #0A4D73;
+  --acao-bg: #0A4D73;
   --acao-tx: #FFFFFF;
+  --entregue: #1777B0;
+  --lida: #128A4A;
   --perigo: #B42318;
   color: var(--texto);
 }
@@ -68,7 +76,7 @@ body {
   color: var(--texto);
   background: var(--campo);
 }
-::selection { background: #D9E8ED; color: var(--tinta); }
+::selection { background: #35A7E8; color: var(--tinta); }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
 
 h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
