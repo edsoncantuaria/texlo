@@ -21,7 +21,7 @@ export function renderMetricasPage(opts: {
       </div>
     </div>
 
-    <section class="grid-4" id="met-kpis"></section>
+    <section id="met-kpis"></section>
 
     <section class="card" style="display:flex;flex-direction:column;gap:12px">
       <div class="card-head" style="margin-bottom:0">
@@ -33,9 +33,6 @@ export function renderMetricasPage(opts: {
         </div>
       </div>
       <div class="chart-frame" id="met-chart" aria-label="Gráfico de barras por dia"></div>
-      <div class="card-foot">
-        <span class="mono muted" style="font-size:12px">Fonte: mensagens registradas no D1</span>
-      </div>
     </section>
 
     <section class="grid-2">

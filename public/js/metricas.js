@@ -13,15 +13,11 @@
   }
 
   function render(M, campanhas, atendentes) {
-    document.getElementById('met-periodo').textContent =
-      `Período: ${M.periodoLabel}.`;
+    document.getElementById('met-periodo').textContent = `Período: ${M.periodoLabel}.`;
     document.getElementById('met-total-resp').textContent = `Total: ${V.fmtNum(M.respondidas)}`;
 
-    document.getElementById('met-kpis').innerHTML = `
-      <div class="kpi"><div class="kpi-label">Enviadas ${V.ticksHtml('enviada')}</div><div class="kpi-val">${V.fmtNum(M.enviadas)}</div><div class="kpi-sub">Total no período</div></div>
-      <div class="kpi"><div class="kpi-label">Entregues ${V.ticksHtml('entregue')}</div><div class="kpi-val">${V.fmtNum(M.entregues)}</div><div class="kpi-sub">${M.taxaEntrega} das enviadas</div></div>
-      <div class="kpi"><div class="kpi-label">Lidas ${V.ticksHtml('lida')}</div><div class="kpi-val">${V.fmtNum(M.lidas)}</div><div class="kpi-sub">${M.taxaLeitura} das entregues</div></div>
-      <div class="kpi"><div class="kpi-label">Respondidas <span class="kpi-reply-icon" aria-hidden="true">↩</span></div><div class="kpi-val">${V.fmtNum(M.respondidas)}</div><div class="kpi-sub">${M.taxaResposta} das lidas</div></div>`;
+    document.getElementById('met-kpis').innerHTML =
+      `<p class="muted" style="font-size:13px;margin:0">${V.fmtNum(M.enviadas)} enviadas · ${V.fmtNum(M.entregues)} entregues (${M.taxaEntrega}) · ${V.fmtNum(M.lidas)} lidas (${M.taxaLeitura}) · ${V.fmtNum(M.respondidas)} respondidas (${M.taxaResposta})</p>`;
 
     const pctH = (v) => `${((v / M.yMax) * 100).toFixed(2)}%`;
     const cols = M.diario.length || 1;
@@ -33,7 +29,9 @@
           <div class="chart-bars" style="grid-template-columns:repeat(${cols}, minmax(0, 1fr))">
             ${M.diario
               .map(
-                (d) => `<div class="bar-group" title="${d.dia}: ${V.fmtNum(d.entregues)} entregues, ${V.fmtNum(d.lidas)} lidas, ${V.fmtNum(d.respondidas)} respondidas">
+                (
+                  d,
+                ) => `<div class="bar-group" title="${d.dia}: ${V.fmtNum(d.entregues)} entregues, ${V.fmtNum(d.lidas)} lidas, ${V.fmtNum(d.respondidas)} respondidas">
               <div class="bar-cols">
                 <div class="bar-col bar-entregue" style="height:${pctH(d.entregues)}"></div>
                 <div class="bar-col bar-lida" style="height:${pctH(d.lidas)}"></div>
