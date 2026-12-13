@@ -183,7 +183,7 @@ authRoutes.post('/api/auth/recuperar', async (c) => {
 
   return c.json({
     ok: true,
-    mensagem: 'Se o e-mail estiver cadastrado, enviamos um link de redefinição para ele.',
+    mensagem: 'Se o e-mail estiver cadastrado, um link de redefinição foi enviado para ele.',
   });
 });
 
