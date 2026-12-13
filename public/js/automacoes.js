@@ -33,7 +33,9 @@
       extraBox.innerHTML = extras.length
         ? extras
             .map(
-              (a) => `<div class="card-soft" style="padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+              (
+                a,
+              ) => `<div class="card-soft" style="padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div>
               <strong>${V.esc(a.nome)}</strong> · <span class="mono" style="font-size:12px;color:var(--realce)">${V.esc(a.gatilho)}</span>
               <div class="muted" style="font-size:13px">${V.esc(a.resposta)}</div>
@@ -60,10 +62,18 @@
     document.getElementById('fora-chip').innerHTML = fora.ativo
       ? V.chipStatus('aprovado', 'Ativo')
       : V.chipStatus('rascunho', 'Inativo');
-    document.getElementById('btn-toggle-fora').textContent = fora.ativo ? 'Desativar aviso' : 'Ativar aviso';
+    document.getElementById('btn-toggle-fora').textContent = fora.ativo
+      ? 'Desativar aviso'
+      : 'Ativar aviso';
     document.getElementById('hora-ini').value = fora.inicio;
     document.getElementById('hora-fim').value = fora.fim;
     document.getElementById('fora-msg').value = fora.mensagem;
+    const resumo = document.getElementById('fora-resumo');
+    if (resumo) {
+      resumo.textContent = fora.ativo
+        ? `Expediente ${fora.inicio} – ${fora.fim}${fora.mensagem ? ` · ${fora.mensagem}` : ''}`
+        : 'Aviso desativado: mensagens fora do expediente não recebem resposta automática.';
+    }
   }
 
   function renderRR() {
@@ -71,7 +81,9 @@
     const box = document.getElementById('rr-list');
     box.innerHTML = respostas
       .map(
-        (r) => `<div class="card-soft" style="padding:12px;display:flex;flex-direction:column;gap:6px">
+        (
+          r,
+        ) => `<div class="card-soft" style="padding:12px;display:flex;flex-direction:column;gap:6px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
           <div><span class="mono" style="color:var(--realce);font-weight:700">${V.esc(r.atalho)}</span><strong style="margin-left:8px">${V.esc(r.titulo)}</strong></div>
           <button type="button" class="btn btn-sm btn-ghost" data-del-rr="${r.id}">Remover</button>
@@ -107,7 +119,9 @@
       await carregar();
     });
 
-    document.getElementById('btn-nova-aut')?.addEventListener('click', () => V.abrirModal('modal-aut'));
+    document
+      .getElementById('btn-nova-aut')
+      ?.addEventListener('click', () => V.abrirModal('modal-aut'));
     document.getElementById('btn-salvar-aut')?.addEventListener('click', async () => {
       const nome = document.getElementById('aut-nome').value.trim();
       const gatilho = document.getElementById('aut-gatilho').value.trim();
@@ -125,8 +139,16 @@
       await carregar();
     });
 
+    document
+      .getElementById('btn-editar-fora')
+      ?.addEventListener('click', () => V.abrirModal('modal-fora'));
+
     document.getElementById('btn-toggle-fora')?.addEventListener('click', async () => {
-      await V.api('/api/fora-horario', { method: 'PUT', body: JSON.stringify({ ativo: !fora.ativo }) });
+      await V.api('/api/fora-horario', {
+        method: 'PUT',
+        body: JSON.stringify({ ativo: !fora.ativo }),
+      });
+      V.fecharModal('modal-fora');
       V.toast(!fora.ativo ? 'Aviso fora de horário ativado.' : 'Aviso fora de horário desativado.');
       await carregar();
     });
@@ -144,11 +166,14 @@
         V.toast(r.erro || 'Horário inválido.', 'err');
         return;
       }
+      V.fecharModal('modal-fora');
       V.toast('Horário e mensagem fora de expediente salvos.');
       await carregar();
     });
 
-    document.getElementById('btn-nova-rr')?.addEventListener('click', () => V.abrirModal('modal-rr'));
+    document
+      .getElementById('btn-nova-rr')
+      ?.addEventListener('click', () => V.abrirModal('modal-rr'));
     document.getElementById('btn-salvar-rr')?.addEventListener('click', async () => {
       const r = await V.api('/api/respostas-rapidas', {
         method: 'POST',

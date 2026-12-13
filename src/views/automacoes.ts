@@ -13,8 +13,7 @@ export function renderAutomacoesPage(opts: {
         <p class="page-sub">Respostas rápidas, aviso fora de horário e fluxo que transfere para humano com contexto.</p>
       </div>
       <div class="page-actions">
-        <button type="button" class="btn" id="btn-nova-aut">Nova automação</button>
-        <button type="button" class="btn btn-primary" id="btn-nova-rr">Nova resposta rápida</button>
+        <button type="button" class="btn btn-primary" id="btn-nova-aut">Nova automação</button>
       </div>
     </div>
 
@@ -62,7 +61,10 @@ export function renderAutomacoesPage(opts: {
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">Respostas rápidas</h2>
-          <span class="mono muted" style="font-size:12px" id="rr-count"></span>
+          <span style="display:flex;align-items:center;gap:10px">
+            <span class="mono muted" style="font-size:12px" id="rr-count"></span>
+            <button type="button" class="btn btn-sm" id="btn-nova-rr">Nova resposta rápida</button>
+          </span>
         </div>
         <div id="rr-list" style="display:flex;flex-direction:column;gap:10px"></div>
       </div>
@@ -72,17 +74,9 @@ export function renderAutomacoesPage(opts: {
           <h2 class="card-title">Mensagem fora de horário</h2>
           <span id="fora-chip"></span>
         </div>
-        <div class="grid-2" style="gap:12px;margin-bottom:12px">
-          <div class="field"><label for="hora-ini">Início do expediente</label><input id="hora-ini" class="mono" type="time" value="17:00"></div>
-          <div class="field"><label for="hora-fim">Fim do expediente</label><input id="hora-fim" class="mono" type="time" value="23:30"></div>
-        </div>
-        <div class="field" style="margin-bottom:14px">
-          <label for="fora-msg">Resposta automática</label>
-          <textarea id="fora-msg"></textarea>
-        </div>
+        <p class="muted" style="font-size:13px" id="fora-resumo"></p>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-primary" id="btn-salvar-fora">Salvar aviso</button>
-          <button type="button" class="btn" id="btn-toggle-fora">Desativar aviso</button>
+          <button type="button" class="btn" id="btn-editar-fora">Editar aviso</button>
         </div>
       </div>
     </section>
@@ -100,6 +94,28 @@ export function renderAutomacoesPage(opts: {
       <div class="modal-foot">
         <button type="button" class="btn" data-close-modal>Cancelar</button>
         <button type="button" class="btn btn-primary" id="btn-salvar-aut">Salvar automação</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-scrim" id="modal-fora" role="dialog" aria-modal="true" aria-labelledby="modal-fora-t">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-fora-t">Mensagem fora de horário</h2>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal>Fechar</button>
+      </div>
+      <div class="grid-2" style="gap:12px;margin-bottom:12px">
+        <div class="field"><label for="hora-ini">Início do expediente</label><input id="hora-ini" class="mono" type="time" value="17:00"></div>
+        <div class="field"><label for="hora-fim">Fim do expediente</label><input id="hora-fim" class="mono" type="time" value="23:30"></div>
+      </div>
+      <div class="field" style="margin-bottom:14px">
+        <label for="fora-msg">Resposta automática</label>
+        <textarea id="fora-msg"></textarea>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" data-close-modal>Cancelar</button>
+        <button type="button" class="btn" id="btn-toggle-fora">Desativar aviso</button>
+        <button type="button" class="btn btn-primary" id="btn-salvar-fora">Salvar aviso</button>
       </div>
     </div>
   </div>
