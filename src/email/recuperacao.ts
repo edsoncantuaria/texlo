@@ -12,7 +12,7 @@ export function montarEmailRecuperacao(opts: {
     text: [
       `Olá, ${opts.nome}.`,
       '',
-      'Recebemos um pedido para redefinir a senha da sua conta no Texlo.',
+      'Foi registrado um pedido de redefinição de senha para a sua conta no Texlo.',
       `Use o link abaixo (válido por ${opts.validadeMinutos} minutos e de uso único):`,
       '',
       opts.link,
