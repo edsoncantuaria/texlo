@@ -48,7 +48,7 @@ authRoutes.post('/api/auth/cadastro', async (c) => {
 
   const body = (await c.req.json().catch(() => ({}))) as Record<string, string>;
   const nome = (body.nome ?? '').trim();
-  const empresa = (body.empresa ?? '').trim() || 'Minha Empresa';
+  const empresa = (body.empresa ?? '').trim() || 'Empresa';
   const email = (body.email ?? '').trim().toLowerCase();
   const senha = body.senha ?? '';
 

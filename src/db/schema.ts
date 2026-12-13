@@ -7,7 +7,7 @@ export const usuarios = sqliteTable('usuarios', {
   senhaHash: text('senha_hash').notNull(),
   cargo: text('cargo').notNull().default('Administradora'),
   iniciais: text('iniciais').notNull().default('VS'),
-  empresaNome: text('empresa_nome').notNull().default('Minha Empresa'),
+  empresaNome: text('empresa_nome').notNull().default('Empresa'),
   empresaDesde: text('empresa_desde').notNull().default(''),
   planoNome: text('plano_nome').notNull().default('Essencial'),
   criadoEm: text('criado_em').notNull(),
