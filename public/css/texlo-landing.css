@@ -186,7 +186,7 @@ body.landing { background: var(--campo); }
 
 .passos { margin: 0; padding: 0; list-style: none; counter-reset: passo; }
 .passos li { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s5); padding: var(--s5) 0; border-top: 1px solid var(--linha); counter-increment: passo; }
-.passos li::before { content: counter(passo, decimal-leading-zero); grid-row: span 2; font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: var(--acento); font-variant-numeric: tabular-nums; }
+.passos li::before { content: counter(passo, decimal-leading-zero); grid-row: span 2; font-family: var(--font-mono); font-size: 1rem; font-weight: 700; color: var(--realce); font-variant-numeric: tabular-nums; }
 .passos pre { grid-area: 1 / 3 / span 2 / auto; align-self: center; margin: 0; padding: var(--s4); overflow-x: auto; border-radius: var(--r); background: #0C2233; color: #FFFFFF; font-size: 0.8125rem; }
 
 .variaveis { margin: 0; padding: var(--s2) var(--s5); background: none; }
