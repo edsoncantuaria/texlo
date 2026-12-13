@@ -85,6 +85,7 @@ export function renderAppShell(opts: {
     links[0]!,
     links[1]!,
     links[2]!,
+    { ...links[3]!, label: 'Autom.' },
     links[4]!,
     { ...links[5]!, label: 'Config.' },
   ];
@@ -127,11 +128,11 @@ export function renderAppShell(opts: {
       <header class="topbar">
         <a class="brand" href="/" aria-label="Texlo"><span class="brand-mark">${LOGO_SVG}</span></a>
         <span class="topbar-title">${escHtml(titulo)}</span>
-        <span class="num-pill" title="Número conectado">
+        <a class="num-pill" href="/conectar" title="Número conectado — abrir Conectar">
             <span class="num-dot" aria-hidden="true"></span>
             <span>${escHtml(config.nomeExibicao || 'Número não conectado')}</span>
             <span class="mono muted">${escHtml(config.numeroConectado)}</span>
-        </span>
+        </a>
       </header>
       ${bodyHtml}
     </div>
