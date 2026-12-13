@@ -108,12 +108,16 @@ function secao(id: string, titulo: string, sub: string, corpo: string): string {
 export function renderLandingSecoes(): string {
   const planos = planosConfig.planos as PlanoItem[];
 
-  const modulos = `<ol class="folha selo sumario">
+  /** Módulos como protocolos numerados: folhas picotadas empilhadas sobre o campo. */
+  const modulos = `<ol class="protocolos" aria-label="Módulos numerados">
     ${MODULOS.map(
-      ([nome, texto, arquivo, href]) => `<li>
-      <div class="sumario-linha"><h3>${nome}</h3><span class="sumario-guia" aria-hidden="true"></span><a href="${href}" aria-label="Abrir ${nome}">abrir</a></div>
-      <p>${texto}</p>
-      <code class="mono">${arquivo}</code>
+      ([nome, texto, arquivo, href], i) => `<li class="folha selo-picotado protocolo-item">
+      <span class="mono protocolo-indice" aria-hidden="true">0${i + 1}</span>
+      <div class="protocolo-corpo">
+        <div class="protocolo-linha"><h3>${nome}</h3><a class="btn btn-sm btn-ghost" href="${href}" aria-label="Abrir ${nome}">Abrir ${nome}</a></div>
+        <p class="muted">${texto}</p>
+        <code class="mono">${arquivo}</code>
+      </div>
     </li>`,
     ).join('')}
   </ol>`;
@@ -125,25 +129,29 @@ export function renderLandingSecoes(): string {
     ).join('')}
   </ol>`;
 
-  const variaveis = `<div class="folha selo">
+  const variaveis = `<div class="folha selo-picotado">
     <dl class="variaveis">
       ${VARIAVEIS.map(([nome, texto]) => `<div><dt class="mono">${nome}</dt><dd>${texto}</dd></div>`).join('')}
     </dl>
   </div>`;
 
-  const pontos = `<div class="pontos">
+  /** Pontos de partida: protocolos numerados, destaque marcado por selo. */
+  const pontos = `<ol class="protocolos" aria-label="Pontos de partida">
     ${planos
       .map(
-        (p) => `<article class="card${p.destaque ? ' destaque' : ''}">
-      <div class="card-head"><h3 class="card-title">${escHtml(p.nome)}</h3>${p.badge ? `<span class="chip chip-neutro">${escHtml(p.badge)}</span>` : ''}</div>
-      <p class="pontos-rotulo">${escHtml(p.precoLabel)}</p>
-      <p class="mono muted">${escHtml(p.periodo)}</p>
-      <p>${escHtml(p.descricao)}</p>
-      <a class="btn${p.destaque ? ' btn-primary' : ''}" href="${escHtml(p.href)}">${escHtml(p.cta)}</a>
-    </article>`,
+        (p, i) => `<li class="folha selo-picotado protocolo-item${p.destaque ? ' destaque' : ''}">
+      <span class="mono protocolo-indice" aria-hidden="true">0${i + 1}</span>
+      <div class="protocolo-corpo">
+        <div class="protocolo-linha"><h3>${escHtml(p.nome)}</h3>${p.badge ? `<span class="chip chip-neutro">${escHtml(p.badge)}</span>` : ''}</div>
+        <p class="pontos-rotulo">${escHtml(p.precoLabel)}</p>
+        <p class="mono muted">${escHtml(p.periodo)}</p>
+        <p class="muted">${escHtml(p.descricao)}</p>
+        <a class="btn btn-sm${p.destaque ? ' btn-primary' : ''}" href="${escHtml(p.href)}">${escHtml(p.cta)}</a>
+      </div>
+    </li>`,
       )
       .join('')}
-  </div>`;
+  </ol>`;
 
   const limites = `<ul class="limites">
     ${LIMITES.map(([nome, texto]) => `<li><h3>${nome}</h3><p>${texto}</p></li>`).join('')}
@@ -156,7 +164,7 @@ export function renderLandingSecoes(): string {
     ).join('')}
   </div>`;
 
-  return `${secao('modulos', 'Índice do repositório', 'O que já está pronto para reaproveitar e onde fica em src/.', modulos)}
+  return `${secao('modulos', 'Módulos do console', 'Cada módulo é uma folha: o que já está pronto e onde fica em src/.', modulos)}
     ${secao('reaproveitar', 'Como reaproveitar', 'Do clone ao primeiro ajuste.', passos)}
     ${secao('configuracao', 'Configuração', 'Tudo por variável de ambiente do Worker; nenhuma credencial no banco.', variaveis)}
     ${secao('pontos-de-partida', 'Pontos de partida', escHtml(planosConfig.aviso), pontos)}
