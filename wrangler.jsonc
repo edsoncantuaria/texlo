@@ -4,6 +4,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-04-01",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "routes": [{ "pattern": "texlo.edsondev.com.br", "custom_domain": true }],
+  "vars": {"APP_URL": "https://texlo.edsondev.com.br", "ALLOW_SIGNUP": "true"},
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
@@ -15,6 +18,7 @@
     {
       "binding": "DB",
       "database_name": "texlo-db",
+      "database_id": "427863e1-116e-498f-8806-29be55f4c914",
       // Antes do primeiro deploy: rode `npx wrangler d1 create texlo-db` e adicione aqui
       // a linha "database_id" com o id que o comando imprimir (passo a passo no README).
       "migrations_dir": "drizzle"
