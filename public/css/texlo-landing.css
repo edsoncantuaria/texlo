@@ -107,6 +107,8 @@ body.landing { background: var(--campo); }
 .selo-estado {
   --picote: #EAF4FA;
   display: inline-flex;
+  justify-self: start;
+  transform: rotate(-4deg);
   align-items: center;
   padding: 7px 15px;
   background: #0F7A40;
