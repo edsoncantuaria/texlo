@@ -45,7 +45,7 @@
     const fBox = document.getElementById('inbox-filtros');
     const atual = defs.find(([id]) => id === filtroStatus) || defs[0];
     fBox.innerHTML = `
-      <button type="button" class="filtro-combo-btn" id="filtro-combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Filtrar por status">${atual[1]}<span aria-hidden="true">▾</span></button>
+      <button type="button" class="filtro-combo-btn" id="filtro-combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Filtrar por status">${atual[1]}<span class="filtro-seta" aria-hidden="true">▾</span></button>
       <div class="filtro-combo-menu" role="listbox" aria-label="Filtrar por status" hidden>
         ${defs.map(([id, lbl]) => `<button type="button" role="option" aria-selected="${filtroStatus === id}" class="filtro-combo-opcao${filtroStatus === id ? ' active' : ''}" data-filtro="${id}">${lbl}</button>`).join('')}
       </div>`;

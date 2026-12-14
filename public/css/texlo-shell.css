@@ -348,6 +348,8 @@
   font-size: 13px;
   cursor: pointer;
 }
+.filtro-seta { display: inline-block; transition: transform 320ms cubic-bezier(.34, 1.56, .64, 1); }
+.filtro-combo-btn[aria-expanded="true"] .filtro-seta { transform: rotate(180deg); }
 .filtro-combo-menu {
   position: absolute;
   z-index: 30;
