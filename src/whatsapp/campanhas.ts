@@ -1,3 +1,5 @@
+import type { Chave } from '../i18n';
+
 export interface ContatoCandidato {
   id: string;
   nome: string;
@@ -33,24 +35,12 @@ export function validarAgendamentoCampanha(input: {
   templateStatus: string;
   destinatariosOptIn: number;
   agendadaPara: string;
-}): { ok: boolean; erro?: string } {
+}): { ok: boolean; erro?: Chave } {
   if (!input.nome.trim() || input.nome.trim().length < 3) {
-    return { ok: false, erro: 'Informe um nome de campanha com pelo menos 3 caracteres.' };
+    return { ok: false, erro: 'api.camp_nome' };
   }
-  if (input.templateStatus !== 'aprovado') {
-    return {
-      ok: false,
-      erro: 'Somente templates aprovados pela Meta podem ser usados em campanhas.',
-    };
-  }
-  if (input.destinatariosOptIn <= 0) {
-    return {
-      ok: false,
-      erro: 'A lista precisa ter pelo menos 1 contato com opt-in confirmado.',
-    };
-  }
-  if (!interpretarAgendamento(input.agendadaPara)) {
-    return { ok: false, erro: 'Informe a data e hora do disparo no formato dd/mm/aaaa hh:mm.' };
-  }
+  if (input.templateStatus !== 'aprovado') return { ok: false, erro: 'api.camp_tpl' };
+  if (input.destinatariosOptIn <= 0) return { ok: false, erro: 'api.camp_optin' };
+  if (!interpretarAgendamento(input.agendadaPara)) return { ok: false, erro: 'api.camp_data' };
   return { ok: true };
 }

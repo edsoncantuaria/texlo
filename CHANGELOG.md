@@ -1,5 +1,18 @@
 # Changelog
 
+## Não lançado — 2026-12-30
+
+### Mudou
+- Identidade de mesa clara de mensagens: fundo `#F5F6FA`, acento anil `#312E81`, Libre Baskerville, Source Sans 3 e IBM Plex Mono, raios 3 e 4px, ícones Tabler.
+- Navegação do console em barra superior, conta no avatar e barra inferior no celular.
+- Landing em uma coluna, faixa do ciclo da mensagem, três capacidades e fecho.
+- Interface em inglês por padrão, com pt-BR e es completos e seletor por bandeiras.
+- Carregamento, vazio e erro com ação útil nas áreas do console; falha de rede tratada.
+- Até 640px, as tabelas de métricas, campanhas e webhook viram cards com rótulo em cada campo.
+
+### Removido
+- `config/planos.json`, os blocos "Pontos de partida" e a prova interativa da landing.
+
 ## Não lançado — 2026-12-13
 
 ### Mudou

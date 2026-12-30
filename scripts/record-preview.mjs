@@ -49,17 +49,24 @@ async function main() {
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await entrar(page);
     const etapas = [
-      { url: '/', acao: async () => page.click('#btn-replay-tick') },
+      { url: '/', acao: async () => page.waitForTimeout(5000) },
       { url: '/inbox', acao: async () => page.click('#inbox-filtros [data-filtro="aguardando"]') },
-      { url: '/conversa/conv-1', acao: async () => page.click('.msg-tab[data-tipo="template"]') },
+      {
+        url: '/conversa/conv-1',
+        acao: async () =>
+          page
+            .getByRole('button', { name: 'Message type' })
+            .click()
+            .then(() => page.getByRole('option', { name: 'Template' }).click()),
+      },
       { url: '/templates', acao: async () => page.click('#tpl-filtros [data-tf="aprovado"]') },
       {
         url: '/metricas',
         acao: async () =>
           page
-            .getByRole('button', { name: 'Selecionar período' })
+            .getByRole('button', { name: 'Select period' })
             .click()
-            .then(() => page.getByRole('option', { name: 'Últimos 7 dias' }).click()),
+            .then(() => page.getByRole('option', { name: 'Last 7 days' }).click()),
       },
       { url: '/configuracoes', acao: async () => page.click('#btn-testar-wh') },
     ];

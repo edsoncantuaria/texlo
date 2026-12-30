@@ -3,21 +3,41 @@
   const V = window.Texlo;
   if (!V) return;
 
+  const t = V.t;
   let periodoAtual = '7d';
 
   async function carregar(periodo) {
     periodoAtual = periodo || '7d';
+    const chart = document.getElementById('met-chart');
+    V.estado(chart, { tipo: 'carregando' });
     const r = await V.api(`/api/metricas?periodo=${encodeURIComponent(periodoAtual)}`);
-    if (!r.ok) return;
+    if (!r.ok) {
+      document.getElementById('met-periodo').textContent = '';
+      V.erroArea(chart, r.erro, () => carregar(periodoAtual));
+      return;
+    }
     render(r.resumo, r.campanhas, r.atendentes);
   }
 
   function render(M, campanhas, atendentes) {
-    document.getElementById('met-periodo').textContent = `Período: ${M.periodoLabel}.`;
-    document.getElementById('met-total-resp').textContent = `Total: ${V.fmtNum(M.respondidas)}`;
+    document.getElementById('met-periodo').textContent = t('met.periodo', {
+      n: M.periodoId === '30d' ? 30 : 7,
+      ini: M.diario[0]?.dia ?? '',
+      fim: M.diario.at(-1)?.dia ?? '',
+    });
+    const totalEnviadas = atendentes.reduce((s, a) => s + a.respondidas, 0);
+    document.getElementById('met-total-resp').textContent = t('met.total', { n: V.fmtNum(totalEnviadas) });
 
     document.getElementById('met-kpis').innerHTML =
-      `<p class="muted" style="font-size:13px;margin:0">${V.fmtNum(M.enviadas)} enviadas · ${V.fmtNum(M.entregues)} entregues (${M.taxaEntrega}) · ${V.fmtNum(M.lidas)} lidas (${M.taxaLeitura}) · ${V.fmtNum(M.respondidas)} respondidas (${M.taxaResposta})</p>`;
+      `<p class="muted">${t('met.resumo', {
+        env: V.fmtNum(M.enviadas),
+        ent: V.fmtNum(M.entregues),
+        pent: V.fmtPct(M.entregues, M.enviadas),
+        lid: V.fmtNum(M.lidas),
+        plid: V.fmtPct(M.lidas, M.entregues),
+        res: V.fmtNum(M.respondidas),
+        pres: V.fmtPct(M.respondidas, M.lidas),
+      })}</p>`;
 
     const pctH = (v) => `${((v / M.yMax) * 100).toFixed(2)}%`;
     const cols = M.diario.length || 1;
@@ -31,7 +51,7 @@
               .map(
                 (
                   d,
-                ) => `<div class="bar-group" title="${d.dia}: ${V.fmtNum(d.entregues)} entregues, ${V.fmtNum(d.lidas)} lidas, ${V.fmtNum(d.respondidas)} respondidas">
+                ) => `<div class="bar-group" aria-label="${t('met.dia', { dia: d.dia, ent: V.fmtNum(d.entregues), lid: V.fmtNum(d.lidas), res: V.fmtNum(d.respondidas) })}">
               <div class="bar-cols">
                 <div class="bar-col bar-entregue" style="height:${pctH(d.entregues)}"></div>
                 <div class="bar-col bar-lida" style="height:${pctH(d.lidas)}"></div>
@@ -65,12 +85,16 @@
         <td><strong>${V.esc(a.nome)}</strong></td>
         <td class="mono muted" style="font-size:12px">${V.esc(a.tempoMedio)}</td>
         <td class="r num">${V.fmtNum(a.respondidas)}</td>
-        <td class="r num">${V.fmtPct(a.respondidas, M.respondidas)}</td>
+        <td class="r num">${V.fmtPct(a.respondidas, totalEnviadas)}</td>
       </tr>`,
       )
       .join('');
 
-    V.checkTableOverflow();
+    for (const id of ['met-camp-body', 'met-atend-body']) {
+      const corpo = document.getElementById(id);
+      if (!corpo.children.length) V.estado(corpo, { tipo: 'vazio', texto: t('met.vazio') });
+    }
+    V.ajustarTabelas();
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -79,7 +103,7 @@
     });
     document.getElementById('btn-export-csv')?.addEventListener('click', () => {
       location.href = `/api/metricas/export.csv?periodo=${encodeURIComponent(periodoAtual)}`;
-      V.toast('Download do CSV iniciado.');
+      V.toast(t('met.csv'));
     });
     carregar('7d');
   });

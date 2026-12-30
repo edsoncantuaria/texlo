@@ -1,33 +1,26 @@
-/* Texlo — tokens, contextos de cor e tipografia.
-   Dois contextos: o campo azul-petróleo (padrão) e a folha clara picotada.
-   Os componentes leem --texto, --linha e --acao-*, que mudam conforme o contexto. */
+/* Texlo — mesa clara de mensagens: tokens, tipografia e marca. */
 @import url('./fonts.css');
 
 :root {
-  /* Campo petróleo */
-  --campo: #0A4D73;
-  --campo-escuro: #083E5D;
-  /* Folha de protocolo */
-  --folha: #EAF4FA;
-  --folha-2: #D8E9F3;
-  --tinta: #0C2233;
-  --acento: #35A7E8;
-  --entregue: #35A7E8;
-  --lida: #25C26E;
-  --falha: #C0392B;
+  --fundo: #F5F6FA;
+  --superficie: #FFFFFF;
+  --superficie-sutil: #E8EAF3;
+  --tinta: #1B1D2A;
+  --tinta-2: #54586C;
+  --acento: #312E81;
+  --acento-forte: #252266;
+  --acento-suave: #E7E6F6;
+  --sobre-acento: #FFFFFF;
 
-  /* Contexto campo: texto claro sobre petróleo */
-  --texto: #EAF4FA;
-  --texto-2: #A9CBE0;
-  --linha: rgba(234, 244, 250, 0.22);
-  --linha-forte: #5E9CBC;
-  --realce: #7FC5EF;
-  --acao-bg: #35A7E8;
-  --acao-tx: #0C2233;
-  --perigo: #FFA69B;
+  --linha: #DADCE9;
+  --linha-forte: #B7BACD;
+  --falha: #B42318;
+  --falha-suave: #FCEDEB;
+  --aviso: #92500A;
 
-  --font-ui: 'Sora', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-titulo: 'Libre Baskerville', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   --s1: 4px;
   --s2: 8px;
@@ -39,70 +32,64 @@
   --s8: 48px;
   --s9: 64px;
   --r: 3px;
+  --r-painel: 4px;
   --ease: cubic-bezier(.2, .8, .2, 1);
-  --indice-w: 232px;
-  --topbar-h: 44px;
+  --topbar-h: 56px;
 }
-
-/* Contexto folha: superfícies claras de protocolo sobre o campo */
-.card, .kpi, .modal, .info-pop, .rr-popup, .folha, .flow-node, .onb-step, .faq-item, #toast,
-.conv-item.active, .nav-link.active, .mobile-nav a.active, .inbox-wrap, .inbox-chat-col {
-  --campo: #F4F9FC;
-  --campo-escuro: #E4EFF6;
-  --texto: #0C2233;
-  --texto-2: #5F6B7A;
-  --linha: #CFE3EF;
-  --linha-forte: #A8C4D8;
-  --realce: #0A4D73;
-  --acento: #0A4D73;
-  --acao-bg: #0A4D73;
-  --acao-tx: #FFFFFF;
-  --entregue: #1777B0;
-  --lida: #128A4A;
-  --perigo: #B42318;
-  color: var(--texto);
-}
-
-.folha { background: var(--folha); }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { font-size: 16px; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
 body {
   margin: 0;
   min-height: 100vh;
   font-family: var(--font-ui);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
-  color: var(--texto);
-  background: var(--campo);
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta);
+  background: var(--fundo);
 }
-::selection { background: #35A7E8; color: var(--tinta); }
-:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+::selection { background: var(--acento); color: var(--sobre-acento); }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 
-h1, h2, h3, h4 { margin: 0; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-titulo); font-weight: 700; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
-a { color: var(--realce); text-underline-offset: 3px; }
+a { color: var(--acento); text-underline-offset: 3px; }
 button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+svg { max-width: 100%; }
 
-.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
-.muted { color: var(--texto-2); }
+.mono { font-family: var(--font-mono); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.muted { color: var(--tinta-2); }
+.atalho { color: var(--acento); font-weight: 600; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 
-/* Marca: selo picotado + wordmark */
 .brand {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 8px;
-  color: var(--texto);
-  font-weight: 600;
-  font-size: 0.9375rem;
-  letter-spacing: -0.01em;
+  color: var(--tinta);
+  font-family: var(--font-titulo);
+  font-weight: 700;
+  font-size: 1.0625rem;
   text-decoration: none;
 }
-.brand-mark { width: 28px; height: 28px; display: block; flex-shrink: 0; }
+.brand-mark { width: 26px; height: 26px; display: block; flex-shrink: 0; }
 .brand-mark svg { width: 100%; height: 100%; display: block; }
 
-body { font-variant-numeric: tabular-nums; }
+.idiomas { display: inline-flex; flex-shrink: 0; gap: 2px; }
+.idiomas a {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: var(--r);
+}
+.idiomas a:hover { border-color: var(--linha-forte); }
+.idiomas a[aria-current='true'] { background: var(--superficie); border-color: var(--acento); }
+.idiomas img { display: block; width: 20px; height: 15px; }

@@ -76,15 +76,3 @@ export interface MetricaDiariaItem {
   lidas: number;
   respondidas: number;
 }
-
-export interface PlanoItem {
-  id: string;
-  nome: string;
-  precoLabel: string;
-  periodo: string;
-  destaque: boolean;
-  badge: string;
-  descricao: string;
-  cta: string;
-  href: string;
-}

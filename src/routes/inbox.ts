@@ -1,5 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
+import { tradutorDe } from '../i18n/request';
 import { registrarAuditoria } from '../auditoria';
 import { createId, resolveUsuario } from '../auth';
 import { createDb } from '../db/client';
@@ -22,15 +23,16 @@ function horaAgora(): string {
 inboxRoutes.get('/api/conversas', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
   const lista = await carregarConversasCompletas(db, user.id);
   return c.json({ ok: true, conversas: lista });
 });
 
 inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const convId = c.req.param('id');
   const conv = (
@@ -40,7 +42,7 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
       .where(and(eq(conversas.id, convId), eq(conversas.usuarioId, user.id)))
       .limit(1)
   )[0];
-  if (!conv) return c.json({ ok: false, erro: 'Conversa não encontrada.' }, 404);
+  if (!conv) return c.json({ ok: false, erro: t('api.conversa_404') }, 404);
 
   const body = (await c.req.json().catch(() => ({}))) as {
     tipo?: MensagemTipo;
@@ -55,7 +57,7 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
   if (tipo === 'nota') {
     const texto = (body.texto ?? '').trim();
     if (!texto || texto.length > 2000) {
-      return c.json({ ok: false, erro: 'A nota interna deve ter entre 1 e 2000 caracteres.' }, 400);
+      return c.json({ ok: false, erro: t('api.nota_tamanho') }, 400);
     }
     const id = createId('msg');
     await db.insert(mensagens).values({
@@ -78,7 +80,7 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
       {
         ok: false,
         code: 'TEXLO-MIDIA-NAO-SUPORTADA',
-        erro: 'O envio de mídia ainda não é suportado. Use texto, template, botões ou lista.',
+        erro: t('api.midia'),
       },
       422,
     );
@@ -86,7 +88,10 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
 
   const janelaVal = validarEnvioNaJanela(tipo, conv.janelaExpiraEm);
   if (!janelaVal.ok) {
-    return c.json({ ok: false, code: 'TEXLO-JANELA-24H', erro: janelaVal.erro }, 422);
+    return c.json(
+      { ok: false, code: 'TEXLO-JANELA-24H', erro: t(janelaVal.erro ?? 'api.janela') },
+      422,
+    );
   }
 
   let corpoFinal = (body.texto ?? '').trim();
@@ -104,23 +109,25 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
         .limit(1)
     )[0];
     if (!tpl || tpl.status !== 'aprovado') {
-      return c.json({ ok: false, erro: 'Selecione um template aprovado pela Meta.' }, 400);
+      return c.json({ ok: false, erro: t('api.tpl_escolha') }, 400);
     }
     const vars = body.variaveis ?? [];
     const preenchido = preencherVariaveisTemplate(tpl.corpo, vars);
-    if (!preenchido.ok) return c.json({ ok: false, erro: preenchido.erro }, 400);
+    if (!preenchido.ok) {
+      return c.json({ ok: false, erro: t('api.tpl_variaveis', { n: preenchido.total }) }, 400);
+    }
     corpoFinal = preenchido.texto;
     templateNome = tpl.nome;
     templateIdioma = tpl.idioma;
     variaveisEnvio = vars;
   } else if (!corpoFinal || corpoFinal.length > 4096) {
-    return c.json({ ok: false, erro: 'A mensagem deve ter entre 1 e 4096 caracteres.' }, 400);
+    return c.json({ ok: false, erro: t('api.mensagem_tamanho') }, 400);
   }
 
   if (tipo === 'botoes' || tipo === 'lista') {
     const opcoes = (body.botoes ?? []).map((o) => o.trim()).filter(Boolean);
     if (opcoes.length === 0) {
-      return c.json({ ok: false, erro: 'Informe ao menos uma opção para a mensagem.' }, 400);
+      return c.json({ ok: false, erro: t('api.opcoes') }, 400);
     }
     meta.botoes = opcoes.slice(0, tipo === 'botoes' ? 3 : 10);
   }
@@ -128,7 +135,7 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
   const contato = (
     await db.select().from(contatos).where(eq(contatos.id, conv.contatoId)).limit(1)
   )[0];
-  if (!contato) return c.json({ ok: false, erro: 'Contato não encontrado.' }, 404);
+  if (!contato) return c.json({ ok: false, erro: t('api.contato_404') }, 404);
 
   const provider = await obterProvider(c.env, db, user.id);
   const envio = await provider.enviar({
@@ -157,7 +164,15 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
     criadaEm: nowIso,
   });
   if (!envio.ok) {
-    return c.json({ ok: false, id: msgId, code: 'TEXLO-META-ENVIO', erro: envio.erro }, 502);
+    return c.json(
+      {
+        ok: false,
+        id: msgId,
+        code: 'TEXLO-META-ENVIO',
+        erro: t('api.meta_envio', { detalhe: envio.erro ?? '' }),
+      },
+      502,
+    );
   }
 
   if (conv.status === 'aguardando') {
@@ -174,19 +189,20 @@ inboxRoutes.post('/api/conversas/:id/mensagens', async (c) => {
 });
 
 inboxRoutes.patch('/api/contatos/:id/opt-in', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
   const body = (await c.req.json().catch(() => ({}))) as { optIn?: unknown };
   if (typeof body.optIn !== 'boolean') {
-    return c.json({ ok: false, erro: 'Informe optIn como verdadeiro ou falso.' }, 400);
+    return c.json({ ok: false, erro: t('api.optin_bool') }, 400);
   }
   const alterados = await db
     .update(contatos)
     .set({ optIn: body.optIn ? 1 : 0 })
     .where(and(eq(contatos.id, c.req.param('id')), eq(contatos.usuarioId, user.id)))
     .returning({ id: contatos.id });
-  if (!alterados[0]) return c.json({ ok: false, erro: 'Contato não encontrado.' }, 404);
+  if (!alterados[0]) return c.json({ ok: false, erro: t('api.contato_404') }, 404);
   await registrarAuditoria(
     db,
     user.id,
@@ -197,9 +213,10 @@ inboxRoutes.patch('/api/contatos/:id/opt-in', async (c) => {
 });
 
 inboxRoutes.patch('/api/contatos/:id/foto', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
   const body = (await c.req.json().catch(() => ({}))) as { fotoUrl?: unknown };
   const fotoUrl = typeof body.fotoUrl === 'string' ? body.fotoUrl.trim() : null;
   if (
@@ -209,21 +226,21 @@ inboxRoutes.patch('/api/contatos/:id/foto', async (c) => {
       !/^https:\/\//.test(fotoUrl) &&
       !/^data:image\/(png|jpeg|webp);base64,/.test(fotoUrl))
   ) {
-    return c.json({ ok: false, erro: 'Foto inválida.' }, 400);
+    return c.json({ ok: false, erro: t('api.foto_invalida') }, 400);
   }
   const alterados = await db
     .update(contatos)
     .set({ fotoUrl })
     .where(and(eq(contatos.id, c.req.param('id')), eq(contatos.usuarioId, user.id)))
     .returning({ id: contatos.id });
-  if (!alterados[0]) return c.json({ ok: false, erro: 'Contato não encontrado.' }, 404);
+  if (!alterados[0]) return c.json({ ok: false, erro: t('api.contato_404') }, 404);
   return c.json({ ok: true, fotoUrl });
 });
 
 inboxRoutes.patch('/api/conversas/:id', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
   const id = c.req.param('id');
   const body = (await c.req.json().catch(() => ({}))) as {
     status?: string;
@@ -244,13 +261,14 @@ inboxRoutes.patch('/api/conversas/:id', async (c) => {
 });
 
 inboxRoutes.post('/api/conversas/:id/notas', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
   const convId = c.req.param('id');
   const body = (await c.req.json().catch(() => ({}))) as { texto?: string };
   const texto = (body.texto ?? '').trim();
-  if (!texto) return c.json({ ok: false, erro: 'Digite o texto da nota.' }, 400);
+  if (!texto) return c.json({ ok: false, erro: t('api.nota_vazia') }, 400);
 
   const cv = (
     await db
@@ -259,9 +277,9 @@ inboxRoutes.post('/api/conversas/:id/notas', async (c) => {
       .where(and(eq(conversas.id, convId), eq(conversas.usuarioId, user.id)))
       .limit(1)
   )[0];
-  if (!cv) return c.json({ ok: false, erro: 'Conversa não encontrada.' }, 404);
+  if (!cv) return c.json({ ok: false, erro: t('api.conversa_404') }, 404);
   const ct = (await db.select().from(contatos).where(eq(contatos.id, cv.contatoId)).limit(1))[0];
-  if (!ct) return c.json({ ok: false, erro: 'Contato não encontrado.' }, 404);
+  if (!ct) return c.json({ ok: false, erro: t('api.contato_404') }, 404);
 
   const notas = JSON.parse(ct.notasJson) as string[];
   notas.push(texto);
@@ -273,9 +291,10 @@ inboxRoutes.post('/api/conversas/:id/notas', async (c) => {
 });
 
 inboxRoutes.delete('/api/conversas/:id/notas/:idx', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
   const convId = c.req.param('id');
   const idx = Number(c.req.param('idx'));
   const cv = (
@@ -285,9 +304,9 @@ inboxRoutes.delete('/api/conversas/:id/notas/:idx', async (c) => {
       .where(and(eq(conversas.id, convId), eq(conversas.usuarioId, user.id)))
       .limit(1)
   )[0];
-  if (!cv) return c.json({ ok: false, erro: 'Conversa não encontrada.' }, 404);
+  if (!cv) return c.json({ ok: false, erro: t('api.conversa_404') }, 404);
   const ct = (await db.select().from(contatos).where(eq(contatos.id, cv.contatoId)).limit(1))[0];
-  if (!ct) return c.json({ ok: false, erro: 'Contato não encontrado.' }, 404);
+  if (!ct) return c.json({ ok: false, erro: t('api.contato_404') }, 404);
 
   const notas = JSON.parse(ct.notasJson) as string[];
   if (idx >= 0 && idx < notas.length) notas.splice(idx, 1);

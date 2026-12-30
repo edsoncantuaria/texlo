@@ -2,22 +2,14 @@
   'use strict';
   const V = (window.Texlo = {});
 
-  V.icons = {
-    clock:
-      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.4"/></svg>',
-    check2:
-      '<svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6.5 4.8 9.8 11.2 2.2"/><path d="M7.2 8.2 9.2 9.8 15.8 2.2"/></svg>',
-    attach:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>',
-    template:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h5M8 17h3"/></svg>',
-    note:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>',
-    cross:
-      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg>',
-    send:
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
-  };
+  const dados = JSON.parse(document.getElementById('i18n').textContent);
+  V.locale = dados.locale;
+  V.t = (chave, params = {}) =>
+    (dados.dic[chave] ?? chave).replace(/\{(\w+)\}/g, (todo, nome) => String(params[nome] ?? todo));
+
+  /* Ícones Tabler outline entregues pelo servidor junto com o dicionário. */
+  V.icon = (nome) =>
+    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dados.icons[nome]}</svg>`;
 
   V.esc = (s) =>
     String(s ?? '')
@@ -26,36 +18,71 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
 
-  V.fmtNum = (n) => Number(n || 0).toLocaleString('pt-BR');
-  V.fmtPct = (num, den) => (!den ? '0,0%' : `${((num / den) * 100).toFixed(1).replace('.', ',')}%`);
+  V.fmtNum = (n) => Number(n || 0).toLocaleString(V.locale);
+  V.fmtPct = (num, den) =>
+    (den ? num / den : 0).toLocaleString(V.locale, {
+      style: 'percent',
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
 
-  const ROTULOS_TICK = { enviada: 'Enviada', entregue: 'Entregue', lida: 'Lida' };
-  const TRACO_TICK = '<path class="t1" d="M1.5 6.5 4.8 9.8 11.2 2.2"/><path class="t2" d="M7.2 8.2 9.2 9.8 15.8 2.2"/>';
-  const TRACO_FALHA = '<path class="t1" d="M5 2.5 13 9.5M13 2.5 5 9.5"/>';
+  const ICONE_TICK = { enviada: 'check', entregue: 'checks', lida: 'checks', falha: 'x' };
 
-  /* Estado sempre com ícone + rótulo; falha vira carimbo. */
+  /* Estado sempre com ícone + rótulo (espelha ticksHtml no servidor). */
   V.ticksHtml = (estado = 'lida', animando = false) => {
-    const falha = estado === 'falha' || estado === 'erro';
-    const rotulo = falha ? 'Falha' : ROTULOS_TICK[estado] || ROTULOS_TICK.lida;
-    return `<span class="ticks${animando ? ' animando' : ''}${falha ? ' carimba' : ''}" data-estado="${V.esc(estado)}"><svg viewBox="0 0 18 12" aria-hidden="true">${falha ? TRACO_FALHA : TRACO_TICK}</svg><span class="ticks-rotulo">${rotulo}</span></span>`;
+    const nome = estado === 'erro' ? 'falha' : ICONE_TICK[estado] ? estado : 'lida';
+    return `<span class="ticks${animando ? ' animando' : ''}" data-estado="${nome}">${V.icon(ICONE_TICK[nome])}<span class="ticks-rotulo">${V.t(`tick.${nome}`)}</span></span>`;
+  };
+
+  const CHIPS = {
+    aberta: '',
+    aguardando: 'relogio',
+    resolvida: 'checks',
+    aprovado: 'check',
+    pendente: 'relogio',
+    rejeitado: 'x',
+    concluida: 'checks',
+    agendada: 'relogio',
+    enviando: 'enviar',
+    rascunho: 'nota',
+    cancelada: 'x',
   };
 
   V.chipStatus = (status, customText) => {
-    const map = {
-      aberta: { cls: 'chip-aberta', txt: 'Aberta', ic: '' },
-      aguardando: { cls: 'chip-aguardando', txt: 'Aguardando', ic: V.icons.clock },
-      resolvida: { cls: 'chip-resolvida', txt: 'Resolvida', ic: V.icons.check2 },
-      aprovado: { cls: 'chip-aprovado', txt: 'Aprovado', ic: V.icons.check2 },
-      pendente: { cls: 'chip-pendente', txt: 'Pendente', ic: V.icons.clock },
-      rejeitado: { cls: 'chip-rejeitado', txt: 'Rejeitado', ic: V.icons.cross },
-      concluida: { cls: 'chip-concluida', txt: 'Concluída', ic: V.icons.check2 },
-      agendada: { cls: 'chip-agendada', txt: 'Agendada', ic: V.icons.clock },
-      enviando: { cls: 'chip-aberta', txt: 'Enviando', ic: V.icons.send },
-      rascunho: { cls: 'chip-rascunho', txt: 'Rascunho', ic: V.icons.note },
-      cancelada: { cls: 'chip-cancelada', txt: 'Cancelada', ic: V.icons.cross },
-    };
-    const item = map[status] || { cls: 'chip-neutro', txt: status, ic: '' };
-    return `<span class="chip ${item.cls}">${item.ic}<span>${V.esc(customText || item.txt)}</span></span>`;
+    const conhecido = status in CHIPS;
+    const icone = CHIPS[status] ? V.icon(CHIPS[status]) : '';
+    const texto = customText || (conhecido ? V.t(`chip.${status}`) : status);
+    return `<span class="chip chip-${conhecido ? status : 'neutro'}">${icone}<span>${V.esc(texto)}</span></span>`;
+  };
+
+  /* Carregando, vazio e erro de uma área, sempre com uma ação útil quando houver. */
+  V.estado = (el, { tipo, texto, acao }) => {
+    if (!el) return;
+    const conteudo =
+      tipo === 'carregando'
+        ? `<div class="estado" role="status"><span class="sr-only">${V.t('comum.carregando')}</span><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`
+        : `<div class="estado" role="${tipo === 'erro' ? 'alert' : 'status'}"><p>${V.esc(texto)}</p>${
+            acao
+              ? acao.href
+                ? `<a class="btn btn-sm" href="${acao.href}">${V.esc(acao.rotulo)}</a>`
+                : `<button type="button" class="btn btn-sm" data-estado-acao>${V.esc(acao.rotulo)}</button>`
+              : ''
+          }</div>`;
+    el.innerHTML = el.tagName === 'TBODY' ? `<tr><td colspan="9">${conteudo}</td></tr>` : conteudo;
+    if (acao?.onClick) el.querySelector('[data-estado-acao]')?.addEventListener('click', acao.onClick);
+  };
+
+  V.erroArea = (el, texto, tentar) =>
+    V.estado(el, {
+      tipo: 'erro',
+      texto: texto || V.t('erro.carregar'),
+      acao: { rotulo: V.t('comum.tentar'), onClick: tentar },
+    });
+
+  V.painel = (el, aberto) => {
+    el.classList.toggle('aberto', aberto);
+    el.setAttribute('aria-hidden', String(!aberto));
+    el.inert = !aberto;
   };
 
   V.fmtTemplate = (texto) =>
@@ -74,6 +101,7 @@
       el = document.createElement('div');
       el.id = 'toast';
       el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
       document.body.appendChild(el);
     }
     el.textContent = msg;
@@ -96,11 +124,16 @@
   };
 
   V.api = async (url, opts = {}) => {
-    const res = await fetch(url, {
-      headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
-      ...opts,
-    });
-    const data = await res.json().catch(() => ({ ok: false, erro: 'Resposta inválida.' }));
+    let res;
+    try {
+      res = await fetch(url, {
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts,
+      });
+    } catch {
+      return { status: 0, ok: false, erro: V.t('erro.rede') };
+    }
+    const data = await res.json().catch(() => ({ ok: false, erro: V.t('erro.resposta') }));
     return { status: res.status, ...data };
   };
 
@@ -120,8 +153,18 @@
     if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
   };
 
-  V.checkTableOverflow = () => {
+  // Cada célula leva o nome da coluna: no celular a linha vira card e o thead some.
+  function rotularCelulas(wrap) {
+    const rotulos = [...wrap.querySelectorAll('thead th')].map((th) => th.textContent);
+    wrap.querySelectorAll('tbody tr').forEach((tr) => {
+      if (tr.cells.length !== rotulos.length) return; // linha de estado (colspan)
+      [...tr.cells].forEach((td, i) => (td.dataset.label = rotulos[i]));
+    });
+  }
+
+  V.ajustarTabelas = () => {
     document.querySelectorAll('.table-wrap').forEach((wrap) => {
+      rotularCelulas(wrap);
       const ov = wrap.scrollWidth > wrap.clientWidth + 1;
       const end = wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 2;
       wrap.classList.toggle('has-overflow', ov && !end);
@@ -157,20 +200,6 @@
         el.classList.toggle('urgente', prox <= 270);
       });
     }, 60000);
-  };
-
-  V.initReveal = () => {
-    const els = document.querySelectorAll('[data-rev]');
-    if (!els.length) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      els.forEach((el) => el.classList.add('in'));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((en) => en.target.classList.toggle('in', en.isIntersecting)),
-      { threshold: 0.1 },
-    );
-    els.forEach((el) => io.observe(el));
   };
 
   function fecharPopovers() {
@@ -218,12 +247,12 @@
       });
     }
     requestAnimationFrame(() => {
-      V.checkTableOverflow();
+      V.ajustarTabelas();
       V.initJanelaDiscreta();
     });
   });
 
-  window.addEventListener('resize', () => V.checkTableOverflow(), { passive: true });
+  window.addEventListener('resize', () => V.ajustarTabelas(), { passive: true });
 
   /* Controles proprios: seletor, calendario, numero com passo e foto.
      O campo nativo fica oculto como fonte do valor (formulario e eventos
@@ -275,7 +304,7 @@
       caixa.className = 'seletor-caixa';
       caixa.setAttribute('role', 'listbox');
       if (rotulo) caixa.setAttribute('aria-label', rotulo);
-      caixa.innerHTML = [...sel.options].map((o, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${i === sel.selectedIndex}" class="seletor-opcao${i === ativo ? ' ativa' : ''}"><span>${V.esc(o.textContent)}</span>${i === sel.selectedIndex ? '<span aria-hidden="true">✓</span>' : ''}</button>`).join('');
+      caixa.innerHTML = [...sel.options].map((o, i) => `<button type="button" role="option" data-i="${i}" aria-selected="${i === sel.selectedIndex}" class="seletor-opcao${i === ativo ? ' ativa' : ''}"><span>${V.esc(o.textContent)}</span>${i === sel.selectedIndex ? V.icon('check') : ''}</button>`).join('');
       caixa.addEventListener('click', (ev) => { const b = ev.target.closest('[data-i]'); if (b) escolher(Number(b.dataset.i)); });
       caixa.addEventListener('mousemove', (ev) => { const b = ev.target.closest('[data-i]'); if (b) { ativo = Number(b.dataset.i); caixa.querySelectorAll('.seletor-opcao').forEach((x, j) => x.classList.toggle('ativa', j === ativo)); } });
       abrirCaixa(botao, caixa);
@@ -319,7 +348,7 @@
     const fmt = () => {
       if (!inp.value) return '—';
       const [a, m, d] = inp.value.split('-').map(Number);
-      return new Intl.DateTimeFormat(document.documentElement.lang || 'pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(a, m - 1, d)));
+      return new Intl.DateTimeFormat(V.locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(a, m - 1, d)));
     };
     const sincronizar = () => { botao.querySelector('.seletor-valor').textContent = fmt(); };
     inp._sincronizar = sincronizar;
@@ -338,7 +367,7 @@
         const primeiro = new Date(Date.UTC(ano, mes, 1));
         const dias = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
         const inicio = (primeiro.getUTCDay() + 6) % 7;
-        const nomeMes = new Intl.DateTimeFormat(document.documentElement.lang || 'pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(primeiro);
+        const nomeMes = new Intl.DateTimeFormat(V.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(primeiro);
         let celulas = '';
         for (let i = 0; i < inicio; i++) celulas += '<span></span>';
         for (let d = 1; d <= dias; d++) {
@@ -346,7 +375,7 @@
           const fora = (inp.min && iso < inp.min) || (inp.max && iso > inp.max);
           celulas += `<button type="button" data-dia="${iso}" ${fora ? 'disabled' : ''} class="${iso === inp.value ? 'escolhido' : ''}" aria-pressed="${iso === inp.value}">${d}</button>`;
         }
-        caixa.innerHTML = `<div class="cal-cab"><button type="button" data-nav="-1" aria-label="Mês anterior">‹</button><strong>${V.esc(nomeMes)}</strong><button type="button" data-nav="1" aria-label="Próximo mês">›</button></div><div class="cal-grade">${celulas}</div>`;
+        caixa.innerHTML = `<div class="cal-cab"><button type="button" data-nav="-1" aria-label="${V.t('comum.mes_anterior')}">‹</button><strong>${V.esc(nomeMes)}</strong><button type="button" data-nav="1" aria-label="${V.t('comum.mes_proximo')}">›</button></div><div class="cal-grade">${celulas}</div>`;
       };
       pintar();
       caixa.addEventListener('click', (ev) => {
@@ -391,7 +420,7 @@
       if (rotulo) caixa.setAttribute('aria-label', rotulo);
       const horas = [];
       for (let h = 0; h < 24; h++) for (const m of [0, 30]) horas.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
-      caixa.innerHTML = horas.map((h) => `<button type="button" role="option" data-hora="${h}" aria-selected="${h === inp.value}" class="seletor-opcao${h === inp.value ? ' ativa' : ''}"><span>${h}</span>${h === inp.value ? '<span aria-hidden="true">✓</span>' : ''}</button>`).join('');
+      caixa.innerHTML = horas.map((h) => `<button type="button" role="option" data-hora="${h}" aria-selected="${h === inp.value}" class="seletor-opcao${h === inp.value ? ' ativa' : ''}"><span>${h}</span>${h === inp.value ? V.icon('check') : ''}</button>`).join('');
       caixa.addEventListener('click', (e2) => {
         const b = e2.target.closest('[data-hora]');
         if (b) { inp.value = b.dataset.hora; sincronizar(); disparar(inp); fecharCaixa(); botao.focus(); }
@@ -413,9 +442,9 @@
     wrap.className = 'numero';
     inp.before(wrap);
     const menos = document.createElement('button');
-    menos.type = 'button'; menos.textContent = '−'; menos.setAttribute('aria-label', 'Diminuir');
+    menos.type = 'button'; menos.textContent = '−'; menos.setAttribute('aria-label', V.t('comum.diminuir'));
     const mais = document.createElement('button');
-    mais.type = 'button'; mais.textContent = '+'; mais.setAttribute('aria-label', 'Aumentar');
+    mais.type = 'button'; mais.textContent = '+'; mais.setAttribute('aria-label', V.t('comum.aumentar'));
     wrap.append(menos, inp, mais);
     const ajustar = (delta) => {
       const atual = Number(String(inp.value).replace(',', '.')) || 0;
@@ -436,7 +465,7 @@
     const ajuda = caixaFoto.querySelector('[data-foto-ajuda]');
     if (!arquivo || !oculto || !botao) return;
     const pintar = () => {
-      if (previa) previa.innerHTML = oculto.value ? `<img src="${oculto.value}" alt="">` : '<span aria-hidden="true">◐</span>';
+      if (previa) previa.innerHTML = oculto.value ? `<img src="${oculto.value}" alt="">` : '<span aria-hidden="true">—</span>';
       if (remover) remover.hidden = !oculto.value;
       botao.textContent = oculto.value ? botao.dataset.trocar || botao.textContent : botao.dataset.adicionar || botao.textContent;
     };
@@ -482,31 +511,6 @@
     inp.addEventListener('blur', () => setTimeout(() => { if (caixaAberta && caixaAberta.botao === inp) fecharCaixa(); }, 120));
   }
 
-  function melhorarDetalhes(det) {
-    det.dataset.controle = '1';
-    const resumo = det.querySelector('summary');
-    if (!resumo) return;
-    const botao = document.createElement('button');
-    botao.type = 'button';
-    botao.className = 'pergunta-botao';
-    const titulo = resumo.cloneNode(true);
-    titulo.querySelectorAll('*').forEach((el) => { if (/^[+\u2212-]$/.test(el.textContent.trim())) el.remove(); });
-    botao.innerHTML = `<span>${titulo.innerHTML.trim().replace(/\s*[+\u2212-]$/, '')}</span><span class="pergunta-sinal" aria-hidden="true">${det.open ? '−' : '+'}</span>`;
-    const corpo = [...det.children].filter((c) => c !== resumo);
-    const caixa = document.createElement('div');
-    caixa.className = det.className;
-    caixa.append(botao, ...corpo);
-    const pintar = () => {
-      const aberta = botao.getAttribute('aria-expanded') === 'true';
-      corpo.forEach((c) => { c.hidden = !aberta; });
-      botao.querySelector('.pergunta-sinal').textContent = aberta ? '−' : '+';
-    };
-    botao.setAttribute('aria-expanded', det.open ? 'true' : 'false');
-    botao.addEventListener('click', () => { botao.setAttribute('aria-expanded', botao.getAttribute('aria-expanded') === 'true' ? 'false' : 'true'); pintar(); });
-    det.replaceWith(caixa);
-    pintar();
-  }
-
   function melhorarControles(raiz) {
     (raiz || document).querySelectorAll('select:not([data-controle])').forEach(melhorarSeletor);
     (raiz || document).querySelectorAll('input[type="date"]:not([data-controle])').forEach(melhorarData);
@@ -514,7 +518,6 @@
     (raiz || document).querySelectorAll('input[type="number"]:not([data-controle])').forEach(melhorarNumero);
     (raiz || document).querySelectorAll('[data-foto]:not([data-controle])').forEach(melhorarFoto);
     (raiz || document).querySelectorAll('input[list]:not([data-controle])').forEach(melhorarSugestoes);
-    (raiz || document).querySelectorAll('details:not([data-controle])').forEach(melhorarDetalhes);
     (raiz || document).querySelectorAll('[title]').forEach((el) => {
       if (!el.getAttribute('aria-label') && !el.textContent.trim()) el.setAttribute('aria-label', el.getAttribute('title'));
       el.removeAttribute('title');

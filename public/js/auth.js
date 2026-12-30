@@ -25,7 +25,7 @@
       const senha = document.getElementById('login-senha').value;
       const r = await V.api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, senha }) });
       if (!r.ok) {
-        mostrarErro(r.erro || 'E-mail ou senha incorretos.');
+        mostrarErro(r.erro);
         return;
       }
       location.href = '/inbox';
@@ -44,7 +44,7 @@
         body: JSON.stringify({ nome, empresa, email, senha }),
       });
       if (!r.ok) {
-        mostrarErro(r.erro || 'Não foi possível criar a conta.');
+        mostrarErro(r.erro);
         return;
       }
       location.href = '/conectar';
@@ -57,7 +57,7 @@
       const email = document.getElementById('rec-email').value.trim();
       const r = await V.api('/api/auth/recuperar', { method: 'POST', body: JSON.stringify({ email }) });
       if (!r.ok) {
-        mostrarErro(r.erro || 'Erro ao solicitar redefinição.');
+        mostrarErro(r.erro);
         return;
       }
       mostrarOk(r.mensagem);
@@ -73,10 +73,10 @@
         body: JSON.stringify({ token, novaSenha }),
       });
       if (!r.ok) {
-        mostrarErro(r.erro || 'Token inválido ou expirado.');
+        mostrarErro(r.erro);
         return;
       }
-      mostrarOk('Senha redefinida com sucesso! Redirecionando para o login...');
+      mostrarOk(V.t('auth.redefinida'));
       setTimeout(() => {
         location.href = '/entrar';
       }, 1200);

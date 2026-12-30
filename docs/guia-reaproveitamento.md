@@ -12,10 +12,10 @@ O **Texlo** foi desenhado como camada reutilizável da WhatsApp Cloud API para o
    - `templates.ts`, `campanhas.ts`, `automacoes.ts`: regras puras sem dependência de framework.
 2. **Schema D1 (`src/db/schema.ts` e `schema.sql`):**
    - Tabelas normalizadas de contatos, conversas, mensagens, templates, campanhas, automações e `webhook_events`.
-3. **Blocos da landing (`config/planos.json`):**
-   - Edite o JSON para ajustar nomes, descrições e links sem alterar código.
+3. **Textos e idiomas (`src/i18n/`):**
+   - Um JSON por idioma; o `tsc` acusa chave faltando em relação ao inglês.
 4. **Identidade (`public/css/texlo-*.css` e `src/views/layout.ts`):**
-   - Cores em `texlo-base.css`; marca, índice e barra inferior em `layout.ts`.
+   - Cores em `texlo-base.css`; marca em `documento.ts`, navegação em `layout.ts`.
 
 ## Passos para subir um novo projeto a partir do Texlo
 

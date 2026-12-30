@@ -1,5 +1,6 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
+import { tradutorDe } from '../i18n/request';
 import { createId, resolveUsuario } from '../auth';
 import { createDb } from '../db/client';
 import { templates } from '../db/schema';
@@ -20,7 +21,7 @@ function dataHojeLabel(): string {
 templateRoutes.get('/api/templates', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const lista = await db
     .select()
@@ -45,9 +46,10 @@ templateRoutes.get('/api/templates', async (c) => {
 });
 
 templateRoutes.post('/api/templates', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const body = (await c.req.json().catch(() => ({}))) as {
     nome?: string;
@@ -61,7 +63,8 @@ templateRoutes.post('/api/templates', async (c) => {
   const corpo = (body.corpo ?? '').trim();
 
   const val = validarTemplate({ nome, categoria, corpo });
-  if (!val.ok) return c.json({ ok: false, campo: val.campo, erro: val.erro }, 400);
+  if (!val.ok)
+    return c.json({ ok: false, campo: val.campo, erro: t(val.erro ?? 'api.tpl_corpo') }, 400);
 
   const dup = await db
     .select()
@@ -69,7 +72,7 @@ templateRoutes.post('/api/templates', async (c) => {
     .where(and(eq(templates.usuarioId, user.id), eq(templates.nome, nome)))
     .limit(1);
   if (dup[0]) {
-    return c.json({ ok: false, campo: 'nome', erro: 'Já existe um template com este nome.' }, 409);
+    return c.json({ ok: false, campo: 'nome', erro: t('api.tpl_duplicado') }, 409);
   }
 
   const exemplos = body.exemplos ?? [];
@@ -78,7 +81,7 @@ templateRoutes.post('/api/templates', async (c) => {
       {
         ok: false,
         campo: 'corpo',
-        erro: 'Informe um exemplo para cada variável {{n}}; a Meta exige.',
+        erro: t('api.tpl_exemplo'),
       },
       400,
     );
@@ -99,7 +102,9 @@ templateRoutes.post('/api/templates', async (c) => {
       {
         ok: false,
         code: 'TEXLO-META-TEMPLATE',
-        erro: `A Meta recusou o template: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
+        erro: t('api.tpl_recusado', {
+          detalhe: err instanceof Error ? err.message : t('api.desconhecido'),
+        }),
       },
       502,
     );
@@ -125,9 +130,10 @@ templateRoutes.post('/api/templates', async (c) => {
 });
 
 templateRoutes.post('/api/templates/:id/reenviar', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const id = c.req.param('id');
   const rows = await db
@@ -136,13 +142,13 @@ templateRoutes.post('/api/templates/:id/reenviar', async (c) => {
     .where(and(eq(templates.id, id), eq(templates.usuarioId, user.id)))
     .limit(1);
   const tpl = rows[0];
-  if (!tpl) return c.json({ ok: false, erro: 'Template não encontrado.' }, 404);
+  if (!tpl) return c.json({ ok: false, erro: t('api.template_404') }, 404);
 
   const body = (await c.req.json().catch(() => ({}))) as { corpo?: string };
   const novoCorpo = (body.corpo ?? '').trim() || tpl.corpo;
 
   const val = validarTemplate({ nome: tpl.nome, categoria: tpl.categoria, corpo: novoCorpo });
-  if (!val.ok) return c.json({ ok: false, erro: val.erro }, 400);
+  if (!val.ok) return c.json({ ok: false, erro: t(val.erro ?? 'api.tpl_corpo') }, 400);
 
   const provider = await obterProvider(c.env, db, user.id);
   let status: 'aprovado' | 'pendente' | 'rejeitado';
@@ -160,7 +166,9 @@ templateRoutes.post('/api/templates/:id/reenviar', async (c) => {
       {
         ok: false,
         code: 'TEXLO-META-TEMPLATE',
-        erro: `A Meta recusou o reenvio: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
+        erro: t('api.tpl_reenvio', {
+          detalhe: err instanceof Error ? err.message : t('api.desconhecido'),
+        }),
       },
       502,
     );
@@ -176,9 +184,10 @@ templateRoutes.post('/api/templates/:id/reenviar', async (c) => {
 });
 
 templateRoutes.post('/api/templates/sincronizar', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const provider = await obterProvider(c.env, db, user.id);
   let remotos;
@@ -189,7 +198,9 @@ templateRoutes.post('/api/templates/sincronizar', async (c) => {
       {
         ok: false,
         code: 'TEXLO-META-TEMPLATE',
-        erro: `Não foi possível consultar a Meta: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
+        erro: t('api.tpl_consulta', {
+          detalhe: err instanceof Error ? err.message : t('api.desconhecido'),
+        }),
       },
       502,
     );
@@ -220,6 +231,6 @@ templateRoutes.post('/api/templates/sincronizar', async (c) => {
     ok: true,
     total: locais.length,
     divergencias,
-    mensagem: `Templates sincronizados com a Meta Cloud API (${divergencias} atualizados).`,
+    mensagem: t('tpl.sincronizados', { n: divergencias }),
   });
 });

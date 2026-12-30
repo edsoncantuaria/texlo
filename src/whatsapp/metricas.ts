@@ -2,7 +2,6 @@ import type { MetricaDiariaItem } from '../types';
 
 export interface ResumoMetricas {
   periodoId: '7d' | '30d';
-  periodoLabel: string;
   enviadas: number;
   entregues: number;
   lidas: number;
@@ -39,9 +38,6 @@ export function agregarMetricas(
   serie: MetricaDiariaItem[],
   periodo: '7d' | '30d' = '7d',
 ): ResumoMetricas {
-  const dias = periodo === '7d' ? 7 : 30;
-  const periodoLabel = `Últimos ${dias} dias (${serie[0]?.dia ?? ''} a ${serie.at(-1)?.dia ?? ''})`;
-
   const enviadas = serie.reduce((s, d) => s + d.enviadas, 0);
   const entregues = serie.reduce((s, d) => s + d.entregues, 0);
   const lidas = serie.reduce((s, d) => s + d.lidas, 0);
@@ -50,7 +46,6 @@ export function agregarMetricas(
 
   return {
     periodoId: periodo,
-    periodoLabel,
     enviadas,
     entregues,
     lidas,
@@ -82,7 +77,7 @@ export interface MensagemParaPrevia {
 /**
  * Regra de ticks:
  * - Prévia deriva da ÚLTIMA mensagem real (ignorando notas internas).
- * - Ticks e prefixo "Você:" aparecem SOMENTE quando a última mensagem é da equipe (direcao === 'saida').
+ * - Ticks e prefixo de "mensagem própria" aparecem SOMENTE quando a última mensagem é da equipe (direcao === 'saida').
  */
 export function derivarPreviaConversa(lista: MensagemParaPrevia[]): {
   texto: string;
@@ -102,5 +97,5 @@ export function derivarPreviaConversa(lista: MensagemParaPrevia[]): {
       };
     }
   }
-  return { texto: 'Sem mensagens', hora: '', daEquipe: false, estadoTick: null };
+  return { texto: '', hora: '', daEquipe: false, estadoTick: null };
 }

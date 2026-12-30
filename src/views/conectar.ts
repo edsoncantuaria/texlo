@@ -1,61 +1,52 @@
-import type { ConfiguracaoMeta, UsuarioContext } from '../types';
-import { renderAppShell } from './layout';
+import { renderAppShell, type ContextoShell } from './layout';
 
-export function renderConectarPage(opts: {
-  usuario: UsuarioContext;
-  config: ConfiguracaoMeta;
-  abertasCount: number;
-}): string {
+export function renderConectarPage(ctx: ContextoShell): string {
+  const { t } = ctx;
   const bodyHtml = `<main class="page-body">
     <div class="page-head">
       <div>
-        <h1>Conectar número WhatsApp Business</h1>
-        <p class="page-sub">Quatro passos objetivos para ligar seu número na WhatsApp Cloud API da Meta.</p>
+        <h1>${t('onb.titulo')}</h1>
+        <p class="page-sub">${t('onb.sub')}</p>
       </div>
       <div class="page-actions">
         <span class="info-wrap">
-          <button type="button" class="info-btn" aria-label="Sobre o onboarding" aria-expanded="false">i</button>
+          <button type="button" class="info-btn" aria-label="${t('onb.sobre')}" aria-expanded="false">i</button>
           <div class="info-pop">
-            <strong>Credenciais por ambiente</strong>
-            App ID, segredo do app, token, ID do número e token de verificação do webhook ficam em variáveis de ambiente do Worker, nunca no banco. Cada passo mostra o que falta.
-            <button type="button" class="btn btn-sm info-pop-close">Entendi</button>
+            <strong>${t('onb.ambiente')}</strong>
+            ${t('onb.ambiente_texto')}
+            <button type="button" class="btn btn-sm info-pop-close">${t('comum.entendi')}</button>
           </div>
         </span>
-        <a class="btn" href="/inbox">Ir para o inbox</a>
+        <a class="btn" href="/inbox">${t('onb.ir_inbox')}</a>
       </div>
     </div>
 
-    <section class="onb-steps" id="onb-steps" aria-label="Passos da conexão"></section>
+    <section class="onb-steps" id="onb-steps" aria-label="${t('onb.passos')}"></section>
 
     <section class="grid-2">
-      <div class="card" id="onb-painel" style="display:flex;flex-direction:column"></div>
+      <div class="card pilha" id="onb-painel"></div>
 
-      <div class="card" style="display:flex;flex-direction:column">
-        <div class="card-head">
-          <h2 class="card-title">Teste de envio</h2>
-        </div>
-        <p class="muted" style="margin-bottom:16px">Envie uma mensagem de verificação para um número seu, com DDI e DDD.</p>
-        <div class="field" style="margin-bottom:12px">
-          <label for="onb-dest">Número de destino</label>
+      <div class="card pilha">
+        <h2 class="card-title">${t('onb.teste')}</h2>
+        <p class="muted">${t('onb.teste_texto')}</p>
+        <div class="field">
+          <label for="onb-dest">${t('onb.destino')}</label>
           <input id="onb-dest" type="tel" class="mono" autocomplete="off" placeholder="+55 11 98765-4321">
         </div>
-        <div class="field" style="margin-bottom:12px">
-          <label for="onb-msg">Mensagem de teste</label>
-          <input id="onb-msg" type="text" value="Olá! Conexão Texlo verificada com sucesso.">
+        <div class="field">
+          <label for="onb-msg">${t('onb.mensagem')}</label>
+          <input id="onb-msg" type="text" value="${t('onb.mensagem_padrao')}">
         </div>
-        <button type="button" class="btn btn-primary" id="btn-testar-envio" style="align-self:flex-start">Enviar mensagem de teste</button>
-        <div id="onb-preview" style="margin-top:18px;padding:14px;border-radius:12px;background:var(--folha-2);border:1px solid var(--linha);min-height:92px;display:flex;flex-direction:column;justify-content:center;gap:8px"></div>
+        <button type="button" class="btn btn-primary" id="btn-testar-envio">${t('onb.enviar')}</button>
+        <div id="onb-preview" class="previa" aria-live="polite"></div>
       </div>
     </section>
   </main>`;
 
-  return renderAppShell({
-    titulo: 'Conectar número',
+  return renderAppShell(ctx, {
+    titulo: t('nav.conectar'),
     paginaAtiva: 'conectar',
-    usuario: opts.usuario,
-    config: opts.config,
-    abertasCount: opts.abertasCount,
     bodyHtml,
-    scriptSrc: '/js/conectar.js',
+    scripts: ['/js/conectar.js'],
   });
 }

@@ -1,20 +1,20 @@
-import type { ConfiguracaoMeta, UsuarioContext } from '../types';
-import { renderAppShell } from './layout';
+import { CATEGORIAS_TEMPLATE } from '../whatsapp/templates';
+import { renderAppShell, type ContextoShell } from './layout';
 
-export function renderTemplatesPage(opts: {
-  usuario: UsuarioContext;
-  config: ConfiguracaoMeta;
-  abertasCount: number;
-}): string {
+export function renderTemplatesPage(ctx: ContextoShell): string {
+  const { t } = ctx;
+  const categorias = CATEGORIAS_TEMPLATE.map(
+    (c) => `<option value="${c}">${t(`categoria.${c}`)}</option>`,
+  ).join('');
   const bodyHtml = `<main class="page-body">
     <div class="page-head">
       <div>
-        <h1>Templates da Meta</h1>
-        <p class="page-sub">Modelos aprovados para iniciar conversas fora da janela de 24 horas ou disparar campanhas.</p>
+        <h1>${t('tpl.titulo')}</h1>
+        <p class="page-sub">${t('tpl.sub')}</p>
       </div>
       <div class="page-actions">
-        <button type="button" class="btn" id="btn-sync-meta">Sincronizar com a Meta</button>
-        <button type="button" class="btn btn-primary" id="btn-novo-tpl">Novo template</button>
+        <button type="button" class="btn" id="btn-sync-meta">${t('tpl.sincronizar')}</button>
+        <button type="button" class="btn btn-primary" id="btn-novo-tpl">${t('tpl.novo')}</button>
       </div>
     </div>
 
@@ -23,55 +23,46 @@ export function renderTemplatesPage(opts: {
   </main>
 
   <div class="modal-scrim" id="modal-tpl" role="dialog" aria-modal="true" aria-labelledby="modal-tpl-t">
-    <div class="modal" style="max-width:600px">
+    <div class="modal modal-larga">
       <div class="modal-head">
-        <h2 id="modal-tpl-t">Novo template</h2>
-        <button type="button" class="btn btn-ghost btn-sm" data-close-modal>Fechar</button>
+        <h2 id="modal-tpl-t">${t('tpl.novo')}</h2>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal>${t('comum.fechar')}</button>
       </div>
-      <div class="grid-2" style="gap:12px">
+      <div class="grid-2">
         <div class="field" id="f-tpl-nome">
-          <label for="tpl-nome">Nome do template</label>
-          <input id="tpl-nome" class="mono" type="text" placeholder="ex: aviso_entrega_bairro">
-          <span class="err-msg" id="err-tpl-nome">Informe um nome em minúsculas e underline.</span>
+          <label for="tpl-nome">${t('tpl.nome')}</label>
+          <input id="tpl-nome" class="mono" type="text" placeholder="${t('tpl.nome_ex')}">
+          <span class="err-msg" id="err-tpl-nome">${t('tpl.nome_erro')}</span>
         </div>
         <div class="field">
-          <label for="tpl-cat">Categoria Meta</label>
-          <select id="tpl-cat">
-            <option value="Utilidade">Utilidade</option>
-            <option value="Marketing">Marketing</option>
-            <option value="Autenticação">Autenticação</option>
-          </select>
+          <label for="tpl-cat">${t('tpl.categoria')}</label>
+          <select id="tpl-cat">${categorias}</select>
         </div>
       </div>
       <div class="field" id="f-tpl-corpo">
-        <label for="tpl-corpo">Corpo da mensagem (use {{1}}, {{2}}...)</label>
-        <textarea id="tpl-corpo" placeholder="Olá {{1}}, seu pedido #{{2}} está pronto para retirada."></textarea>
-        <span class="err-msg" id="err-tpl-corpo">Escreva o texto do template com variáveis em sequência.</span>
+        <label for="tpl-corpo">${t('tpl.corpo')}</label>
+        <textarea id="tpl-corpo" placeholder="${t('tpl.corpo_ex')}"></textarea>
+        <span class="err-msg" id="err-tpl-corpo">${t('tpl.corpo_erro')}</span>
       </div>
-      <div class="field" id="f-tpl-exemplos">
-        <label for="tpl-exemplos">Exemplos das variáveis (separe com |)</label>
+      <div class="field">
+        <label for="tpl-exemplos">${t('tpl.exemplos')}</label>
         <input id="tpl-exemplos" type="text" placeholder="Ana | 1842">
       </div>
-      <div>
-        <div style="font-size:13px;font-weight:600;margin-bottom:6px">Prévia ao vivo</div>
-        <div style="padding:14px;background:var(--folha-2);border-radius:10px;border:1px solid var(--linha)">
-          <div class="bolha bolha-minha" id="tpl-previa-live"></div>
-        </div>
+      <div class="field">
+        <span class="rotulo">${t('tpl.previa')}</span>
+        <div class="previa"><div class="bolha bolha-minha" id="tpl-previa-live"></div></div>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn" data-close-modal>Cancelar</button>
-        <button type="button" class="btn btn-primary" id="btn-salvar-tpl">Enviar para aprovação</button>
+        <button type="button" class="btn" data-close-modal>${t('comum.cancelar')}</button>
+        <button type="button" class="btn btn-primary" id="btn-salvar-tpl">${t('tpl.enviar')}</button>
       </div>
     </div>
   </div>`;
 
-  return renderAppShell({
-    titulo: 'Templates',
+  return renderAppShell(ctx, {
+    titulo: t('nav.templates'),
     paginaAtiva: 'templates',
-    usuario: opts.usuario,
-    config: opts.config,
-    abertasCount: opts.abertasCount,
     bodyHtml,
-    scriptSrc: '/js/templates.js',
+    scripts: ['/js/templates.js'],
   });
 }

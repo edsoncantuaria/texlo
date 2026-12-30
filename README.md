@@ -1,19 +1,19 @@
 # Texlo — Reusable WhatsApp Cloud API Starter
 
-![Node 24](https://img.shields.io/badge/Node-24-0A4D73)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-0A4D73)
-![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-0A4D73)
-![License MIT](https://img.shields.io/badge/License-MIT-0C2233)
+![Node 24](https://img.shields.io/badge/Node-24-312E81)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-312E81)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20D1-312E81)
+![License MIT](https://img.shields.io/badge/License-MIT-1B1D2A)
 
 > [Português (Brasil)](README.pt-BR.md) · [Español](README.es.md)
 
-**Texlo** is a starter codebase for developers building on the **WhatsApp Cloud API (Meta)**: Cloudflare Workers, D1, Hono and Drizzle ORM, with a signed webhook, an inbox with the 24-hour window, message templates, opt-in campaigns, keyword automations and delivery metrics already written. Clone it, set the environment variables and build your own product on top. The interface is in Brazilian Portuguese.
+**Texlo** is a starter codebase for developers building on the **WhatsApp Cloud API (Meta)**: Cloudflare Workers, D1, Hono and Drizzle ORM, with a signed webhook, an inbox with the 24-hour window, message templates, opt-in campaigns, keyword automations and delivery metrics already written. Clone it, set the environment variables and build your own product on top. The interface opens in English, with complete Brazilian Portuguese and Spanish versions picked by flag.
 
 ![Texlo preview](docs/assets/preview.gif)
 
 ## Visual identity
 
-Petroleum-blue field `#0A4D73` as the dominant surface, light `#EAF4FA` protocol sheets with perforated stamp edges (3px radius) and ink stamps for message states — failure becomes a rotated stamp. Self-hosted fonts: Sora for display and UI, Space Mono for wamid, status and code (no CDN). The landing page is a numbered protocol sheet with an interactive walkthrough of a message's lifecycle; the console navigation is a lateral index over the field. Details in `docs/decisions.md` and `projeto.json` (both in Portuguese).
+A light message desk: off-white `#F5F6FA` background, white surfaces, deep indigo `#312E81` accent, 3px controls and 4px panels. Self-hosted fonts (no CDN): Libre Baskerville for headings, Source Sans 3 for the interface, IBM Plex Mono for ids and times. The console has a horizontal top bar with the account under the avatar, and a bottom bar on phones. The landing page shows the four stages of a message (sent, delivered, read, failed) in a full-width strip that stays still with `prefers-reduced-motion`. Details in `docs/decisions.md` and `projeto.json` (both in Portuguese).
 
 ## What it does
 
@@ -40,7 +40,7 @@ Petroleum-blue field `#0A4D73` as the dominant surface, light `#EAF4FA` protocol
 | Schema | `src/db/schema.ts`, `schema.sql` | Contacts, conversations, messages, events |
 | Auth, sessions, audit trail | `src/auth.ts`, `src/auditoria.ts` | Console access |
 | Brand and theme | `public/css/texlo-base.css`, `src/views/layout.ts` | Making it yours |
-| Landing page building blocks | `config/planos.json` | Your own copy and links |
+| Interface copy (en, pt-BR, es) | `src/i18n/` | Your own wording |
 
 More detail in the [reuse guide](docs/guia-reaproveitamento.md).
 

@@ -170,14 +170,14 @@ export class MetaProvider implements WhatsAppProvider {
         ok: false,
         wabaMessageId: '',
         estadoInicial: 'falha',
-        erro: `Meta Cloud API recusou o envio: ${detalhe}`,
+        erro: detalhe,
       };
     } catch (err) {
       return {
         ok: false,
         wabaMessageId: '',
         estadoInicial: 'falha',
-        erro: err instanceof Error ? err.message : 'Falha de rede na Meta Cloud API',
+        erro: err instanceof Error ? err.message : 'network error',
       };
     }
   }

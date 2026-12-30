@@ -6,6 +6,7 @@
     const V = window.Texlo;
     const p = document.getElementById('contato-painel');
     if (!V || !c || !p) return;
+    const t = V.t;
     p.innerHTML = `
       <div style="display:flex;align-items:center;gap:12px">
         <span class="avatar" style="width:40px;height:40px">${c.fotoUrl ? `<img src="${V.esc(c.fotoUrl)}" alt="">` : V.esc(c.iniciais)}</span>
@@ -15,41 +16,41 @@
         </div>
       </div>
       <div class="field">
-        <label>Foto do contato (opcional)</label>
+        <span class="rotulo">${t('contato.foto')}</span>
         <span class="foto-campo" data-foto>
           <span class="foto-previa" data-foto-previa></span>
           <span class="foto-acoes">
-            <button type="button" class="btn btn-sm" data-foto-botao data-adicionar="Adicionar foto" data-trocar="Trocar foto">Adicionar foto</button>
-            <button type="button" class="btn btn-sm" data-foto-remover hidden>Remover</button>
-            <span class="muted" style="font-size:12px" data-foto-ajuda data-erro="Foto acima de 240 KB. Escolha uma menor.">PNG, JPG ou WebP, até 240 KB.</span>
+            <button type="button" class="btn btn-sm" data-foto-botao data-adicionar="${t('contato.foto_add')}" data-trocar="${t('contato.foto_trocar')}">${t('contato.foto_add')}</button>
+            <button type="button" class="btn btn-sm" data-foto-remover hidden>${t('comum.remover')}</button>
+            <span class="muted" style="font-size:12px" data-foto-ajuda data-erro="${t('contato.foto_grande')}">${t('contato.foto_ajuda')}</span>
           </span>
-          <input type="file" accept="image/png,image/jpeg,image/webp" class="controle-oculto" tabindex="-1" aria-label="Foto do contato">
+          <input type="file" accept="image/png,image/jpeg,image/webp" class="controle-oculto" tabindex="-1" aria-label="${t('contato.foto_rotulo')}">
           <input type="hidden" id="foto-contato" value="${V.esc(c.fotoUrl || '')}">
         </span>
       </div>
       <div class="field">
-        <label for="sel-atendente">Atendente atribuído</label>
+        <label for="sel-atendente">${t('contato.atendente')}</label>
         <select id="sel-atendente">${atendentesDe(c.atendente).map((a) => `<option value="${V.esc(a)}"${a === c.atendente ? ' selected' : ''}>${V.esc(a)}</option>`).join('')}</select>
       </div>
       <div>
-        <div style="font-size:13px;font-weight:600;margin-bottom:8px">Opt-in para campanhas</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">${t('contato.optin')}</div>
         <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
-          <span class="muted" style="font-size:13px">${c.optIn ? 'Autorizado pelo contato' : 'Sem autorização'}</span>
-          <button type="button" class="btn btn-sm" id="btn-opt-in">${c.optIn ? 'Remover' : 'Registrar'}</button>
+          <span class="muted" style="font-size:13px">${t(c.optIn ? 'contato.autorizado' : 'contato.sem_autorizacao')}</span>
+          <button type="button" class="btn btn-sm" id="btn-opt-in">${t(c.optIn ? 'comum.remover' : 'contato.registrar')}</button>
         </div>
       </div>
       <div>
-        <div style="font-size:13px;font-weight:600;margin-bottom:8px">Tags</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">${t('contato.tags')}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">${c.tags.map((t) => `<span class="tag">${V.esc(t)}</span>`).join('')}</div>
       </div>
       <div>
-        <div style="font-size:13px;font-weight:600;margin-bottom:8px">Notas internas (${c.notas.length})</div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">${t('contato.notas', { n: c.notas.length })}</div>
         <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px">
-          ${c.notas.length ? c.notas.map((n, i) => `<div class="bolha bolha-nota" style="padding:8px 10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><span>${V.esc(n)}</span><button type="button" class="btn btn-ghost btn-sm" style="min-height:24px;padding:0 6px" data-del-nota="${i}" aria-label="Excluir nota">×</button></div>`).join('') : '<div class="muted" style="font-size:13px">Sem notas nesta conversa.</div>'}
+          ${c.notas.length ? c.notas.map((n, i) => `<div class="bolha bolha-nota" style="padding:8px 10px;display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><span>${V.esc(n)}</span><button type="button" class="btn btn-ghost btn-sm" style="min-height:24px;padding:0 6px" data-del-nota="${i}" aria-label="${t('contato.excluir_nota')}">${V.icon('x')}</button></div>`).join('') : `<div class="muted">${t('contato.sem_notas')}</div>`}
         </div>
         <div style="display:flex;gap:6px">
-          <input type="text" id="nova-nota-input" placeholder="Adicionar nota...">
-          <button type="button" class="btn btn-sm" id="btn-add-nota">Salvar</button>
+          <input type="text" id="nova-nota-input" placeholder="${t('contato.nova_nota')}" aria-label="${t('contato.nova_nota')}">
+          <button type="button" class="btn btn-sm" id="btn-add-nota">${t('comum.salvar')}</button>
         </div>
       </div>`;
 
@@ -58,8 +59,8 @@
         method: 'PATCH',
         body: JSON.stringify({ fotoUrl: e.target.value }),
       });
-      if (!r.ok) { V.toast(r.erro || 'Não foi possível salvar a foto.', 'err'); return; }
-      V.toast(e.target.value ? 'Foto do contato salva.' : 'Foto do contato removida.');
+      if (!r.ok) { V.toast(r.erro || t('contato.foto_erro'), 'err'); return; }
+      V.toast(t(e.target.value ? 'contato.foto_salva' : 'contato.foto_removida'));
       await onReload();
     });
     document.getElementById('sel-atendente')?.addEventListener('change', async (e) => {
@@ -67,7 +68,7 @@
         method: 'PATCH',
         body: JSON.stringify({ atendente: e.target.value }),
       });
-      V.toast(`Conversa atribuída para ${e.target.value}.`);
+      V.toast(t('contato.atribuida', { nome: e.target.value }));
       await onReload();
     });
     document.getElementById('btn-opt-in')?.addEventListener('click', async () => {
@@ -76,10 +77,10 @@
         body: JSON.stringify({ optIn: !c.optIn }),
       });
       if (!r.ok) {
-        V.toast(r.erro || 'Não foi possível alterar o opt-in.', 'err');
+        V.toast(r.erro || t('contato.optin_erro'), 'err');
         return;
       }
-      V.toast(r.optIn ? 'Opt-in registrado.' : 'Opt-in removido.');
+      V.toast(t(r.optIn ? 'contato.optin_ok' : 'contato.optin_fora'));
       await onReload();
     });
     document.getElementById('btn-add-nota')?.addEventListener('click', async () => {
@@ -90,13 +91,13 @@
         method: 'POST',
         body: JSON.stringify({ texto }),
       });
-      V.toast('Nota interna adicionada.');
+      V.toast(t('contato.nota_add'));
       await onReload();
     });
     p.querySelectorAll('[data-del-nota]').forEach((b) =>
       b.addEventListener('click', async () => {
         await V.api(`/api/conversas/${c.id}/notas/${b.dataset.delNota}`, { method: 'DELETE' });
-        V.toast('Nota removida.');
+        V.toast(t('contato.nota_removida'));
         await onReload();
       }),
     );

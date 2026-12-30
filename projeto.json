@@ -3,23 +3,36 @@
   "slug": "texlo",
   "descricao": "Starter de código aberto para desenvolvedor sobre a WhatsApp Cloud API (Meta): inbox com janela de 24h, templates, campanhas com opt-in, automações, métricas e webhook assinado, em Cloudflare Workers + D1 + Hono.",
   "paleta": {
-    "campo": "#0A4D73",
-    "campo_escuro": "#083E5D",
-    "folha": "#EAF4FA",
-    "folha_2": "#D8E9F3",
-    "tinta": "#0C2233",
-    "entregue": "#35A7E8",
-    "lida": "#25C26E",
-    "falha": "#C0392B"
+    "fundo": "#F5F6FA",
+    "superficie": "#FFFFFF",
+    "superficie_sutil": "#E8EAF3",
+    "tinta": "#1B1D2A",
+    "tinta_2": "#54586C",
+    "acento": "#312E81",
+    "acento_forte": "#252266",
+    "acento_suave": "#E7E6F6",
+    "sobre_acento": "#FFFFFF"
   },
   "fontes": {
-    "display_ui": "Sora (variável)",
-    "mono": "Space Mono (wamid, status, código)",
-    "origem": "woff2 local em public/fonts, dos pacotes @fontsource; sem CDN"
+    "titulos": "Libre Baskerville",
+    "interface": "Source Sans 3 (variável)",
+    "ids_horarios": "IBM Plex Mono",
+    "origem": "woff2 local em public/fonts, dos pacotes Fontsource; sem CDN"
   },
-  "forma": "selo picotado e folhas picotadas de raio 3; carimbo rotacionado para falha; picote pintado pela cor do que está atrás",
-  "navegacao": "landing por índice de protocolos numerados (01 Template, 02 Janela, 03 Envio, 04 Webhook, 05 Inbox) em selos picotados; app logado com índice lateral numerado sobre o campo e barra inferior no celular",
-  "anti_padrao": "claro frio genérico, sidebar cinza, balões fora do campo, grade de cards iguais, chat como metáfora de landing",
-  "campo": "campo azul-petróleo dominante na landing e no console; folhas claras empilhadas e deslocadas como protocolos sobre ele",
-  "layout": "landing como folha de protocolo com prova interativa do ciclo da mensagem (template aprovado, janela de 24h, ticks, carimbo do webhook); console em folhas claras com lista e conversa no inbox"
+  "forma": "controles raio 3, painéis raio 4, filetes de 1px; sem picote, carimbo ou sombra decorativa",
+  "navegacao": "barra superior horizontal clara com filete inferior de 2px anil no item ativo, conta no avatar; barra inferior no celular",
+  "anti_padrao": "folha de protocolo sobre campo petróleo, índice lateral, teal ou verde como marca, pistas da Ostiva, régua do Dia 20, recibos da Kemora",
+  "campo": "mesa clara de mensagens #F5F6FA com anil #312E81 contido em ação e estado",
+  "layout": "landing em coluna única à esquerda, faixa horizontal do ciclo da mensagem em largura total, três capacidades em linha com filetes; console em largura total sob a barra superior",
+  "fingerprint": {
+    "registrado_antes_da_implementacao": true,
+    "movimento": "a etapa atual avança na faixa enviada → entregue → lida → falhou (transform/opacity), parada com prefers-reduced-motion",
+    "diferencas": {
+      "Texlo anterior": "6/6",
+      "Kemora": "5/6 (layout em coluna é próximo; tipografia, cor, forma, navegação e movimento diferem)",
+      "Dia 20": "5/6 (IBM Plex Mono em comum, só em ids)",
+      "Ostiva": "6/6 (não repete as pistas)",
+      "Pario": "5/6 (raio 3-4 com fio de 1px é próximo)"
+    }
+  }
 }

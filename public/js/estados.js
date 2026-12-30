@@ -2,16 +2,17 @@
   'use strict';
   const V = window.Texlo;
   if (!V) return;
+  const t = V.t;
 
   document.addEventListener('DOMContentLoaded', () => {
     const sucTick = document.getElementById('est-suc-tick');
     if (sucTick) sucTick.innerHTML = V.ticksHtml('lida');
 
     document.getElementById('btn-toast-demo')?.addEventListener('click', () => {
-      V.toast('Confirmação de exemplo do estado de sucesso.');
+      V.toast(t('est.toast_demo'));
     });
     document.getElementById('btn-limpar-filtro-est')?.addEventListener('click', () => {
-      V.toast('Filtros limpos — exibindo todas as conversas.');
+      V.toast(t('est.filtros_limpos'));
     });
 
     document.getElementById('btn-sim-load')?.addEventListener('click', (e) => {
@@ -21,7 +22,7 @@
       setTimeout(() => {
         b.classList.remove('is-loading');
         b.disabled = false;
-        V.toast('Sincronização concluída.');
+        V.toast(t('est.t4_ok'));
       }, 700);
     });
 
@@ -34,28 +35,26 @@
         b.disabled = false;
         const chip = document.getElementById('est-err-chip');
         chip.className = 'chip chip-ok';
-        chip.textContent = 'Reconectado';
+        chip.textContent = t('est.t5_reconectado');
         const box = document.getElementById('est-err-box');
-        box.style.background = 'var(--folha-2)';
-        box.style.borderColor = 'var(--linha-forte)';
-        box.innerHTML =
-          '<strong style="color:var(--realce)">Conexão restabelecida com a WhatsApp Cloud API</strong><p style="font-size:13px;margin-top:4px">Fila drenada sem perda de mensagens.</p>';
-        V.toast('Reconexão bem-sucedida após TEXLO-NET-503.');
+        box.className = 'alerta';
+        box.innerHTML = `<strong>${t('est.t5_ok_titulo')}</strong><p>${t('est.t5_ok_texto')}</p>`;
+        V.toast(t('est.t5_toast'));
       }, 600);
     });
 
     document.getElementById('btn-corrigir-tel')?.addEventListener('click', () => {
       document.getElementById('est-tel-inp').value = '+55 (11) 98765-0000';
       document.getElementById('est-campo-tel').classList.remove('invalid');
-      V.toast('Número validado no formato E.164.');
+      V.toast(t('est.t6_ok'));
     });
 
     document.getElementById('btn-reenviar-parc')?.addEventListener('click', () => {
       const chip = document.getElementById('est-parc-chip');
       chip.className = 'chip chip-ok';
-      chip.textContent = '3 de 3 entregues';
-      document.getElementById('est-parc-txt').textContent = 'Todas as 3 mensagens do lote foram entregues.';
-      V.toast('Mensagem pendente reenviada com sucesso.');
+      chip.textContent = t('est.t7_tag_ok');
+      document.getElementById('est-parc-txt').textContent = t('est.t7_texto_ok');
+      V.toast(t('est.t7_toast'));
     });
 
     let offline = true;
@@ -65,15 +64,15 @@
       const txt = document.getElementById('est-off-txt');
       if (offline) {
         chip.className = 'chip chip-aguardando';
-        chip.textContent = 'Sem internet';
-        txt.textContent = 'Você está vendo as conversas em cache. 2 respostas estão na fila e serão enviadas ao reconectar.';
-        e.currentTarget.textContent = 'Simular reconexão';
+        chip.textContent = t('est.t8_off');
+        txt.textContent = t('est.t8_off_texto');
+        e.currentTarget.textContent = t('est.t8_reconectar');
       } else {
         chip.className = 'chip chip-ok';
-        chip.textContent = 'Online';
-        txt.textContent = 'Conexão restaurada — as 2 respostas da fila foram entregues e confirmadas pelo webhook.';
-        e.currentTarget.textContent = 'Simular queda';
-        V.toast('Conexão restaurada e fila sincronizada.');
+        chip.textContent = t('est.t8_on');
+        txt.textContent = t('est.t8_on_texto');
+        e.currentTarget.textContent = t('est.t8_cair');
+        V.toast(t('est.t8_toast'));
       }
     });
 

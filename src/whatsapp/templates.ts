@@ -1,9 +1,11 @@
+import type { Chave } from '../i18n';
+
 export const CATEGORIAS_TEMPLATE = ['Utilidade', 'Marketing', 'Autenticação'] as const;
 export type CategoriaTemplate = (typeof CATEGORIAS_TEMPLATE)[number];
 
 export interface ValidacaoTemplateResultado {
   ok: boolean;
-  erro?: string;
+  erro?: Chave;
   campo?: 'nome' | 'categoria' | 'corpo';
   variaveis: number[];
 }
@@ -30,7 +32,7 @@ export function validarTemplate(input: {
     return {
       ok: false,
       campo: 'nome',
-      erro: 'Use apenas letras minúsculas, números e underline (ex.: aviso_entrega_bairro).',
+      erro: 'api.tpl_nome',
       variaveis: [],
     };
   }
@@ -39,7 +41,7 @@ export function validarTemplate(input: {
     return {
       ok: false,
       campo: 'categoria',
-      erro: 'Selecione uma categoria Meta válida (Utilidade, Marketing ou Autenticação).',
+      erro: 'api.tpl_categoria',
       variaveis: [],
     };
   }
@@ -48,7 +50,7 @@ export function validarTemplate(input: {
     return {
       ok: false,
       campo: 'corpo',
-      erro: 'O corpo do template deve ter entre 1 e 1024 caracteres.',
+      erro: 'api.tpl_corpo',
       variaveis: [],
     };
   }
@@ -59,7 +61,7 @@ export function validarTemplate(input: {
       return {
         ok: false,
         campo: 'corpo',
-        erro: 'As variáveis precisam seguir sequência contínua a partir de {{1}} (ex.: {{1}}, {{2}}).',
+        erro: 'api.tpl_sequencia',
         variaveis,
       };
     }
@@ -74,21 +76,19 @@ export function preencherVariaveisTemplate(
 ): {
   ok: boolean;
   texto: string;
-  erro?: string;
+  /** Quantidade de variáveis que o template exige. */
+  total: number;
 } {
   const esperadas = extrairVariaveisTemplate(corpo);
-  if (variaveis.length < esperadas.length || variaveis.some((v) => !v.trim())) {
-    return {
-      ok: false,
-      texto: corpo,
-      erro: `Preencha todas as ${esperadas.length} variáveis do template antes de enviar.`,
-    };
+  const total = esperadas.length;
+  if (variaveis.length < total || variaveis.some((v) => !v.trim())) {
+    return { ok: false, texto: corpo, total };
   }
   let texto = corpo;
   esperadas.forEach((n, idx) => {
     texto = texto.replaceAll(`{{${n}}}`, variaveis[idx]?.trim() ?? '');
   });
-  return { ok: true, texto };
+  return { ok: true, texto, total };
 }
 
 export function templateElegivelParaCampanha(status: string): boolean {

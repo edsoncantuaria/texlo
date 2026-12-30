@@ -24,7 +24,7 @@ const CAPTURAS = [
   { nome: 'campanhas-desktop.png', url: '/campanhas', width: 1440, height: 900, fullPage: true },
   { nome: 'automacoes-desktop.png', url: '/automacoes', width: 1440, height: 900, fullPage: true },
   { nome: 'metricas-desktop.png', url: '/metricas', width: 1440, height: 900, fullPage: true },
-  { nome: 'metricas-mobile.png', url: '/metricas', width: 390, height: 844, fullPage: false },
+  { nome: 'metricas-mobile.png', url: '/metricas', width: 390, height: 844, inteira: true },
   {
     nome: 'configuracoes-desktop.png',
     url: '/configuracoes',
@@ -81,17 +81,21 @@ async function main() {
     for (const cap of CAPTURAS) {
       await page.setViewportSize({ width: cap.width, height: cap.height });
       await page.goto(`${BASE}${cap.url}`, { waitUntil: 'networkidle' });
-      await page.evaluate(() => {
-        document.querySelectorAll('[data-rev]').forEach((el) => el.classList.add('in'));
-      });
-      await page.waitForTimeout(450);
+      // Espera a passagem do ciclo na landing terminar.
+      await page.waitForTimeout(cap.url === '/' ? 5200 : 450);
 
       const texto = await page.locator('body').innerText();
       if (/lorem ipsum/i.test(texto) || /\bundefined\b/.test(texto) || /\bNaN\b/.test(texto)) {
         throw new Error(`Conteúdo inválido detectado em ${cap.url}`);
       }
 
-      await page.screenshot({ path: join(OUT, cap.nome), fullPage: cap.fullPage });
+      // Janela na altura do documento: a barra inferior fixa fica no fim, sem cobrir conteúdo.
+      if (cap.inteira) {
+        const altura = await page.evaluate(() => document.documentElement.scrollHeight);
+        await page.setViewportSize({ width: cap.width, height: altura });
+      }
+
+      await page.screenshot({ path: join(OUT, cap.nome), fullPage: Boolean(cap.fullPage) });
     }
 
     // OG image 1280x640 a partir do hero da landing

@@ -3,28 +3,35 @@
   const V = window.Texlo;
   if (!V) return;
 
+  const t = V.t;
   let conversas = [];
   let respostasRapidas = [];
   let filtroStatus = 'todas';
   let termoBusca = '';
   let ativaId = '';
   let modoNota = false;
+  let carregado = false;
 
   async function carregarDados() {
+    const lista = document.getElementById('conv-list');
+    if (!carregado) V.estado(lista, { tipo: 'carregando' });
     const [rConv, rAut] = await Promise.all([V.api('/api/conversas'), V.api('/api/automacoes')]);
-    if (rConv.ok) {
-      conversas = rConv.conversas;
-      if (!ativaId && conversas[0]) ativaId = conversas[0].id;
+    if (!rConv.ok) {
+      V.erroArea(lista, rConv.erro, carregarDados);
+      return;
     }
+    carregado = true;
+    conversas = rConv.conversas;
+    if (!ativaId && conversas[0]) ativaId = conversas[0].id;
     if (rAut.ok) respostasRapidas = rAut.respostasRapidas || [];
     renderTudo();
   }
 
   function previaHtml(c) {
     const p = c.previa;
-    if (!p || !p.texto) return '<span class="conv-item-text">Sem mensagens</span>';
+    if (!p || !p.texto) return `<span class="conv-item-text">${t('inbox.sem_mensagens')}</span>`;
     if (p.daEquipe) {
-      return `<span class="conv-item-you">Você:</span>${V.ticksHtml(p.estadoTick || 'lida', false)}<span class="conv-item-text">${V.esc(p.texto)}</span>`;
+      return `<span class="conv-item-you">${t('inbox.voce')}</span>${V.ticksHtml(p.estadoTick || 'lida', false)}<span class="conv-item-text">${V.esc(p.texto)}</span>`;
     }
     return `<span class="conv-item-text">${V.esc(p.texto)}</span>`;
   }
@@ -33,20 +40,21 @@
     const abertas = conversas.filter((c) => c.status === 'aberta').length;
     const aguard = conversas.filter((c) => c.status === 'aguardando').length;
     const resolv = conversas.filter((c) => c.status === 'resolvida').length;
-    const badge = document.getElementById('nav-badge-inbox');
-    if (badge) badge.textContent = String(abertas + aguard);
+    document.querySelectorAll('[data-badge-inbox]').forEach((b) => {
+      b.textContent = String(abertas + aguard);
+    });
 
     const defs = [
-      ['todas', `Todas (${conversas.length})`],
-      ['aberta', `Abertas (${abertas})`],
-      ['aguardando', `Aguardando (${aguard})`],
-      ['resolvida', `Resolvidas (${resolv})`],
+      ['todas', t('inbox.todas', { n: conversas.length })],
+      ['aberta', t('inbox.abertas', { n: abertas })],
+      ['aguardando', t('inbox.aguardando', { n: aguard })],
+      ['resolvida', t('inbox.resolvidas', { n: resolv })],
     ];
     const fBox = document.getElementById('inbox-filtros');
     const atual = defs.find(([id]) => id === filtroStatus) || defs[0];
     fBox.innerHTML = `
-      <button type="button" class="filtro-combo-btn" id="filtro-combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Filtrar por status">${atual[1]}<span class="filtro-seta" aria-hidden="true">▾</span></button>
-      <div class="filtro-combo-menu" role="listbox" aria-label="Filtrar por status" hidden>
+      <button type="button" class="filtro-combo-btn" id="filtro-combo-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="${t('inbox.filtrar')}: ${atual[1]}">${atual[1]}<span class="filtro-seta" aria-hidden="true">▾</span></button>
+      <div class="filtro-combo-menu" role="listbox" aria-label="${t('inbox.filtrar')}" hidden>
         ${defs.map(([id, lbl]) => `<button type="button" role="option" aria-selected="${filtroStatus === id}" class="filtro-combo-opcao${filtroStatus === id ? ' active' : ''}" data-filtro="${id}">${lbl}</button>`).join('')}
       </div>`;
     const comboBtn = fBox.querySelector('#filtro-combo-btn');
@@ -77,15 +85,27 @@
     });
 
     const listEl = document.getElementById('conv-list');
+    if (!conversas.length) {
+      V.estado(listEl, {
+        tipo: 'vazio',
+        texto: t('inbox.vazio'),
+        acao: { rotulo: t('nav.conectar'), href: '/conectar' },
+      });
+      return;
+    }
     if (!filtradas.length) {
-      listEl.innerHTML =
-        '<div style="padding:24px;text-align:center" class="muted"><p>Nenhuma conversa encontrada com este filtro.</p><button type="button" class="btn btn-sm btn-primary" id="btn-limpar-filtro">Limpar busca e filtro</button></div>';
-      listEl.querySelector('#btn-limpar-filtro')?.addEventListener('click', () => {
-        filtroStatus = 'todas';
-        termoBusca = '';
-        const busca = document.getElementById('inbox-busca');
-        if (busca) busca.value = '';
-        renderLista();
+      V.estado(listEl, {
+        tipo: 'vazio',
+        texto: t('inbox.vazio_filtro'),
+        acao: {
+          rotulo: t('inbox.limpar'),
+          onClick: () => {
+            filtroStatus = 'todas';
+            termoBusca = '';
+            document.getElementById('inbox-busca').value = '';
+            renderLista();
+          },
+        },
       });
       return;
     }
@@ -99,7 +119,7 @@
         <div class="conv-item-prev">${previaHtml(c)}</div>
         <div class="conv-item-foot">
           ${V.chipStatus(c.status)}
-          <span class="muted" style="font-size:12px">${V.esc(c.atendente.split(' ')[0])}</span>
+          <span class="muted">${V.esc(c.atendente.split(' ')[0])}</span>
         </div>
       </button>`,
       )
@@ -115,49 +135,56 @@
 
   function renderChat() {
     const c = conversas.find((x) => x.id === ativaId) || conversas[0];
-    if (!c) return;
+    const composer = document.querySelector('.chat-composer');
+    composer.hidden = !c;
+    if (!c) {
+      document.getElementById('chat-head').innerHTML = '';
+      V.estado(document.getElementById('chat-messages'), { tipo: 'vazio', texto: t('inbox.sem_selecao') });
+      return;
+    }
+    document.getElementById('btn-abrir-tpl-janela').href = `/conversa/${c.id}?tipo=template`;
     const linkDet = document.getElementById('link-conversa-detalhe');
     if (linkDet) linkDet.href = `/conversa/${c.id}`;
 
     const head = document.getElementById('chat-head');
     head.innerHTML = `
       <div class="chat-head-contact">
-        <div style="display:flex;align-items:center;gap:10px">
-          <button type="button" class="btn btn-sm btn-ghost" id="btn-voltar-lista" style="display:none">Voltar</button>
+        <div class="chat-head-nome">
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-voltar-lista">${t('inbox.voltar')}</button>
           <strong>${V.esc(c.contato)}</strong>
-          <span class="mono muted" style="font-size:12px">${V.esc(c.telefone)}</span>
+          <span class="mono muted">${V.esc(c.telefone)}</span>
         </div>
         <div class="fio-janela${c.janelaUrgente ? ' urgente' : ''}" data-janela-min="${c.janelaMinutos}">
           <div class="fio-janela-label">
-            <span>${c.janelaAberta ? `Janela aberta · fecha em <strong class="mono" data-janela-tempo>${c.janelaRestante}</strong>` : 'Janela de 24h encerrada · somente template aprovado'}</span>
+            <span>${c.janelaAberta ? `${t('inbox.janela_aberta')} <strong class="mono" data-janela-tempo>${c.janelaRestante}</strong>` : t('inbox.janela_fechada')}</span>
           </div>
           <div class="fio-janela-bar"><div class="fio-janela-fill" style="transform:scaleX(${V.janelaScale(c.janelaPct)})"></div></div>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <div class="page-actions">
         ${V.chipStatus(c.status)}
-        <button type="button" class="btn btn-sm" id="btn-detalhes-contato" aria-expanded="false" aria-controls="contato-painel">Detalhes do contato</button>
-        ${c.status !== 'resolvida' ? '<button type="button" class="btn btn-sm btn-primary" id="btn-resolver-conv">Resolver conversa</button>' : '<button type="button" class="btn btn-sm" id="btn-reabrir-conv">Reabrir conversa</button>'}
+        <button type="button" class="btn btn-sm" id="btn-detalhes-contato" aria-expanded="false" aria-controls="contato-painel">${t('inbox.detalhes')}</button>
+        ${c.status !== 'resolvida' ? `<button type="button" class="btn btn-sm btn-primary" id="btn-resolver-conv">${t('inbox.resolver')}</button>` : `<button type="button" class="btn btn-sm" id="btn-reabrir-conv">${t('inbox.reabrir')}</button>`}
       </div>`;
 
-    if (window.innerWidth <= 900) {
-      const bv = document.getElementById('btn-voltar-lista');
-      if (bv) {
-        bv.style.display = 'inline-flex';
-        bv.onclick = () => document.getElementById('inbox-wrap')?.classList.remove('mobile-chat-open');
-      }
-    }
+    document.getElementById('btn-voltar-lista').onclick = () =>
+      document.getElementById('inbox-wrap')?.classList.remove('mobile-chat-open');
 
     document.getElementById('btn-detalhes-contato')?.addEventListener('click', (e) => {
       const painel = document.getElementById('contato-painel');
       const abrir = !painel.classList.contains('aberto');
-      painel.classList.toggle('aberto', abrir);
-      painel.setAttribute('aria-hidden', String(!abrir));
+      V.painel(painel, abrir);
       e.currentTarget.setAttribute('aria-expanded', String(abrir));
     });
     const alterarStatus = async (st) => {
-      await V.api(`/api/conversas/${c.id}`, { method: 'PATCH', body: JSON.stringify({ status: st }) });
-      V.toast(st === 'resolvida' ? `Conversa com ${c.contato} resolvida.` : `Conversa reaberta.`, 'ok', st === 'resolvida' ? { rotulo: 'Ver aguardando', onClick: () => { filtroStatus = 'aguardando'; renderLista(); } } : undefined);
+      const r = await V.api(`/api/conversas/${c.id}`, { method: 'PATCH', body: JSON.stringify({ status: st }) });
+      if (!r.ok) {
+        V.toast(r.erro, 'err');
+        return;
+      }
+      const verAguardando = { rotulo: t('inbox.ver_aguardando'), onClick: () => { filtroStatus = 'aguardando'; renderLista(); } };
+      if (st === 'resolvida') V.toast(t('inbox.resolvida_toast', { nome: c.contato }), 'ok', verAguardando);
+      else V.toast(t('inbox.reaberta_toast'));
       await carregarDados();
     };
     document.getElementById('btn-resolver-conv')?.addEventListener('click', () => alterarStatus('resolvida'));
@@ -167,7 +194,7 @@
     msgsEl.innerHTML = c.mensagens
       .map((m) => {
         if (m.de === 'nota') {
-          return `<div class="bolha-row sistema"><div class="bolha bolha-nota"><strong>Nota interna (${V.esc(m.autor || 'Equipe')}):</strong> ${V.esc(m.texto)}<div class="bolha-meta"><span>${V.esc(m.hora)}</span></div></div></div>`;
+          return `<div class="bolha-row sistema"><div class="bolha bolha-nota"><strong>${V.esc(t('inbox.nota_de', { autor: m.autor || t('inbox.equipe') }))}</strong> ${V.esc(m.texto)}<div class="bolha-meta"><span>${V.esc(m.hora)}</span></div></div></div>`;
         }
         const cls = m.de === 'cliente' ? 'cliente' : 'minha';
         const bCls = m.de === 'cliente' ? 'bolha-cliente' : 'bolha-minha';
@@ -184,7 +211,7 @@
     const avisoJanela = document.getElementById('inbox-janela-aviso');
     const inp = document.getElementById('inbox-input');
     if (avisoJanela && inp) {
-      avisoJanela.style.display = c.janelaAberta ? 'none' : 'flex';
+      avisoJanela.hidden = c.janelaAberta;
       inp.disabled = !c.janelaAberta && !modoNota;
     }
   }
@@ -205,7 +232,7 @@
     const inp = document.getElementById('inbox-input');
     const texto = inp.value.trim();
     if (!c || !texto) {
-      V.toast('Digite uma mensagem antes de enviar.', 'err');
+      V.toast(t('inbox.digite'), 'err');
       return;
     }
 
@@ -214,19 +241,19 @@
       body: JSON.stringify({ tipo: modoNota ? 'nota' : 'texto', texto }),
     });
     if (!r.ok) {
-      V.toast(r.erro || 'Não foi possível enviar.', 'err');
+      V.toast(r.erro || t('inbox.falha_envio'), 'err');
       return;
     }
     inp.value = '';
     if (modoNota) {
       modoNota = false;
       document.getElementById('btn-inserir-nota')?.classList.remove('active');
-      inp.placeholder = 'Escreva uma resposta ou digite / para atalhos...';
-      V.toast('Nota interna registrada.');
+      inp.placeholder = t('inbox.placeholder');
+      V.toast(t('inbox.nota_ok'));
       await carregarDados();
       return;
     }
-    V.toast('Mensagem enviada.');
+    V.toast(t('inbox.enviada_toast'));
     await carregarDados();
   }
 
@@ -247,7 +274,7 @@
         rrPop.innerHTML = matches
           .map(
             (r) =>
-              `<button type="button" data-rr-txt="${V.esc(r.texto)}"><span class="mono" style="color:var(--realce)">${V.esc(r.atalho)}</span><span class="muted" style="font-size:12px">${V.esc(r.titulo)}</span></button>`,
+              `<button type="button" data-rr-txt="${V.esc(r.texto)}"><span class="mono atalho">${V.esc(r.atalho)}</span><span class="muted">${V.esc(r.titulo)}</span></button>`,
           )
           .join('');
         rrPop.classList.toggle('open', matches.length > 0);
@@ -272,9 +299,7 @@
       modoNota = !modoNota;
       e.currentTarget.classList.toggle('active', modoNota);
       inp.disabled = false;
-      inp.placeholder = modoNota
-        ? 'Escreva uma nota interna (visível só para a equipe)...'
-        : 'Escreva uma resposta ou digite / para atalhos...';
+      inp.placeholder = t(modoNota ? 'inbox.placeholder_nota' : 'inbox.placeholder');
     });
 
     document.getElementById('btn-enviar-msg')?.addEventListener('click', enviarMensagem);

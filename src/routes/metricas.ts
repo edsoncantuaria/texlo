@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
+import { tradutorDe } from '../i18n/request';
 import { loadConfiguracao, resolveUsuario } from '../auth';
 import { createDb } from '../db/client';
 import { campanhas } from '../db/schema';
@@ -16,7 +17,7 @@ function parsePeriodo(raw?: string): '7d' | '30d' {
 metricasRoutes.get('/api/metricas', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const periodo = parsePeriodo(c.req.query('periodo'));
   const dias = diasDoPeriodo(periodo);
@@ -42,7 +43,7 @@ metricasRoutes.get('/api/metricas', async (c) => {
 metricasRoutes.get('/api/metricas/export.csv', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.text('Não autenticado.', 401);
+  if (!user) return c.text(tradutorDe(c)('erro.nao_autenticado'), 401);
 
   const periodo = parsePeriodo(c.req.query('periodo'));
   const resumo = agregarMetricas(
@@ -63,7 +64,7 @@ metricasRoutes.get('/api/metricas/export.csv', async (c) => {
 metricasRoutes.get('/api/configuracoes', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
   const cfg = await loadConfiguracao(db, user.id, c.env);
   return c.json({ ok: true, configuracao: cfg });
 });

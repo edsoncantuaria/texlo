@@ -8,7 +8,9 @@ O **Texlo** é uma base de código para desenvolvedor construir sobre a **WhatsA
 
 ## Identidade visual
 
-Campo azul-petróleo `#0A4D73` como superfície dominante, folhas claras `#EAF4FA` com picote de selo (raio 3) e carimbos para estados — falha vira carimbo rotacionado. Fontes auto-hospedadas: Sora para display e UI, Space Mono para wamid, status e código (sem CDN). A landing é um protocolo numerado com prova interativa do ciclo de uma mensagem; no console, a navegação é um índice lateral sobre o campo. Detalhes em `docs/decisions.md` e `projeto.json`.
+Uma mesa clara de mensagens: fundo `#F5F6FA`, superfícies brancas, acento anil `#312E81`, raio de 3px nos controles e 4px nos painéis. Fontes auto-hospedadas (sem CDN): Libre Baskerville nos títulos, Source Sans 3 na interface, IBM Plex Mono em ids e horários. O console tem barra superior horizontal, com a conta no avatar, e barra inferior no celular. A landing mostra as quatro etapas de uma mensagem (enviada, entregue, lida, falhou) numa faixa em largura total, que fica parada com `prefers-reduced-motion`. Detalhes em `docs/decisions.md` e `projeto.json`.
+
+A interface abre em inglês e tem português (Brasil) e espanhol completos, escolhidos pelas bandeiras.
 
 ## O que faz
 
@@ -35,7 +37,7 @@ Campo azul-petróleo `#0A4D73` como superfície dominante, folhas claras `#EAF4F
 | Schema | `src/db/schema.ts`, `schema.sql` | Contatos, conversas, mensagens, eventos |
 | Acesso, sessões e auditoria | `src/auth.ts`, `src/auditoria.ts` | Proteger o console |
 | Marca e tema | `public/css/texlo-base.css`, `src/views/layout.ts` | Deixar com a sua cara |
-| Blocos da landing | `config/planos.json` | Seus textos e links |
+| Textos da interface (en, pt-BR, es) | `src/i18n/` | Sua redação |
 
 Mais no [guia de reaproveitamento](docs/guia-reaproveitamento.md).
 

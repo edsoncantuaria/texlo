@@ -1,5 +1,6 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
+import { tradutorDe } from '../i18n/request';
 import { resolveUsuario, timingSafeEqual } from '../auth';
 import { createDb, type AppDb } from '../db/client';
 import { webhookEvents } from '../db/schema';
@@ -87,7 +88,7 @@ webhookRoutes.post('/webhooks/whatsapp', async (c) => {
 webhookRoutes.get('/api/webhooks', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const lista = await db
     .select()
@@ -100,9 +101,10 @@ webhookRoutes.get('/api/webhooks', async (c) => {
 });
 
 webhookRoutes.post('/api/webhooks/testar', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const ausentes = variaveisMetaAusentes(c.env);
   if (ausentes.length > 0 || !(c.env.APP_URL ?? '').trim()) {
@@ -110,7 +112,9 @@ webhookRoutes.post('/api/webhooks/testar', async (c) => {
       {
         ok: false,
         code: 'TEXLO-META-NAO-CONFIGURADA',
-        erro: `Configure ${[...ausentes, ...((c.env.APP_URL ?? '').trim() ? [] : ['APP_URL'])].join(', ')} antes de testar o webhook.`,
+        erro: t('api.wh_configure', {
+          lista: [...ausentes, ...((c.env.APP_URL ?? '').trim() ? [] : ['APP_URL'])].join(', '),
+        }),
       },
       503,
     );
@@ -125,15 +129,15 @@ webhookRoutes.post('/api/webhooks/testar', async (c) => {
   return c.json({
     ok: verif.ok,
     url: `${(c.env.APP_URL ?? '').replace(/\/$/, '')}/webhooks/whatsapp`,
-    mensagem:
-      'Segredo do app e token de verificação carregados. Cadastre a URL acima em Webhooks no painel da Meta e assine o campo "messages".',
+    mensagem: t('api.wh_pronto'),
   });
 });
 
 webhookRoutes.post('/api/webhooks/:id/reenviar', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const id = c.req.param('id');
   const rows = await db
@@ -142,7 +146,7 @@ webhookRoutes.post('/api/webhooks/:id/reenviar', async (c) => {
     .where(and(eq(webhookEvents.id, id), eq(webhookEvents.usuarioId, user.id)))
     .limit(1);
   const evt = rows[0];
-  if (!evt) return c.json({ ok: false, erro: 'Evento não encontrado.' }, 404);
+  if (!evt) return c.json({ ok: false, erro: t('api.evento_404') }, 404);
 
   const payload = JSON.parse(evt.payloadJson) as WebhookPayloadEntrada;
   const res = await processarEventoWebhook(db, user.id, payload, { reprocessarEventoId: evt.id });

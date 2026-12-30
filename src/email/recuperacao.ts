@@ -1,23 +1,22 @@
+import type { Tradutor } from '../i18n';
 import type { EmailMensagem } from './smtp';
 
-export function montarEmailRecuperacao(opts: {
-  destino: string;
-  nome: string;
-  link: string;
-  validadeMinutos: number;
-}): EmailMensagem {
+export function montarEmailRecuperacao(
+  t: Tradutor,
+  opts: { destino: string; nome: string; link: string; validadeMinutos: number },
+): EmailMensagem {
   return {
     to: opts.destino,
-    subject: 'Redefinição de senha — Texlo',
+    subject: t('email.assunto'),
     text: [
-      `Olá, ${opts.nome}.`,
+      t('email.ola', { nome: opts.nome }),
       '',
-      'Foi registrado um pedido de redefinição de senha para a sua conta no Texlo.',
-      `Use o link abaixo (válido por ${opts.validadeMinutos} minutos e de uso único):`,
+      t('email.pedido'),
+      t('email.link', { min: opts.validadeMinutos }),
       '',
       opts.link,
       '',
-      'Se você não fez esse pedido, ignore este e-mail: sua senha continua a mesma.',
+      t('email.ignore'),
     ].join('\n'),
   };
 }

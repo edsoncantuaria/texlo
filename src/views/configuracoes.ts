@@ -1,85 +1,67 @@
-import type { ConfiguracaoMeta, UsuarioContext } from '../types';
-import { renderAppShell } from './layout';
+import type { Chave } from '../i18n';
+import { renderAppShell, type ContextoShell } from './layout';
 
-export function renderConfiguracoesPage(opts: {
-  usuario: UsuarioContext;
-  config: ConfiguracaoMeta;
-  abertasCount: number;
-}): string {
+export function renderConfiguracoesPage(ctx: ContextoShell): string {
+  const { t } = ctx;
+  const somenteLeitura = (id: string, rotulo: Chave, vazio?: Chave): string =>
+    `<div class="field">
+          <label for="${id}">${t(rotulo)}</label>
+          <input id="${id}" class="mono" type="text" readonly${vazio ? ` placeholder="${t(vazio)}"` : ''}>
+        </div>`;
+  const colunas = `<th>ID</th><th>${t('cfg.col_evento')}</th><th>${t('cfg.col_origem')}</th><th>HTTP</th><th>${t('cfg.col_latencia')}</th><th class="r">${t('cfg.col_horario')}</th><th class="r">${t('cfg.col_acoes')}</th>`;
+
   const bodyHtml = `<main class="page-body">
     <div class="page-head">
       <div>
-        <h1>Configurações da Cloud API</h1>
-        <p class="page-sub">Credenciais lidas do ambiente, endpoint de webhook assinado (HMAC-SHA256) e log de eventos recebidos.</p>
+        <h1>${t('cfg.titulo')}</h1>
+        <p class="page-sub">${t('cfg.sub')}</p>
       </div>
     </div>
 
     <section class="grid-2">
-      <div class="card" style="display:flex;flex-direction:column;gap:16px">
-        <div class="card-head" style="margin-bottom:0">
-          <h2 class="card-title">Credenciais da Meta</h2>
-          <span class="chip chip-ok" id="cfg-cred-chip">Verificando</span>
+      <div class="card pilha">
+        <div class="card-head">
+          <h2 class="card-title">${t('cfg.credenciais')}</h2>
+          <span class="chip chip-neutro" id="cfg-cred-chip">${t('cfg.verificando')}</span>
         </div>
-        <div class="field">
-          <label for="cfg-token">Token de acesso (somente os últimos caracteres)</label>
-          <input id="cfg-token" class="mono" type="text" readonly placeholder="META_ACCESS_TOKEN não configurado">
-        </div>
-        <div class="field">
-          <label for="cfg-phone-id">ID do número (META_PHONE_NUMBER_ID)</label>
-          <input id="cfg-phone-id" class="mono" type="text" readonly placeholder="Não configurado">
-        </div>
+        ${somenteLeitura('cfg-token', 'cfg.token', 'cfg.token_ph')}
+        ${somenteLeitura('cfg-phone-id', 'cfg.phone', 'cfg.nao_configurado')}
         <div class="card-foot">
-          <span class="muted" style="font-size:12px">Número conectado: <strong class="mono" id="cfg-num-sim"></strong></span>
-          <a class="btn btn-sm btn-soft" href="/conectar">Ver passos</a>
+          <span class="muted">${t('cfg.numero')} <strong class="mono" id="cfg-num-sim"></strong></span>
+          <a class="btn btn-sm btn-soft" href="/conectar">${t('cfg.passos')}</a>
         </div>
       </div>
 
-      <div class="card" style="display:flex;flex-direction:column;gap:16px">
-        <div class="card-head" style="margin-bottom:0">
-          <h2 class="card-title">Webhook de eventos</h2>
-          <span class="chip chip-ok" id="wh-status-chip">Aguardando eventos</span>
+      <div class="card pilha">
+        <div class="card-head">
+          <h2 class="card-title">${t('cfg.webhook')}</h2>
+          <span class="chip chip-neutro" id="wh-status-chip">${t('cfg.aguardando')}</span>
         </div>
-        <div class="field">
-          <label for="cfg-wh-url">URL do webhook (callback na Meta)</label>
-          <input id="cfg-wh-url" class="mono" type="url" readonly>
-        </div>
-        <div class="field">
-          <label for="cfg-wh-sec">Segredo de assinatura (HMAC-SHA256)</label>
-          <input id="cfg-wh-sec" class="mono" type="text" readonly placeholder="META_APP_SECRET não configurado">
-        </div>
+        ${somenteLeitura('cfg-wh-url', 'cfg.url')}
+        ${somenteLeitura('cfg-wh-sec', 'cfg.segredo', 'cfg.segredo_ph')}
         <div class="card-foot">
-          <span class="muted" style="font-size:13px">Último evento: <strong id="wh-ultimo">nenhum ainda</strong></span>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-testar-wh">Validar configuração</button>
+          <span class="muted">${t('cfg.ultimo')} <strong class="mono" id="wh-ultimo">${t('cfg.nenhum')}</strong></span>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-testar-wh">${t('cfg.validar')}</button>
         </div>
       </div>
     </section>
 
-    <section class="card" style="display:flex;flex-direction:column;gap:12px">
-      <div class="card-head" style="margin-bottom:0"><h2 class="card-title">Número e estados</h2></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a class="btn btn-sm" href="/conectar">Conectar número</a>
-        <a class="btn btn-sm" href="/estados">Estados do app</a>
+    <section class="card pilha">
+      <h2 class="card-title">${t('cfg.numero_estados')}</h2>
+      <div class="page-actions">
+        <a class="btn btn-sm" href="/conectar">${t('nav.conectar')}</a>
+        <a class="btn btn-sm" href="/estados">${t('nav.estados')}</a>
       </div>
     </section>
 
-    <section class="card" style="display:flex;flex-direction:column;gap:12px">
-      <div class="card-head" style="margin-bottom:0">
-        <h2 class="card-title">Monitor e log do webhook</h2>
-        <span class="mono muted" style="font-size:12px" id="wh-total-evts"></span>
+    <section class="card pilha">
+      <div class="card-head">
+        <h2 class="card-title">${t('cfg.log')}</h2>
+        <span class="mono muted" id="wh-total-evts"></span>
       </div>
       <div class="table-wrap">
         <table class="vtable">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Evento</th>
-              <th>Origem</th>
-              <th>HTTP</th>
-              <th>Latência</th>
-              <th class="r">Horário</th>
-              <th class="r">Ações</th>
-            </tr>
-          </thead>
+          <thead><tr>${colunas}</tr></thead>
           <tbody id="wh-tbody"></tbody>
         </table>
       </div>
@@ -87,25 +69,19 @@ export function renderConfiguracoesPage(opts: {
   </main>
 
   <div class="modal-scrim" id="modal-payload" role="dialog" aria-modal="true" aria-labelledby="modal-payload-t">
-    <div class="modal" style="max-width:600px">
+    <div class="modal modal-larga">
       <div class="modal-head">
-        <h2 id="modal-payload-t">Payload JSON do evento</h2>
-        <button type="button" class="btn btn-ghost btn-sm" data-close-modal>Fechar</button>
+        <h2 id="modal-payload-t">${t('cfg.payload')}</h2>
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal>${t('comum.fechar')}</button>
       </div>
-      <pre id="evt-payload-pre" class="mono" style="background:var(--folha-2);border:1px solid var(--linha);border-radius:8px;padding:12px;overflow-x:auto;font-size:12px;margin:0"></pre>
-      <div class="modal-foot">
-        <button type="button" class="btn btn-primary" data-close-modal>Fechar</button>
-      </div>
+      <pre id="evt-payload-pre" class="mono previa"></pre>
     </div>
   </div>`;
 
-  return renderAppShell({
-    titulo: 'Configurações',
+  return renderAppShell(ctx, {
+    titulo: t('nav.configuracoes'),
     paginaAtiva: 'configuracoes',
-    usuario: opts.usuario,
-    config: opts.config,
-    abertasCount: opts.abertasCount,
     bodyHtml,
-    scriptSrc: '/js/configuracoes.js',
+    scripts: ['/js/configuracoes.js'],
   });
 }

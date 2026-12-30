@@ -1,5 +1,6 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
+import { tradutorDe } from '../i18n/request';
 import { createId, resolveUsuario } from '../auth';
 import { createDb } from '../db/client';
 import { campanhaDestinatarios, campanhas, contatos, templates } from '../db/schema';
@@ -15,7 +16,7 @@ export const campanhaRoutes = new Hono<{ Bindings: Env }>();
 campanhaRoutes.get('/api/campanhas', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const lista = await db
     .select()
@@ -47,9 +48,10 @@ campanhaRoutes.get('/api/campanhas', async (c) => {
 });
 
 campanhaRoutes.post('/api/campanhas', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const body = (await c.req.json().catch(() => ({}))) as {
     nome?: string;
@@ -65,15 +67,12 @@ campanhaRoutes.post('/api/campanhas', async (c) => {
     .where(and(eq(templates.usuarioId, user.id), eq(templates.nome, body.templateNome ?? '')))
     .limit(1);
   const tpl = tplRows[0];
-  if (!tpl) return c.json({ ok: false, erro: 'Template não encontrado.' }, 404);
+  if (!tpl) return c.json({ ok: false, erro: t('api.template_404') }, 404);
 
   const cts = await db.select().from(contatos).where(eq(contatos.usuarioId, user.id));
   const elegiveis = filtrarContatosOptIn(cts);
   if (extrairVariaveisTemplate(tpl.corpo).length > 0) {
-    return c.json(
-      { ok: false, erro: 'Campanhas aceitam apenas templates sem variáveis ({{n}}).' },
-      400,
-    );
+    return c.json({ ok: false, erro: t('api.camp_sem_variaveis') }, 400);
   }
 
   const val = validarAgendamentoCampanha({
@@ -82,7 +81,7 @@ campanhaRoutes.post('/api/campanhas', async (c) => {
     destinatariosOptIn: elegiveis.length,
     agendadaPara: body.agendadaPara ?? '',
   });
-  if (!val.ok) return c.json({ ok: false, erro: val.erro }, 400);
+  if (!val.ok) return c.json({ ok: false, erro: t(val.erro ?? 'api.camp_data') }, 400);
 
   const id = createId('camp');
   const nowIso = new Date().toISOString();
@@ -94,7 +93,7 @@ campanhaRoutes.post('/api/campanhas', async (c) => {
     usuarioId: user.id,
     nome: body.nome!.trim(),
     templateNome: tpl.nome,
-    listaNome: (body.listaNome ?? 'Contatos com opt-in').trim(),
+    listaNome: (body.listaNome ?? t('camp.padrao_lista')).trim(),
     status: 'agendada',
     agendadaPara: body.agendadaPara!.trim(),
     destinatariosQtd: elegiveis.length,
@@ -128,9 +127,10 @@ campanhaRoutes.post('/api/campanhas', async (c) => {
 });
 
 campanhaRoutes.post('/api/campanhas/:id/cancelar', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const id = c.req.param('id');
   const rows = await db
@@ -139,9 +139,9 @@ campanhaRoutes.post('/api/campanhas/:id/cancelar', async (c) => {
     .where(and(eq(campanhas.id, id), eq(campanhas.usuarioId, user.id)))
     .limit(1);
   const camp = rows[0];
-  if (!camp) return c.json({ ok: false, erro: 'Campanha não encontrada.' }, 404);
+  if (!camp) return c.json({ ok: false, erro: t('api.campanha_404') }, 404);
   if (camp.status !== 'agendada' && camp.status !== 'rascunho') {
-    return c.json({ ok: false, erro: 'Somente campanhas agendadas podem ser canceladas.' }, 400);
+    return c.json({ ok: false, erro: t('api.camp_cancelar') }, 400);
   }
 
   await db.update(campanhas).set({ status: 'cancelada' }).where(eq(campanhas.id, camp.id));

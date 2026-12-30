@@ -55,14 +55,11 @@ export function validarEnvioNaJanela(
   tipo: 'texto' | 'template' | 'midia' | 'botoes' | 'lista' | 'nota',
   janelaExpiraEm: string,
   agora: Date = new Date(),
-): { ok: boolean; erro?: string } {
+): { ok: boolean; erro?: 'api.janela' } {
   if (tipo === 'nota' || tipo === 'template') return { ok: true };
   const estado = calcularJanela24h(janelaExpiraEm, agora);
   if (!estado.aberta) {
-    return {
-      ok: false,
-      erro: 'Janela de 24h encerrada. Envie um template aprovado pela Meta para retomar a conversa.',
-    };
+    return { ok: false, erro: 'api.janela' };
   }
   return { ok: true };
 }

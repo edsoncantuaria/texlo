@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
+import { tradutorDe } from '../i18n/request';
 import { loadConfiguracao, resolveUsuario } from '../auth';
 import { registrarAuditoria } from '../auditoria';
 import { createDb } from '../db/client';
@@ -13,15 +14,16 @@ export const conectarRoutes = new Hono<{ Bindings: Env }>();
 conectarRoutes.get('/api/conectar', async (c) => {
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
   return c.json({ ok: true, configuracao: await loadConfiguracao(db, user.id, c.env) });
 });
 
 /** Consulta o número na Graph API e grava o que a Meta devolveu. */
 conectarRoutes.post('/api/conectar/verificar', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
   await loadConfiguracao(db, user.id, c.env);
 
   const provider = await obterProvider(c.env, db, user.id);
@@ -52,7 +54,9 @@ conectarRoutes.post('/api/conectar/verificar', async (c) => {
       {
         ok: false,
         code: 'TEXLO-META-VERIFICACAO',
-        erro: `A Meta recusou a consulta do número: ${err instanceof Error ? err.message : 'erro desconhecido'}`,
+        erro: t('api.meta_recusa_numero', {
+          detalhe: err instanceof Error ? err.message : t('api.desconhecido'),
+        }),
       },
       502,
     );
@@ -61,21 +65,19 @@ conectarRoutes.post('/api/conectar/verificar', async (c) => {
 });
 
 conectarRoutes.post('/api/conectar/testar', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Não autenticado.' }, 401);
+  if (!user) return c.json({ ok: false, erro: tradutorDe(c)('erro.nao_autenticado') }, 401);
 
   const body = (await c.req.json().catch(() => ({}))) as { texto?: string; destino?: string };
   const destino = somenteDigitos(body.destino ?? '');
   if (destino.length < 10 || destino.length > 15) {
-    return c.json(
-      { ok: false, erro: 'Informe o número de destino com DDI e DDD (ex.: +55 11 98765-4321).' },
-      400,
-    );
+    return c.json({ ok: false, erro: t('api.destino') }, 400);
   }
-  const texto = (body.texto ?? '').trim() || 'Olá! Conexão Texlo verificada com sucesso.';
+  const texto = (body.texto ?? '').trim() || t('onb.mensagem_padrao');
   if (texto.length > 4096) {
-    return c.json({ ok: false, erro: 'A mensagem de teste excede 4096 caracteres.' }, 400);
+    return c.json({ ok: false, erro: t('api.teste_longo') }, 400);
   }
 
   const provider = await obterProvider(c.env, db, user.id);
@@ -86,13 +88,19 @@ conectarRoutes.post('/api/conectar/testar', async (c) => {
     ok: envio.ok,
   });
   if (!envio.ok) {
-    return c.json({ ok: false, code: 'TEXLO-META-ENVIO', erro: envio.erro }, 502);
+    return c.json(
+      {
+        ok: false,
+        code: 'TEXLO-META-ENVIO',
+        erro: t('api.meta_envio', { detalhe: envio.erro ?? '' }),
+      },
+      502,
+    );
   }
   return c.json({
     ok: true,
     wabaMessageId: envio.wabaMessageId,
     destino: `+${destino}`,
-    aviso:
-      'A Meta aceitou o envio. Texto livre só chega a quem escreveu para o seu número nas últimas 24h; fora disso use um template aprovado.',
+    aviso: t('api.teste_aviso'),
   });
 });

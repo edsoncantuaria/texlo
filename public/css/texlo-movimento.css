@@ -1,24 +1,27 @@
-/* Texlo — assinatura de movimento: o carimbo bate, os ticks acendem em sequência.
-   Somente transform e opacity. */
-@keyframes tick-acende {
-  from { opacity: 0; transform: translateY(2px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* Texlo — movimento: a etapa atual do ciclo avança. Somente transform e opacity. */
 @keyframes skel-pulso { 50% { opacity: 0.45; } }
 @keyframes folha-entra {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
+@keyframes etapa-atual {
+  from { opacity: 0.25; transform: scaleX(0); }
+  to { opacity: 1; transform: scaleX(1); }
+}
 
+@media (prefers-reduced-motion: no-preference) {
+  .stagger > * { animation: folha-entra 260ms var(--ease) both; }
+  .stagger > *:nth-child(2) { animation-delay: 40ms; }
+  .stagger > *:nth-child(3) { animation-delay: 80ms; }
+  .stagger > *:nth-child(n + 4) { animation-delay: 120ms; }
 
-.ticks.animando .t1 { animation: tick-acende 180ms var(--ease) both; }
-.ticks.animando .t2 { animation: tick-acende 180ms var(--ease) 200ms both; }
-.stagger > * { animation: folha-entra 260ms var(--ease) both; }
-.stagger > *:nth-child(2) { animation-delay: 40ms; }
-.stagger > *:nth-child(3) { animation-delay: 80ms; }
-.stagger > *:nth-child(n + 4) { animation-delay: 120ms; }
-[data-rev] { opacity: 0; transform: translateY(16px); transition: opacity 420ms var(--ease), transform 420ms var(--ease); }
-[data-rev].in { opacity: 1; transform: translateY(0); }
+  /* Uma passagem: enviada, entregue, lida e falhou. Cada barra permanece preenchida. */
+  .ciclo-etapas li::before,
+  .ciclo-etapas li:not([data-etapa='enviada'])::before { opacity: 1; animation: etapa-atual 1.2s var(--ease) both; }
+  .ciclo-etapas li:nth-child(2)::before { animation-delay: 1.2s; }
+  .ciclo-etapas li:nth-child(3)::before { animation-delay: 2.4s; }
+  .ciclo-etapas li:nth-child(4)::before { animation-delay: 3.6s; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -28,5 +31,4 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  [data-rev] { opacity: 1 !important; transform: none !important; }
 }

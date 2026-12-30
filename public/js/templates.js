@@ -3,27 +3,34 @@
   const V = window.Texlo;
   if (!V) return;
 
+  const t = V.t;
   let templates = [];
   let filtro = 'todos';
 
   async function carregar() {
+    const grid = document.getElementById('tpl-grid');
+    if (!templates.length) V.estado(grid, { tipo: 'carregando' });
     const r = await V.api('/api/templates');
-    if (r.ok) templates = r.templates || [];
+    if (!r.ok) {
+      V.erroArea(grid, r.erro, carregar);
+      return;
+    }
+    templates = r.templates || [];
     render();
   }
 
   function renderFiltros() {
     const counts = {
       todos: templates.length,
-      aprovado: templates.filter((t) => t.status === 'aprovado').length,
-      pendente: templates.filter((t) => t.status === 'pendente').length,
-      rejeitado: templates.filter((t) => t.status === 'rejeitado').length,
+      aprovado: templates.filter((m) => m.status === 'aprovado').length,
+      pendente: templates.filter((m) => m.status === 'pendente').length,
+      rejeitado: templates.filter((m) => m.status === 'rejeitado').length,
     };
     const defs = [
-      ['todos', `Todos (${counts.todos})`],
-      ['aprovado', `Aprovados (${counts.aprovado})`],
-      ['pendente', `Pendentes (${counts.pendente})`],
-      ['rejeitado', `Rejeitados (${counts.rejeitado})`],
+      ['todos', t('tpl.todos', { n: counts.todos })],
+      ['aprovado', t('tpl.aprovados', { n: counts.aprovado })],
+      ['pendente', t('tpl.pendentes', { n: counts.pendente })],
+      ['rejeitado', t('tpl.rejeitados', { n: counts.rejeitado })],
     ];
     const box = document.getElementById('tpl-filtros');
     box.innerHTML = defs
@@ -42,28 +49,36 @@
 
   function render() {
     renderFiltros();
-    const lista = filtro === 'todos' ? templates : templates.filter((t) => t.status === filtro);
+    const lista = filtro === 'todos' ? templates : templates.filter((m) => m.status === filtro);
     const grid = document.getElementById('tpl-grid');
+    if (!lista.length) {
+      V.estado(grid, {
+        tipo: 'vazio',
+        texto: t('tpl.vazio'),
+        acao: { rotulo: t('tpl.novo'), onClick: () => document.getElementById('btn-novo-tpl').click() },
+      });
+      return;
+    }
     grid.innerHTML = lista
       .map(
-        (t) => `<article class="card" style="display:flex;flex-direction:column;gap:12px">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        (m) => `<article class="card tpl-card">
+        <div class="card-head">
           <div>
-            <div class="mono" style="font-weight:700;font-size:14px">${V.esc(t.nome)}</div>
-            <div class="muted" style="font-size:12px">${V.esc(t.categoria)} · ${V.esc(t.idioma)}</div>
+            <div class="mono tpl-nome">${V.esc(m.nome)}</div>
+            <div class="muted">${V.esc(t(`categoria.${m.categoria}`))} · ${V.esc(m.idioma)}</div>
           </div>
-          ${V.chipStatus(t.status)}
+          ${V.chipStatus(m.status)}
         </div>
-        <div class="card-soft tpl-preview">${V.fmtTemplate(t.corpo)}</div>
-        ${t.motivo ? `<div style="font-size:12px;color:var(--perigo);background:var(--perigo-fundo);padding:8px 10px;border-radius:8px">Motivo: ${V.esc(t.motivo)}</div>` : ''}
+        <div class="card-soft">${V.fmtTemplate(m.corpo)}</div>
+        ${m.motivo ? `<div class="alerta alerta-erro">${V.esc(t('tpl.motivo', { motivo: m.motivo }))}</div>` : ''}
         <div class="card-foot">
-          <span class="mono muted" style="font-size:11px">Atualizado ${V.esc(t.atualizado)}</span>
+          <span class="mono muted">${V.esc(t('tpl.atualizado', { data: m.atualizado }))}</span>
           ${
-            t.status === 'rejeitado'
-              ? `<button type="button" class="btn btn-sm btn-soft" data-reenviar="${t.id}">Corrigir e reenviar</button>`
-              : t.status === 'pendente'
-                ? '<button type="button" class="btn btn-sm" disabled title="Disponível após aprovação da Meta">Aguardando Meta</button>'
-                : '<a class="btn btn-sm btn-ghost" href="/campanhas">Usar em campanha</a>'
+            m.status === 'rejeitado'
+              ? `<button type="button" class="btn btn-sm btn-soft" data-reenviar="${m.id}">${t('tpl.reenviar')}</button>`
+              : m.status === 'pendente'
+                ? `<button type="button" class="btn btn-sm" disabled>${t('tpl.aguardando')}</button>`
+                : `<a class="btn btn-sm btn-ghost" href="/campanhas">${t('tpl.usar')}</a>`
           }
         </div>
       </article>`,
@@ -77,10 +92,10 @@
           body: JSON.stringify({}),
         });
         if (!r.ok) {
-          V.toast(r.erro || 'Erro ao reenviar.', 'err');
+          V.toast(r.erro || t('tpl.erro_reenviar'), 'err');
           return;
         }
-        V.toast('Template corrigido e reenviado para revisão da Meta.');
+        V.toast(t('tpl.reenviado'));
         await carregar();
       }),
     );
@@ -90,7 +105,7 @@
     const corpo = document.getElementById('tpl-corpo')?.value || '';
     const prev = document.getElementById('tpl-previa-live');
     if (prev) {
-      prev.innerHTML = `${V.fmtTemplate(corpo || 'Digite o corpo do template...')}<div class="bolha-meta"><span>prévia</span></div>`;
+      prev.innerHTML = `${V.fmtTemplate(corpo || t('tpl.digite'))}<div class="bolha-meta"><span>${t('comum.previa')}</span></div>`;
     }
   }
 
@@ -128,7 +143,7 @@
         return;
       }
       V.fecharModal('modal-tpl');
-      V.toast(`Template "${r.nome}" enviado para a Meta (status: ${r.status}).`);
+      V.toast(t('tpl.enviado', { nome: r.nome, status: t(`chip.${r.status}`) }));
       await carregar();
     });
 
@@ -139,7 +154,7 @@
       const r = await V.api('/api/templates/sincronizar', { method: 'POST' });
       btn.classList.remove('is-loading');
       btn.disabled = false;
-      V.toast(r.ok ? r.mensagem : r.erro || 'Não foi possível sincronizar.', r.ok ? 'ok' : 'err');
+      V.toast(r.ok ? r.mensagem : r.erro || t('tpl.erro_sync'), r.ok ? 'ok' : 'err');
       await carregar();
     });
 

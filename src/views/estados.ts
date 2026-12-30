@@ -1,117 +1,118 @@
-import type { ConfiguracaoMeta, UsuarioContext } from '../types';
-import { renderAppShell } from './layout';
+import type { Chave, Tradutor } from '../i18n';
+import { renderAppShell, type ContextoShell } from './layout';
 
-export function renderEstadosPage(opts: {
-  usuario: UsuarioContext;
-  config: ConfiguracaoMeta;
-  abertasCount: number;
-}): string {
+function cartao(
+  t: Tradutor,
+  opts: { titulo: Chave; tag: Chave; classe: string; id?: string; corpo: string },
+): string {
+  const id = opts.id ? ` id="${opts.id}"` : '';
+  return `<article class="card pilha">
+        <div class="card-head"><h2 class="card-title">${t(opts.titulo)}</h2><span class="chip ${opts.classe}"${id}>${t(opts.tag)}</span></div>
+        ${opts.corpo}
+      </article>`;
+}
+
+const vazio = (t: Tradutor, titulo: Chave, texto: Chave, acao = ''): string =>
+  `<div class="estado"><strong>${t(titulo)}</strong><p class="muted">${t(texto)}</p>${acao}</div>`;
+
+export function renderEstadosPage(ctx: ContextoShell): string {
+  const { t } = ctx;
+  const botao = (id: string, rotulo: Chave, classe = ''): string =>
+    `<button type="button" class="btn btn-sm ${classe}" id="${id}">${t(rotulo)}</button>`;
+
+  const cartoes = [
+    cartao(t, {
+      titulo: 'est.t1',
+      tag: 'est.t1_tag',
+      classe: 'chip-neutro',
+      corpo: vazio(
+        t,
+        'est.t1_titulo',
+        'est.t1_texto',
+        `<a class="btn btn-primary btn-sm" href="/conectar">${t('est.t1_cta')}</a>`,
+      ),
+    }),
+    cartao(t, {
+      titulo: 'est.t2',
+      tag: 'est.t2_tag',
+      classe: 'chip-neutro',
+      corpo: vazio(
+        t,
+        'est.t2_titulo',
+        'est.t2_texto',
+        botao('btn-limpar-filtro-est', 'est.t2_cta'),
+      ),
+    }),
+    cartao(t, {
+      titulo: 'est.t3',
+      tag: 'est.t3_tag',
+      classe: 'chip-resolvida',
+      corpo: vazio(t, 'est.t3_titulo', 'est.t3_texto'),
+    }),
+    cartao(t, {
+      titulo: 'est.t4',
+      tag: 'est.t4_tag',
+      classe: 'chip-aberta',
+      corpo: `<div class="pilha" aria-hidden="true"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>${botao('btn-sim-load', 'est.t4_cta')}`,
+    }),
+    cartao(t, {
+      titulo: 'est.t5',
+      tag: 'est.t5_tag',
+      classe: 'chip-erro',
+      id: 'est-err-chip',
+      corpo: `<div id="est-err-box" class="alerta alerta-erro"><strong>${t('est.t5_titulo')}</strong><p>${t('est.t5_texto')}</p><span class="mono">${t('est.t5_codigo')}</span></div>${botao('btn-retry-503', 'comum.tentar', 'btn-primary')}`,
+    }),
+    cartao(t, {
+      titulo: 'est.t6',
+      tag: 'est.t6_tag',
+      classe: 'chip-erro',
+      corpo: `<div class="field invalid" id="est-campo-tel"><label for="est-tel-inp">${t('est.t6_campo')}</label><input id="est-tel-inp" class="mono" type="text" value="1198765"><span class="err-msg">${t('est.t6_erro')}</span></div>${botao('btn-corrigir-tel', 'est.t6_cta')}`,
+    }),
+    cartao(t, {
+      titulo: 'est.t7',
+      tag: 'est.t7_tag',
+      classe: 'chip-aguardando',
+      id: 'est-parc-chip',
+      corpo: `<p class="muted" id="est-parc-txt">${t('est.t7_texto')}</p>${botao('btn-reenviar-parc', 'est.t7_cta', 'btn-soft')}`,
+    }),
+    cartao(t, {
+      titulo: 'est.t8',
+      tag: 'est.t8_off',
+      classe: 'chip-aguardando',
+      id: 'est-off-chip',
+      corpo: `<p class="muted" id="est-off-txt">${t('est.t8_off_texto')}</p>${botao('btn-toggle-off', 'est.t8_reconectar')}`,
+    }),
+    cartao(t, {
+      titulo: 'est.t9',
+      tag: 'est.t9_tag',
+      classe: 'chip-neutro',
+      corpo: `<p class="muted">${t('est.t9_texto')}</p><button type="button" class="btn btn-sm" disabled>${t('est.t9_cta')}</button>`,
+    }),
+    cartao(t, {
+      titulo: 'est.t10',
+      tag: 'tick.lida',
+      classe: 'chip-ok',
+      corpo: `<div class="previa"><div class="bolha bolha-minha">${t('est.t10_texto')}<div class="bolha-meta"><span class="mono">17:25</span><span id="est-suc-tick"></span></div></div></div>${botao('btn-replay-est', 'est.t10_cta', 'btn-primary')}`,
+    }),
+  ].join('');
+
   const bodyHtml = `<main class="page-body">
     <div class="page-head">
       <div>
-        <h1>Estados do sistema</h1>
-        <p class="page-sub">Como o console se comporta: vazio, carregando, erro com nova tentativa, parcial, offline, sem permissão e sucesso.</p>
+        <h1>${t('nav.estados')}</h1>
+        <p class="page-sub">${t('est.sub')}</p>
       </div>
       <div class="page-actions">
-        <button type="button" class="btn btn-primary" id="btn-toast-demo">Disparar toast</button>
+        <button type="button" class="btn btn-primary" id="btn-toast-demo">${t('est.toast_btn')}</button>
       </div>
     </div>
-
-    <section class="grid-2">
-      <article class="card">
-        <div class="card-head"><h2 class="card-title">1. Vazio — primeiro uso</h2><span class="chip chip-neutro">Vazio</span></div>
-        <div class="card-soft" style="text-align:center;padding:24px">
-          <strong style="display:block;margin-bottom:6px">Nenhuma conversa recebida ainda</strong>
-          <p class="muted" style="margin-bottom:14px">Conecte seu número comercial e envie uma mensagem de teste para ver o inbox ganhar vida.</p>
-          <a class="btn btn-primary btn-sm" href="/conectar">Conectar primeiro número</a>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><h2 class="card-title">2. Vazio — filtro sem resultado</h2><span class="chip chip-neutro">Busca</span></div>
-        <div class="card-soft" style="text-align:center;padding:24px">
-          <strong style="display:block;margin-bottom:6px">Nenhuma conversa para “borda recheada”</strong>
-          <p class="muted" style="margin-bottom:14px">Tente buscar pelo número do pedido ou limpe os filtros ativos.</p>
-          <button type="button" class="btn btn-sm" id="btn-limpar-filtro-est">Limpar filtros</button>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><h2 class="card-title">3. Conclusão — inbox zerado</h2><span class="chip chip-resolvida">Fila zerada</span></div>
-        <div class="card-soft" style="text-align:center;padding:24px">
-          <strong style="display:block;margin-bottom:6px">Todas as conversas abertas foram respondidas</strong>
-          <p class="muted">A fila de atendimento está em dia. Novas mensagens aparecerão aqui automaticamente.</p>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><h2 class="card-title">4. Carregando</h2><span class="chip chip-aberta">Sincronizando</span></div>
-        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
-          <div class="skel" style="width:60%"></div>
-          <div class="skel" style="width:92%"></div>
-          <div class="skel" style="width:78%"></div>
-        </div>
-        <button type="button" class="btn btn-sm" id="btn-sim-load">Simular carregamento</button>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><h2 class="card-title">5. Erro de conexão com a Meta</h2><span class="chip chip-erro" id="est-err-chip">Falha 503</span></div>
-        <div id="est-err-box" style="border:2px solid var(--falha);border-radius:3px;padding:14px;margin-bottom:14px">
-          <strong style="color:var(--perigo);display:block;margin-bottom:4px">Não foi possível alcançar a WhatsApp Cloud API</strong>
-          <p style="font-size:13px;margin-bottom:6px">A fila preservou suas mensagens. Tente reconectar agora ou informe o código ao suporte.</p>
-          <span class="mono" style="font-size:12px;color:var(--perigo)">Código: TEXLO-NET-503</span>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-retry-503">Tentar novamente</button>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><h2 class="card-title">6. Erro de validação inline</h2><span class="chip chip-erro">Campo inválido</span></div>
-        <div class="field invalid" id="est-campo-tel" style="margin-bottom:12px">
-          <label for="est-tel-inp">Número do destinatário (E.164)</label>
-          <input id="est-tel-inp" class="mono" type="text" value="1198765">
-          <span class="err-msg">Informe DDI + DDD + número completo (ex.: +55 11 98765-0000).</span>
-        </div>
-        <button type="button" class="btn btn-sm" id="btn-corrigir-tel">Corrigir número</button>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><h2 class="card-title">7. Entrega parcial</h2><span class="chip chip-aguardando" id="est-parc-chip">2 de 3 entregues</span></div>
-        <p class="muted" style="margin-bottom:12px" id="est-parc-txt">Duas mensagens chegaram com sucesso; 1 destinatário estava temporariamente indisponível.</p>
-        <button type="button" class="btn btn-sm btn-soft" id="btn-reenviar-parc">Reenviar 1 pendente</button>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><h2 class="card-title">8. Offline (fila local ativa)</h2><span class="chip chip-aguardando" id="est-off-chip">Sem internet</span></div>
-        <p class="muted" style="margin-bottom:12px" id="est-off-txt">Você está vendo as conversas em cache. 2 respostas estão na fila e serão enviadas ao reconectar.</p>
-        <button type="button" class="btn btn-sm" id="btn-toggle-off">Simular reconexão</button>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><h2 class="card-title">9. Sem permissão</h2><span class="chip chip-neutro">Somente admin</span></div>
-        <p class="muted" style="margin-bottom:12px">Alterar credenciais da Meta exige acesso ao ambiente do Worker. Peça a quem administra o deploy.</p>
-        <button type="button" class="btn btn-sm" disabled>Alterar credenciais (bloqueado)</button>
-      </article>
-
-      <article class="card">
-        <div class="card-head"><h2 class="card-title">10. Sucesso — mensagem lida</h2><span class="chip chip-ok">Lida</span></div>
-        <div style="padding:12px;background:var(--folha-2);border-radius:10px;border:1px solid var(--linha);margin-bottom:12px">
-          <div class="bolha bolha-minha">
-            Pedido entregue com sucesso. Obrigado pela preferência!
-            <div class="bolha-meta"><span>17:25</span><span id="est-suc-tick"></span></div>
-          </div>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-replay-est">Reproduzir ticks</button>
-      </article>
-    </section>
+    <section class="grid-2">${cartoes}</section>
   </main>`;
 
-  return renderAppShell({
-    titulo: 'Estados do sistema',
+  return renderAppShell(ctx, {
+    titulo: t('nav.estados'),
     paginaAtiva: 'estados',
-    usuario: opts.usuario,
-    config: opts.config,
-    abertasCount: opts.abertasCount,
     bodyHtml,
-    scriptSrc: '/js/estados.js',
+    scripts: ['/js/estados.js'],
   });
 }

@@ -109,7 +109,7 @@ test('inbox: filtros em 1 linha, envio real, estado via webhook e bloqueio fora 
   await page.goto('/inbox', { waitUntil: 'networkidle' });
   await expect(page.locator('#conv-list .conv-item')).toHaveCount(8);
 
-  await expect(page.locator('#filtro-combo-btn')).toContainText('Todas');
+  await expect(page.locator('#filtro-combo-btn')).toContainText('All');
   await page.click('#filtro-combo-btn');
   await expect(page.locator('.filtro-combo-opcao')).toHaveCount(4);
   await page.locator('.filtro-combo-opcao[data-filtro="todas"]').click();
@@ -139,20 +139,20 @@ test('inbox: filtros em 1 linha, envio real, estado via webhook e bloqueio fora 
 
 test('conversa detalhada: envio de template com variáveis', async ({ page }) => {
   await page.goto('/conversa/conv-1', { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: 'Tipo de mensagem' }).click();
+  await page.getByRole('button', { name: 'Message type' }).click();
   await page.getByRole('option', { name: 'Template' }).click();
   // Drawer do composer: respostas rápidas e prévia sob demanda
-  await page.getByRole('button', { name: 'Respostas rápidas' }).click();
+  await page.getByRole('button', { name: 'Quick replies' }).click();
   await expect(page.locator('#composer-drawer')).toHaveClass(/aberto/);
   await expect(page.locator('#det-rr')).toContainText('/cardapio');
-  await page.getByRole('button', { name: 'Prévia', exact: true }).click();
+  await page.getByRole('button', { name: 'Preview', exact: true }).click();
   await expect(page.locator('#det-previa')).toBeVisible();
-  await page.getByRole('button', { name: 'Fechar painel' }).click();
+  await page.getByRole('button', { name: 'Close panel' }).click();
   await expect(page.locator('#composer-drawer')).not.toHaveClass(/aberto/);
-  await page.getByRole('button', { name: 'Tipo de mensagem' }).click();
+  await page.getByRole('button', { name: 'Message type' }).click();
   await page.getByRole('option', { name: 'Template' }).click();
-  await expect(page.getByRole('button', { name: 'Template aprovado' })).toBeVisible();
-  await page.getByRole('button', { name: 'Template aprovado' }).click();
+  await expect(page.getByRole('button', { name: 'Approved template' })).toBeVisible();
+  await page.getByRole('button', { name: 'Approved template' }).click();
   await page.getByRole('option').first().click();
   await page.fill('#var-1', 'Ana');
   await page.fill('#var-2', '1842');
@@ -182,9 +182,9 @@ test('campanhas: agendar com opt-in e cancelar em modal próprio', async ({ page
   );
 
   await page.goto('/campanhas', { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: 'Sobre campanhas e opt-in' }).click();
-  await expect(page.locator('.info-pop.open')).toContainText('opt-in ativo');
-  await expect(page.locator('.info-pop.open')).toContainText('rascunho');
+  await page.getByRole('button', { name: 'About campaigns and opt-in' }).click();
+  await expect(page.locator('.info-pop.open')).toContainText('active opt-in');
+  await expect(page.locator('.info-pop.open')).toContainText('draft');
   await page.keyboard.press('Escape');
   await page.click('#btn-nova-camp');
   await page.fill('#camp-nome', 'Campanha E2E Forno Alto');
@@ -197,7 +197,7 @@ test('campanhas: agendar com opt-in e cancelar em modal próprio', async ({ page
   await page.locator('#camp-tbody [data-cancelar]').first().click();
   await expect(page.locator('#modal-cancelar-camp')).toHaveClass(/open/);
   await page.click('#btn-confirmar-cancelar-camp');
-  await expect(page.locator('#camp-tbody')).toContainText('Cancelada');
+  await expect(page.locator('#camp-tbody')).toContainText('Cancelled');
 });
 
 test('automações: criar automação e resposta rápida', async ({ page }) => {
@@ -211,8 +211,8 @@ test('automações: criar automação e resposta rápida', async ({ page }) => {
 
   await page.click('#btn-editar-fora');
   await expect(page.locator('#modal-fora')).toHaveClass(/open/);
-  await expect(page.getByRole('button', { name: 'Início do expediente' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Fim do expediente' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Opening time' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Closing time' })).toBeVisible();
   await page.click('#modal-fora [data-close-modal]');
   await page.click('#btn-nova-rr');
   await page.fill('#rr-atalho', '/teste');
@@ -224,18 +224,58 @@ test('automações: criar automação e resposta rápida', async ({ page }) => {
 
 test('métricas: trocar período e exportar CSV', async ({ page, request }) => {
   await page.goto('/metricas', { waitUntil: 'networkidle' });
-  await expect(page.locator('#met-periodo')).toContainText('Últimos 7 dias');
-  await expect(page.locator('#met-kpis')).toContainText('enviadas');
-  await expect(page.locator('#met-kpis')).toContainText('respondidas');
+  await expect(page.locator('#met-periodo')).toContainText('last 7 days');
+  await expect(page.locator('#met-kpis')).toContainText('sent');
+  await expect(page.locator('#met-kpis')).toContainText('replied');
   await expect(page.locator('#met-kpis .kpi')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Selecionar período' }).click();
-  await page.getByRole('option', { name: 'Últimos 30 dias' }).click();
-  await expect(page.locator('#met-periodo')).toContainText('Últimos 30 dias');
+  await page.getByRole('button', { name: 'Select period' }).click();
+  await page.getByRole('option', { name: 'Last 30 days' }).click();
+  await expect(page.locator('#met-periodo')).toContainText('last 30 days');
   const csvRes = await request.get('/api/metricas/export.csv?periodo=30d');
   expect(csvRes.status()).toBe(200);
   const linhas = (await csvRes.text()).trim().split('\n');
   expect(linhas[0]).toBe('dia,enviadas,entregues,lidas,respondidas');
   expect(linhas).toHaveLength(31);
+});
+
+test('celular: tabelas viram cards sem cortar campos nem ficar sob a barra inferior', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const telas = [
+    { rota: '/metricas', corpos: ['#met-camp-body', '#met-atend-body'] },
+    { rota: '/campanhas', corpos: ['#camp-tbody'] },
+    { rota: '/configuracoes', corpos: ['#wh-tbody'] },
+  ];
+  for (const lang of ['en', 'pt-BR', 'es']) {
+    for (const { rota, corpos } of telas) {
+      await page.goto(`${rota}?lang=${lang}`, { waitUntil: 'networkidle' });
+      for (const corpo of corpos) {
+        await expect(page.locator(`${corpo} td[data-label]`).first()).toBeVisible();
+        for (const linha of await page.locator(`${corpo} tr`).all()) {
+          const ultimo = linha.locator('td').last();
+          await expect(ultimo).toBeVisible();
+          await expect(ultimo).toHaveAttribute('data-label', /\S/);
+        }
+      }
+      const cortes = await page.evaluate(() =>
+        [document.documentElement, ...document.querySelectorAll('.table-wrap')]
+          .map((el) => el.scrollWidth - el.clientWidth)
+          .filter((sobra) => sobra > 1),
+      );
+      expect(cortes, `Scroll horizontal em ${rota} (${lang})`).toEqual([]);
+
+      const folga = await page.evaluate(() => {
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+        const barra = document.querySelector('.mobile-nav')!.getBoundingClientRect().top;
+        return (
+          barra -
+          document.querySelector('.page-body')!.lastElementChild!.getBoundingClientRect().bottom
+        );
+      });
+      expect(folga, `Fim de ${rota} (${lang}) sob a barra`).toBeGreaterThanOrEqual(0);
+    }
+  }
 });
 
 test('configurações: token só mascarado e webhook idempotente', async ({ page, request }) => {
@@ -244,7 +284,7 @@ test('configurações: token só mascarado e webhook idempotente', async ({ page
   expect(await page.content()).not.toContain(E2E.metaToken);
   expect(await page.content()).not.toContain(E2E.metaAppSecret);
   await page.click('#btn-testar-wh');
-  await expect(page.locator('#toast')).toContainText('Cadastre a URL na Meta');
+  await expect(page.locator('#toast')).toContainText('Register the URL in Meta');
 
   const corpo = payloadTemplate('promo_fim_de_semana', 'APPROVED');
   const r1 = (await (await webhook(request, corpo)).json()) as { processados: number };
@@ -269,9 +309,9 @@ test('mensagem recebida entra sem opt-in e a equipe registra a autorização', a
   await page.goto('/inbox', { waitUntil: 'networkidle' });
   await page.locator('#conv-list .conv-item', { hasText: 'Contato Webhook' }).click();
   await page.click('#btn-detalhes-contato');
-  await expect(page.locator('#contato-painel')).toContainText('Sem autorização');
+  await expect(page.locator('#contato-painel')).toContainText('No authorization');
   await page.click('#btn-opt-in');
-  await expect(page.locator('#contato-painel')).toContainText('Autorizado pelo contato');
+  await expect(page.locator('#contato-painel')).toContainText('Authorized by the contact');
 });
 
 test('recuperação de senha: link só por e-mail, de uso único', async ({ browser, request }) => {
@@ -313,5 +353,30 @@ test('recuperação de senha com SMTP recusando não responde ok', async ({ brow
     data: { destino: '+5511987654321' },
   });
   expect(envio.status()).toBe(403);
+  await ctx.close();
+});
+
+test('idiomas: inglês por padrão, troca pela bandeira e ciclo parado sem movimento', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    storageState: { cookies: [], origins: [] },
+    reducedMotion: 'reduce',
+  });
+  const page = await ctx.newPage();
+  await page.goto(`${E2E.appUrl}/`);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('.ciclo-etapas li')).toHaveCount(4);
+  const opacidades = await page
+    .locator('.ciclo-etapas li')
+    .evaluateAll((itens) => itens.map((li) => getComputedStyle(li, '::before').opacity));
+  expect(opacidades).toEqual(['1', '0.25', '0.25', '0.25']);
+  for (const lang of ['pt-BR', 'es']) {
+    await page.locator(`.land-header .idiomas a[href*="lang=${lang}"]`).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await page.goto(`${E2E.appUrl}/entrar`);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await page.goto(`${E2E.appUrl}/`);
+  }
   await ctx.close();
 });

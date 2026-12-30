@@ -3,6 +3,7 @@
   const V = window.Texlo;
   if (!V) return;
 
+  const t = V.t;
   const convId = document.body.dataset.convId || '';
   let conv = null;
   let templates = [];
@@ -18,8 +19,22 @@
       V.api('/api/templates'),
       V.api('/api/automacoes'),
     ]);
-    if (rC.ok) conv = rC.conversas.find((x) => x.id === convId) || rC.conversas[0];
-    if (rT.ok) templates = (rT.templates || []).filter((t) => t.status === 'aprovado');
+    const msgs = document.getElementById('det-msgs');
+    if (!rC.ok) {
+      V.erroArea(msgs, rC.erro, carregar);
+      return;
+    }
+    conv = rC.conversas.find((x) => x.id === convId) || null;
+    if (!conv) {
+      document.querySelector('#conversa-main .chat-composer').hidden = true;
+      V.estado(msgs, {
+        tipo: 'vazio',
+        texto: t('conv.sem_conversa'),
+        acao: { rotulo: t('nf.voltar'), href: '/inbox' },
+      });
+      return;
+    }
+    if (rT.ok) templates = (rT.templates || []).filter((m) => m.status === 'aprovado');
     if (rA.ok) respostas = rA.respostasRapidas || [];
     renderTudo();
   }
@@ -30,13 +45,13 @@
     document.getElementById('det-tel').textContent = conv.telefone;
     document.getElementById('det-chip').innerHTML = V.chipStatus(conv.status);
     document.getElementById('det-toggle-status').textContent =
-      conv.status === 'resolvida' ? 'Reabrir conversa' : 'Resolver conversa';
+      t(conv.status === 'resolvida' ? 'inbox.reabrir' : 'inbox.resolver');
 
     const sel = document.getElementById('det-transf');
     sel.innerHTML = atendentesDe(conv.atendente)
       .map(
         (a) =>
-          `<option value="${V.esc(a)}"${a === conv.atendente ? ' selected' : ''}>Atendente: ${V.esc(a)}</option>`,
+          `<option value="${V.esc(a)}"${a === conv.atendente ? ' selected' : ''}>${V.esc(t('conv.atendente', { nome: a }))}</option>`,
       )
       .join('');
 
@@ -45,7 +60,7 @@
     fio.dataset.janelaMin = String(conv.janelaMinutos);
     fio.innerHTML = `
       <div class="fio-janela-label">
-        <span>${conv.janelaAberta ? `Janela de 24h aberta · fecha em <strong class="mono" data-janela-tempo>${conv.janelaRestante}</strong>` : 'Janela de 24h encerrada — envie um template aprovado pela Meta'}</span>
+        <span>${conv.janelaAberta ? `${t('conv.janela_aberta')} <strong class="mono" data-janela-tempo>${conv.janelaRestante}</strong>` : t('conv.janela_fechada')}</span>
       </div>
       <div class="fio-janela-bar"><div class="fio-janela-fill" style="transform:scaleX(${V.janelaScale(conv.janelaPct)})"></div></div>`;
   }
@@ -56,7 +71,7 @@
     el.innerHTML = conv.mensagens
       .map((m) => {
         if (m.de === 'nota') {
-          return `<div class="bolha-row sistema"><div class="bolha bolha-nota"><strong>Nota interna:</strong> ${V.esc(m.texto)}<div class="bolha-meta"><span>${V.esc(m.hora)}</span></div></div></div>`;
+          return `<div class="bolha-row sistema"><div class="bolha bolha-nota"><strong>${t('conv.nota')}</strong> ${V.esc(m.texto)}<div class="bolha-meta"><span>${V.esc(m.hora)}</span></div></div></div>`;
         }
         return `<div class="bolha-row ${m.de === 'cliente' ? 'cliente' : 'minha'}">
           <div class="bolha ${m.de === 'cliente' ? 'bolha-cliente' : 'bolha-minha'}">
@@ -78,16 +93,16 @@
     }
     if (tipoAtivo === 'template') {
       const id = document.getElementById('cf-tpl')?.value;
-      const t = templates.find((x) => x.id === id) || templates[0];
-      if (!t) return { tipo: 'template', texto: '' };
+      const tpl = templates.find((x) => x.id === id) || templates[0];
+      if (!tpl) return { tipo: 'template', texto: '' };
       const vars = Array.from(document.querySelectorAll('[data-tpl-var]')).map((el) =>
         el.value.trim(),
       );
-      let txt = t.corpo;
+      let txt = tpl.corpo;
       vars.forEach((v, i) => {
         txt = txt.replaceAll(`{{${i + 1}}}`, v || `{{${i + 1}}}`);
       });
-      return { tipo: 'template', templateId: t.id, variaveis: vars, texto: txt };
+      return { tipo: 'template', templateId: tpl.id, variaveis: vars, texto: txt };
     }
     const opcoes = ['cf-b1', 'cf-b2', 'cf-b3']
       .map((id) => document.getElementById(id)?.value.trim() || '')
@@ -113,19 +128,19 @@
     box.innerHTML = `<div class="bolha bolha-minha">
       ${V.esc(p.texto)}
       ${p.botoes ? `<div class="bolha-btns">${p.botoes.map((b) => `<span class="bolha-btn-item">${V.esc(b)}</span>`).join('')}</div>` : ''}
-      <div class="bolha-meta"><span>agora</span></div>
+      <div class="bolha-meta"><span>${t('comum.agora')}</span></div>
     </div>`;
   }
 
   function renderVariaveisTpl() {
     const id = document.getElementById('cf-tpl')?.value;
-    const t = templates.find((x) => x.id === id) || templates[0];
+    const tpl = templates.find((x) => x.id === id) || templates[0];
     const varsEl = document.getElementById('cf-tpl-vars');
-    if (!t || !varsEl) return;
-    varsEl.innerHTML = (t.exemplos || [])
+    if (!tpl || !varsEl) return;
+    varsEl.innerHTML = (tpl.exemplos || [])
       .map(
         (ex, i) =>
-          `<div class="field"><label for="var-${i + 1}">Variável {{${i + 1}}}</label><input id="var-${i + 1}" data-tpl-var="${i + 1}" type="text" value="" placeholder="${V.esc(ex)}"></div>`,
+          `<div class="field"><label for="var-${i + 1}">${t('conv.variavel', { v: `{{${i + 1}}}` })}</label><input id="var-${i + 1}" data-tpl-var="${i + 1}" type="text" value="" placeholder="${V.esc(ex)}"></div>`,
       )
       .join('');
     varsEl.querySelectorAll('input').forEach((el) => el.addEventListener('input', atualizarPrevia));
@@ -143,12 +158,16 @@
     sincronizarTipo();
     const box = document.getElementById('composer-fields');
     if (tipoAtivo === 'texto') {
-      box.innerHTML = `<textarea id="cf-texto" placeholder="Escreva a resposta..." ${conv && !conv.janelaAberta ? 'disabled' : ''}></textarea>`;
+      box.innerHTML = `<textarea id="cf-texto" placeholder="${t('conv.resposta_ph')}" aria-label="${t('conv.resposta_ph')}" ${conv && !conv.janelaAberta ? 'disabled' : ''}></textarea>`;
     } else if (tipoAtivo === 'template') {
+      if (!templates.length) {
+        V.estado(box, { tipo: 'vazio', texto: t('conv.sem_tpl'), acao: { rotulo: t('nav.templates'), href: '/templates' } });
+        return;
+      }
       box.innerHTML = `
         <div class="field" style="margin-bottom:10px">
-          <label for="cf-tpl">Template aprovado</label>
-          <select id="cf-tpl">${templates.map((t) => `<option value="${t.id}">${V.esc(t.nome)} (${V.esc(t.categoria)})</option>`).join('')}</select>
+          <label for="cf-tpl">${t('conv.tpl_aprovado')}</label>
+          <select id="cf-tpl">${templates.map((m) => `<option value="${m.id}">${V.esc(m.nome)} (${V.esc(t(`categoria.${m.categoria}`))})</option>`).join('')}</select>
         </div>
         <div class="grid-3" id="cf-tpl-vars" style="gap:8px"></div>`;
       document.getElementById('cf-tpl')?.addEventListener('change', renderVariaveisTpl);
@@ -156,8 +175,8 @@
       return;
     } else {
       const lista = tipoAtivo === 'lista';
-      box.innerHTML = `<div class="field" style="margin-bottom:8px"><label for="${lista ? 'cf-ltxt' : 'cf-btxt'}">${lista ? 'Título da lista' : 'Texto principal'}</label><input id="${lista ? 'cf-ltxt' : 'cf-btxt'}" type="text" maxlength="1024" placeholder="Mensagem enviada ao cliente"></div>
-        <div class="grid-${lista ? '3' : '2'}" style="gap:8px"><input id="cf-b1" type="text" maxlength="${lista ? 24 : 20}" placeholder="Opção 1"><input id="cf-b2" type="text" maxlength="${lista ? 24 : 20}" placeholder="Opção 2"><input id="cf-b3" type="text" maxlength="${lista ? 24 : 20}" placeholder="Opção 3"></div>`;
+      box.innerHTML = `<div class="field" style="margin-bottom:8px"><label for="${lista ? 'cf-ltxt' : 'cf-btxt'}">${t(lista ? 'conv.titulo_lista' : 'conv.texto_principal')}</label><input id="${lista ? 'cf-ltxt' : 'cf-btxt'}" type="text" maxlength="1024" placeholder="${t('conv.texto_ph')}"></div>
+        <div class="grid-${lista ? '3' : '2'}" style="gap:8px"><input id="cf-b1" type="text" maxlength="${lista ? 24 : 20}" placeholder="${t('conv.opcao', { n: 1 })}" aria-label="${t('conv.opcao', { n: 1 })}"><input id="cf-b2" type="text" maxlength="${lista ? 24 : 20}" placeholder="${t('conv.opcao', { n: 2 })}" aria-label="${t('conv.opcao', { n: 2 })}"><input id="cf-b3" type="text" maxlength="${lista ? 24 : 20}" placeholder="${t('conv.opcao', { n: 3 })}" aria-label="${t('conv.opcao', { n: 3 })}"></div>`;
     }
     box
       .querySelectorAll('input,select,textarea')
@@ -170,12 +189,11 @@
     if (!drawer) return;
     const titulo = document.getElementById('composer-drawer-titulo');
     const ehPrevia = secao === 'previa';
-    if (titulo) titulo.textContent = ehPrevia ? 'Prévia como o cliente vê' : 'Respostas rápidas';
+    if (titulo) titulo.textContent = t(ehPrevia ? 'conv.previa_titulo' : 'inbox.rapidas');
     document.getElementById('drawer-secao-rr').hidden = ehPrevia;
     document.getElementById('drawer-secao-previa').hidden = !ehPrevia;
     if (ehPrevia) atualizarPrevia();
-    drawer.classList.add('aberto');
-    drawer.setAttribute('aria-hidden', 'false');
+    V.painel(drawer, true);
     document.getElementById('btn-ver-rr')?.setAttribute('aria-expanded', String(!ehPrevia));
     document.getElementById('btn-ver-previa')?.setAttribute('aria-expanded', String(ehPrevia));
   }
@@ -183,8 +201,7 @@
   function fecharDrawer() {
     const drawer = document.getElementById('composer-drawer');
     if (!drawer) return;
-    drawer.classList.remove('aberto');
-    drawer.setAttribute('aria-hidden', 'true');
+    V.painel(drawer, false);
     document.getElementById('btn-ver-rr')?.setAttribute('aria-expanded', 'false');
     document.getElementById('btn-ver-previa')?.setAttribute('aria-expanded', 'false');
   }
@@ -198,9 +215,9 @@
           r,
         ) => `<button type="button" class="card-soft" style="text-align:left;cursor:pointer;padding:12px" data-rr="${V.esc(r.texto)}">
         <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px">
-          <strong>${V.esc(r.titulo)}</strong><span class="mono" style="font-size:12px;color:var(--realce)">${V.esc(r.atalho)}</span>
+          <strong>${V.esc(r.titulo)}</strong><span class="mono atalho">${V.esc(r.atalho)}</span>
         </div>
-        <div class="muted" style="font-size:13px">${V.esc(r.texto)}</div>
+        <div class="muted">${V.esc(r.texto)}</div>
       </button>`,
       )
       .join('');
@@ -212,7 +229,7 @@
         const tx = document.getElementById('cf-texto');
         if (tx) tx.value = b.dataset.rr;
         atualizarPrevia();
-        V.toast('Resposta rápida aplicada.');
+        V.toast(t('conv.rapida_ok'));
       }),
     );
   }
@@ -238,20 +255,28 @@
       if (e.key === 'Escape') fecharDrawer();
     });
     document.getElementById('det-transf')?.addEventListener('change', async (e) => {
-      await V.api(`/api/conversas/${convId}`, {
+      const r = await V.api(`/api/conversas/${convId}`, {
         method: 'PATCH',
         body: JSON.stringify({ atendente: e.target.value }),
       });
-      V.toast(`Conversa transferida para ${e.target.value}.`);
+      if (!r.ok) {
+        V.toast(r.erro, 'err');
+        return;
+      }
+      V.toast(t('conv.transferida', { nome: e.target.value }));
     });
     document.getElementById('det-toggle-status')?.addEventListener('click', async () => {
       if (!conv) return;
       const prox = conv.status === 'resolvida' ? 'aberta' : 'resolvida';
-      await V.api(`/api/conversas/${convId}`, {
+      const r = await V.api(`/api/conversas/${convId}`, {
         method: 'PATCH',
         body: JSON.stringify({ status: prox }),
       });
-      V.toast(prox === 'resolvida' ? 'Conversa resolvida.' : 'Conversa reaberta.');
+      if (!r.ok) {
+        V.toast(r.erro, 'err');
+        return;
+      }
+      V.toast(t(prox === 'resolvida' ? 'conv.resolvida' : 'inbox.reaberta_toast'));
       await carregar();
     });
     document.getElementById('det-enviar')?.addEventListener('click', async () => {
@@ -261,10 +286,10 @@
         body: JSON.stringify(p),
       });
       if (!r.ok) {
-        V.toast(r.erro || 'Erro ao enviar mensagem.', 'err');
+        V.toast(r.erro || t('conv.erro_envio'), 'err');
         return;
       }
-      V.toast('Mensagem enviada.');
+      V.toast(t('inbox.enviada_toast'));
       await carregar();
     });
     carregar();

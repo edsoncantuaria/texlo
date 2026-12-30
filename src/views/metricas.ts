@@ -1,74 +1,59 @@
-import type { ConfiguracaoMeta, UsuarioContext } from '../types';
-import { renderAppShell, ticksSvg } from './layout';
+import type { Chave } from '../i18n';
+import { ticksHtml } from './documento';
+import { renderAppShell, type ContextoShell } from './layout';
 
-export function renderMetricasPage(opts: {
-  usuario: UsuarioContext;
-  config: ConfiguracaoMeta;
-  abertasCount: number;
-}): string {
+export function renderMetricasPage(ctx: ContextoShell): string {
+  const { t } = ctx;
+  const th = (chave: Chave, direita = false): string =>
+    `<th${direita ? ' class="r"' : ''}>${t(chave)}</th>`;
   const bodyHtml = `<main class="page-body">
     <div class="page-head">
       <div>
-        <h1>Métricas de entrega e leitura</h1>
-        <p class="page-sub" id="met-periodo">Período: últimos 7 dias.</p>
+        <h1>${t('met.titulo')}</h1>
+        <p class="page-sub" id="met-periodo">${t('comum.carregando')}</p>
       </div>
       <div class="page-actions">
-        <select id="met-sel-periodo" class="period-select" aria-label="Selecionar período">
-                    <option value="7d" selected>Últimos 7 dias</option>
-          <option value="30d">Últimos 30 dias</option>
+        <select id="met-sel-periodo" class="period-select" aria-label="${t('met.selecionar')}">
+          <option value="7d" selected>${t('met.ultimos', { n: 7 })}</option>
+          <option value="30d">${t('met.ultimos', { n: 30 })}</option>
         </select>
-        <button type="button" class="btn" id="btn-export-csv">Exportar CSV</button>
+        <button type="button" class="btn" id="btn-export-csv">${t('met.exportar')}</button>
       </div>
     </div>
 
     <section id="met-kpis"></section>
 
-    <section class="card" style="display:flex;flex-direction:column;gap:12px">
-      <div class="card-head" style="margin-bottom:0">
-        <h2 class="card-title">Entregues, lidas e respondidas por dia</h2>
+    <section class="card pilha">
+      <div class="card-head">
+        <h2 class="card-title">${t('met.por_dia')}</h2>
         <div class="legenda">
-          <span>${ticksSvg('entregue')}</span>
-          <span>${ticksSvg('lida')}</span>
-          <span><i class="legenda-resp" aria-hidden="true"></i>Respondidas</span>
+          <span>${ticksHtml(t, 'entregue')}</span>
+          <span>${ticksHtml(t, 'lida')}</span>
+          <span><i class="legenda-resp" aria-hidden="true"></i>${t('met.respondidas')}</span>
         </div>
       </div>
-      <div class="chart-frame" id="met-chart" aria-label="Gráfico de barras por dia"></div>
+      <div class="chart-frame" id="met-chart" role="img" aria-label="${t('met.grafico')}"></div>
     </section>
 
     <section class="grid-2">
-      <div class="card" style="display:flex;flex-direction:column;gap:12px">
-        <div class="card-head" style="margin-bottom:0"><h2 class="card-title">Desempenho por campanha</h2></div>
+      <div class="card pilha">
+        <div class="card-head"><h2 class="card-title">${t('met.por_campanha')}</h2></div>
         <div class="table-wrap">
           <table class="vtable">
-            <thead>
-              <tr>
-                <th>Campanha</th>
-                <th class="r">Enviadas</th>
-                <th class="r">Entregues</th>
-                <th class="r">Lidas</th>
-                <th class="r">Resp.</th>
-              </tr>
-            </thead>
+            <thead><tr>${th('camp.col_campanha')}${th('camp.col_enviadas', true)}${th('camp.col_entregues', true)}${th('camp.col_lidas', true)}${th('met.resp', true)}</tr></thead>
             <tbody id="met-camp-body"></tbody>
           </table>
         </div>
       </div>
 
-      <div class="card" style="display:flex;flex-direction:column;gap:12px">
-        <div class="card-head" style="margin-bottom:0">
-          <h2 class="card-title">Respondidas por atendente</h2>
-          <span class="mono muted" style="font-size:12px" id="met-total-resp"></span>
+      <div class="card pilha">
+        <div class="card-head">
+          <h2 class="card-title">${t('met.por_atendente')}</h2>
+          <span class="mono muted" id="met-total-resp"></span>
         </div>
         <div class="table-wrap">
           <table class="vtable">
-            <thead>
-              <tr>
-                <th>Atendente</th>
-                <th>Tempo médio</th>
-                <th class="r">Respondidas</th>
-                <th class="r">Participação</th>
-              </tr>
-            </thead>
+            <thead><tr>${th('met.atendente')}${th('met.tempo')}${th('camp.col_enviadas', true)}${th('met.participacao', true)}</tr></thead>
             <tbody id="met-atend-body"></tbody>
           </table>
         </div>
@@ -76,13 +61,10 @@ export function renderMetricasPage(opts: {
     </section>
   </main>`;
 
-  return renderAppShell({
-    titulo: 'Métricas',
+  return renderAppShell(ctx, {
+    titulo: t('nav.metricas'),
     paginaAtiva: 'metricas',
-    usuario: opts.usuario,
-    config: opts.config,
-    abertasCount: opts.abertasCount,
     bodyHtml,
-    scriptSrc: '/js/metricas.js',
+    scripts: ['/js/metricas.js'],
   });
 }

@@ -3,13 +3,19 @@
   const V = window.Texlo;
   if (!V) return;
 
+  const t = V.t;
   let automacoes = [];
   let respostas = [];
   let fora = { ativo: true, inicio: '17:00', fim: '23:30', mensagem: '' };
 
   async function carregar() {
+    const rrBox = document.getElementById('rr-list');
+    if (!respostas.length) V.estado(rrBox, { tipo: 'carregando' });
     const r = await V.api('/api/automacoes');
-    if (!r.ok) return;
+    if (!r.ok) {
+      V.erroArea(rrBox, r.erro, carregar);
+      return;
+    }
     automacoes = r.automacoes || [];
     respostas = r.respostasRapidas || [];
     fora = r.foraHorario || fora;
@@ -20,11 +26,9 @@
     const principal = automacoes[0];
     if (principal) {
       document.getElementById('fluxo-status-chip').innerHTML = principal.ativa
-        ? V.chipStatus('aprovado', 'Ativo')
-        : V.chipStatus('rascunho', 'Pausado');
-      document.getElementById('btn-toggle-fluxo').textContent = principal.ativa
-        ? 'Desativar fluxo'
-        : 'Ativar fluxo';
+        ? V.chipStatus('aprovado', t('chip.ativo'))
+        : V.chipStatus('rascunho', t('chip.pausado'));
+      document.getElementById('btn-toggle-fluxo').textContent = t(principal.ativa ? 'aut.desativar' : 'aut.ativar');
       document.getElementById('flow-canvas').style.opacity = principal.ativa ? '1' : '0.55';
     }
     const extraBox = document.getElementById('aut-extra-list');
@@ -37,12 +41,12 @@
                 a,
               ) => `<div class="card-soft" style="padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div>
-              <strong>${V.esc(a.nome)}</strong> · <span class="mono" style="font-size:12px;color:var(--realce)">${V.esc(a.gatilho)}</span>
-              <div class="muted" style="font-size:13px">${V.esc(a.resposta)}</div>
+              <strong>${V.esc(a.nome)}</strong> · <span class="mono atalho">${V.esc(a.gatilho)}</span>
+              <div class="muted">${V.esc(a.resposta)}</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center">
-              ${a.ativa ? V.chipStatus('aprovado', 'Ativa') : V.chipStatus('rascunho', 'Pausada')}
-              <button type="button" class="btn btn-sm btn-ghost" data-del-aut="${a.id}">Remover</button>
+              ${a.ativa ? V.chipStatus('aprovado', t('chip.ativo')) : V.chipStatus('rascunho', t('chip.pausado'))}
+              <button type="button" class="btn btn-sm btn-ghost" data-del-aut="${a.id}">${t('comum.remover')}</button>
             </div>
           </div>`,
             )
@@ -50,8 +54,8 @@
         : '';
       extraBox.querySelectorAll('[data-del-aut]').forEach((b) =>
         b.addEventListener('click', async () => {
-          await V.api(`/api/automacoes/${b.dataset.delAut}`, { method: 'DELETE' });
-          V.toast('Automação removida.');
+          const r = await V.api(`/api/automacoes/${b.dataset.delAut}`, { method: 'DELETE' });
+          V.toast(r.ok ? t('aut.removida') : r.erro, r.ok ? 'ok' : 'err');
           await carregar();
         }),
       );
@@ -60,24 +64,22 @@
 
   function renderFora() {
     document.getElementById('fora-chip').innerHTML = fora.ativo
-      ? V.chipStatus('aprovado', 'Ativo')
-      : V.chipStatus('rascunho', 'Inativo');
-    document.getElementById('btn-toggle-fora').textContent = fora.ativo
-      ? 'Desativar aviso'
-      : 'Ativar aviso';
+      ? V.chipStatus('aprovado', t('chip.ativo'))
+      : V.chipStatus('rascunho', t('chip.inativo'));
+    document.getElementById('btn-toggle-fora').textContent = t(fora.ativo ? 'aut.desativar_aviso' : 'aut.ativar_aviso');
     document.getElementById('hora-ini').value = fora.inicio;
     document.getElementById('hora-fim').value = fora.fim;
     document.getElementById('fora-msg').value = fora.mensagem;
     const resumo = document.getElementById('fora-resumo');
     if (resumo) {
       resumo.textContent = fora.ativo
-        ? `Expediente ${fora.inicio} – ${fora.fim}${fora.mensagem ? ` · ${fora.mensagem}` : ''}`
-        : 'Aviso desativado: mensagens fora do expediente não recebem resposta automática.';
+        ? `${t('aut.expediente', { ini: fora.inicio, fim: fora.fim })}${fora.mensagem ? ` · ${fora.mensagem}` : ''}`
+        : t('aut.fora_off');
     }
   }
 
   function renderRR() {
-    document.getElementById('rr-count').textContent = `${respostas.length} atalhos`;
+    document.getElementById('rr-count').textContent = t('aut.atalhos', { n: respostas.length });
     const box = document.getElementById('rr-list');
     box.innerHTML = respostas
       .map(
@@ -85,17 +87,18 @@
           r,
         ) => `<div class="card-soft" style="padding:12px;display:flex;flex-direction:column;gap:6px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <div><span class="mono" style="color:var(--realce);font-weight:700">${V.esc(r.atalho)}</span><strong style="margin-left:8px">${V.esc(r.titulo)}</strong></div>
-          <button type="button" class="btn btn-sm btn-ghost" data-del-rr="${r.id}">Remover</button>
+          <div><span class="mono atalho">${V.esc(r.atalho)}</span><strong style="margin-left:8px">${V.esc(r.titulo)}</strong></div>
+          <button type="button" class="btn btn-sm btn-ghost" data-del-rr="${r.id}">${t('comum.remover')}</button>
         </div>
-        <p class="muted" style="font-size:13px">${V.esc(r.texto)}</p>
+        <p class="muted">${V.esc(r.texto)}</p>
       </div>`,
       )
       .join('');
+    if (!respostas.length) V.estado(box, { tipo: 'vazio', texto: t('aut.sem_atalhos') });
     box.querySelectorAll('[data-del-rr]').forEach((b) =>
       b.addEventListener('click', async () => {
-        await V.api(`/api/respostas-rapidas/${b.dataset.delRr}`, { method: 'DELETE' });
-        V.toast('Resposta rápida removida.');
+        const r = await V.api(`/api/respostas-rapidas/${b.dataset.delRr}`, { method: 'DELETE' });
+        V.toast(r.ok ? t('aut.rr_removida') : r.erro, r.ok ? 'ok' : 'err');
         await carregar();
       }),
     );
@@ -115,7 +118,7 @@
         method: 'PATCH',
         body: JSON.stringify({ ativa: !principal.ativa }),
       });
-      V.toast(!principal.ativa ? 'Fluxo de triagem ativado.' : 'Fluxo de triagem pausado.');
+      V.toast(t(!principal.ativa ? 'aut.fluxo_on' : 'aut.fluxo_off'));
       await carregar();
     });
 
@@ -131,11 +134,11 @@
         body: JSON.stringify({ nome, gatilho, resposta, transferirHumano: true }),
       });
       if (!r.ok) {
-        V.toast(r.erro || 'Preencha todos os campos.', 'err');
+        V.toast(r.erro || t('aut.preencha'), 'err');
         return;
       }
       V.fecharModal('modal-aut');
-      V.toast(`Automação "${nome}" criada.`);
+      V.toast(t('aut.criada', { nome }));
       await carregar();
     });
 
@@ -149,7 +152,7 @@
         body: JSON.stringify({ ativo: !fora.ativo }),
       });
       V.fecharModal('modal-fora');
-      V.toast(!fora.ativo ? 'Aviso fora de horário ativado.' : 'Aviso fora de horário desativado.');
+      V.toast(t(!fora.ativo ? 'aut.aviso_on' : 'aut.aviso_off'));
       await carregar();
     });
 
@@ -163,11 +166,11 @@
         }),
       });
       if (!r.ok) {
-        V.toast(r.erro || 'Horário inválido.', 'err');
+        V.toast(r.erro || t('aut.hora_invalida'), 'err');
         return;
       }
       V.fecharModal('modal-fora');
-      V.toast('Horário e mensagem fora de expediente salvos.');
+      V.toast(t('aut.fora_salvo'));
       await carregar();
     });
 
@@ -184,14 +187,14 @@
         }),
       });
       if (!r.ok) {
-        V.toast(r.erro || 'Preencha atalho, título e texto.', 'err');
+        V.toast(r.erro || t('aut.rr_preencha'), 'err');
         return;
       }
       V.fecharModal('modal-rr');
       document.getElementById('rr-atalho').value = '';
       document.getElementById('rr-titulo').value = '';
       document.getElementById('rr-texto').value = '';
-      V.toast(`Resposta rápida ${r.atalho} salva.`);
+      V.toast(t('aut.rr_salva', { atalho: r.atalho }));
       await carregar();
     });
 

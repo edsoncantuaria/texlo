@@ -1,5 +1,6 @@
 import { and, count, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
+import { tradutorDe } from '../i18n/request';
 import {
   checkRateLimit,
   createId,
@@ -26,24 +27,23 @@ const RESET_VALIDADE_MIN = 30;
 export const authRoutes = new Hono<{ Bindings: Env }>();
 
 authRoutes.get('/api/auth/me', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const user = await resolveUsuario(c, db);
-  if (!user) return c.json({ ok: false, erro: 'Usuário não encontrado.' }, 404);
+  if (!user) return c.json({ ok: false, erro: t('api.usuario_404') }, 404);
   return c.json({ ok: true, usuario: user });
 });
 
 authRoutes.post('/api/auth/cadastro', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const ip = c.req.header('cf-connecting-ip') ?? 'local';
   const permitido = await checkRateLimit(db, `cad:${ip}`, 10, 60_000);
-  if (!permitido) return c.json({ ok: false, erro: 'Muitas tentativas. Aguarde 1 minuto.' }, 429);
+  if (!permitido) return c.json({ ok: false, erro: t('api.muitas') }, 429);
 
   const totalContas = (await db.select({ n: count() }).from(usuarios))[0]?.n ?? 0;
   if (totalContas > 0 && c.env.ALLOW_SIGNUP !== 'true') {
-    return c.json(
-      { ok: false, erro: 'Novos cadastros estão desativados neste ambiente. Peça um convite.' },
-      403,
-    );
+    return c.json({ ok: false, erro: t('api.cadastro_fechado') }, 403);
   }
 
   const body = (await c.req.json().catch(() => ({}))) as Record<string, string>;
@@ -52,15 +52,15 @@ authRoutes.post('/api/auth/cadastro', async (c) => {
   const email = (body.email ?? '').trim().toLowerCase();
   const senha = body.senha ?? '';
 
-  if (nome.length < 2) return c.json({ ok: false, erro: 'Informe seu nome completo.' }, 400);
-  if (!isValidEmail(email)) return c.json({ ok: false, erro: 'Informe um e-mail válido.' }, 400);
+  if (nome.length < 2) return c.json({ ok: false, erro: t('api.informe_nome') }, 400);
+  if (!isValidEmail(email)) return c.json({ ok: false, erro: t('api.email_invalido') }, 400);
   if (senha.length < 6) {
-    return c.json({ ok: false, erro: 'A senha precisa ter pelo menos 6 caracteres.' }, 400);
+    return c.json({ ok: false, erro: t('api.senha_curta') }, 400);
   }
 
   const existente = await db.select().from(usuarios).where(eq(usuarios.email, email)).limit(1);
   if (existente[0]) {
-    return c.json({ ok: false, erro: 'Este e-mail já possui uma conta cadastrada.' }, 409);
+    return c.json({ ok: false, erro: t('api.email_existe') }, 409);
   }
 
   const id = createId('usr');
@@ -87,22 +87,23 @@ authRoutes.post('/api/auth/cadastro', async (c) => {
 });
 
 authRoutes.post('/api/auth/login', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const ip = c.req.header('cf-connecting-ip') ?? 'local';
   const permitido = await checkRateLimit(db, `login:${ip}`, 15, 60_000);
-  if (!permitido) return c.json({ ok: false, erro: 'Muitas tentativas. Aguarde 1 minuto.' }, 429);
+  if (!permitido) return c.json({ ok: false, erro: t('api.muitas') }, 429);
 
   const body = (await c.req.json().catch(() => ({}))) as Record<string, string>;
   const email = (body.email ?? '').trim().toLowerCase();
   const senha = body.senha ?? '';
   if (!isValidEmail(email) || !senha) {
-    return c.json({ ok: false, erro: 'Informe e-mail e senha.' }, 400);
+    return c.json({ ok: false, erro: t('api.informe_login') }, 400);
   }
 
   const rows = await db.select().from(usuarios).where(eq(usuarios.email, email)).limit(1);
   const user = rows[0];
   if (!user || !(await verifyPassword(senha, user.senhaHash))) {
-    return c.json({ ok: false, erro: 'E-mail ou senha incorretos.' }, 401);
+    return c.json({ ok: false, erro: t('api.login_errado') }, 401);
   }
 
   await createSession(c, db, user.id);
@@ -117,14 +118,15 @@ authRoutes.post('/api/auth/logout', async (c) => {
 });
 
 authRoutes.post('/api/auth/recuperar', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const ip = c.req.header('cf-connecting-ip') ?? 'local';
   const permitido = await checkRateLimit(db, `rec:${ip}`, 8, 60_000);
-  if (!permitido) return c.json({ ok: false, erro: 'Aguarde antes de solicitar novamente.' }, 429);
+  if (!permitido) return c.json({ ok: false, erro: t('api.aguarde') }, 429);
 
   const body = (await c.req.json().catch(() => ({}))) as Record<string, string>;
   const email = (body.email ?? '').trim().toLowerCase();
-  if (!isValidEmail(email)) return c.json({ ok: false, erro: 'Informe um e-mail válido.' }, 400);
+  if (!isValidEmail(email)) return c.json({ ok: false, erro: t('api.email_invalido') }, 400);
 
   const appUrl = (c.env.APP_URL ?? '').trim().replace(/\/$/, '');
   let smtp;
@@ -137,7 +139,7 @@ authRoutes.post('/api/auth/recuperar', async (c) => {
       {
         ok: false,
         code: 'TEXLO-SMTP-NAO-CONFIGURADO',
-        erro: 'O envio de e-mail não está configurado neste ambiente. Avise o administrador.',
+        erro: t('api.smtp_off'),
       },
       503,
     );
@@ -159,7 +161,7 @@ authRoutes.post('/api/auth/recuperar', async (c) => {
     try {
       await enviarEmail(
         smtp,
-        montarEmailRecuperacao({
+        montarEmailRecuperacao(t, {
           destino: user.email,
           nome: user.nome,
           link: `${appUrl}/recuperar?token=${token}`,
@@ -174,7 +176,7 @@ authRoutes.post('/api/auth/recuperar', async (c) => {
         {
           ok: false,
           code: 'TEXLO-SMTP-FALHA',
-          erro: 'Não foi possível enviar o e-mail de redefinição agora. Tente novamente em instantes.',
+          erro: t('api.smtp_falha'),
         },
         502,
       );
@@ -183,17 +185,18 @@ authRoutes.post('/api/auth/recuperar', async (c) => {
 
   return c.json({
     ok: true,
-    mensagem: 'Se o e-mail estiver cadastrado, um link de redefinição foi enviado para ele.',
+    mensagem: t('api.recuperar_ok'),
   });
 });
 
 authRoutes.post('/api/auth/redefinir', async (c) => {
+  const t = tradutorDe(c);
   const db = createDb(c.env.DB);
   const body = (await c.req.json().catch(() => ({}))) as Record<string, string>;
   const token = (body.token ?? '').trim();
   const novaSenha = body.novaSenha ?? '';
   if (!token || novaSenha.length < 6) {
-    return c.json({ ok: false, erro: 'Token inválido ou senha menor que 6 caracteres.' }, 400);
+    return c.json({ ok: false, erro: t('api.token_invalido') }, 400);
   }
 
   const tokenHash = await sha256Hex(token);
@@ -204,7 +207,7 @@ authRoutes.post('/api/auth/redefinir', async (c) => {
     .limit(1);
   const rst = rows[0];
   if (!rst || rst.usadoEm || new Date(rst.expiraEm).getTime() < Date.now()) {
-    return c.json({ ok: false, erro: 'Link de redefinição inválido ou expirado.' }, 400);
+    return c.json({ ok: false, erro: t('api.link_expirado') }, 400);
   }
 
   const nowIso = new Date().toISOString();
