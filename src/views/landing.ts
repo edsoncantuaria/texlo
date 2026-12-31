@@ -1,4 +1,5 @@
 import type { Chave } from '../i18n';
+import { conversaHero } from './hero-conversa';
 import { documento, marca, seletorIdioma, ticksHtml, type Pagina } from './documento';
 import { icone, type NomeIcone } from './icons';
 
@@ -51,9 +52,12 @@ export function renderLandingPage(pagina: Pagina): string {
   </header>
   <main>
     <section class="abertura land-inner">
-      <h1>${t('landing.h1')}</h1>
-      <p>${t('landing.lead')}</p>
-      <a class="btn btn-primary btn-lg" href="/inbox">${t('landing.cta')}</a>
+      <div class="abertura-texto">
+        <h1>${t('landing.h1')}</h1>
+        <p>${t('landing.lead')}</p>
+        <a class="btn btn-primary btn-lg" href="/inbox">${t('landing.cta')}</a>
+      </div>
+      ${conversaHero(t)}
     </section>
     <section class="ciclo" aria-labelledby="ciclo-t">
       <div class="land-inner">

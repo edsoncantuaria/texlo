@@ -1,4 +1,4 @@
-/* Texlo — movimento: a etapa atual do ciclo avança. Somente transform e opacity. */
+/* Texlo — movimento: a conversa do hero chega e a etapa atual do ciclo avança. Somente transform e opacity. */
 @keyframes skel-pulso { 50% { opacity: 0.45; } }
 @keyframes folha-entra {
   from { opacity: 0; transform: translateY(8px); }
@@ -9,7 +9,20 @@
   to { opacity: 1; transform: scaleX(1); }
 }
 
+@keyframes tick-surge { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tick-some { from { opacity: 1; } to { opacity: 0; } }
+
 @media (prefers-reduced-motion: no-preference) {
+  /* Conversa do hero: uma passagem, termina em 4s. */
+  .wa-msg { animation: folha-entra 260ms var(--ease) var(--entra) both; }
+  .wa-msg:nth-child(1) { --entra: 0.2s; }
+  .wa-msg:nth-child(2) { --entra: 1s; --entregue: 1.5s; --lida: 2s; }
+  .wa-msg:nth-child(3) { --entra: 2.3s; }
+  .wa-msg:nth-child(4) { --entra: 3.05s; --entregue: 3.45s; --lida: 3.8s; }
+  .wa-enviada { animation: tick-some 200ms linear var(--entregue) both; }
+  .wa-entregue { animation: tick-surge 200ms linear var(--entregue) both, tick-some 200ms linear var(--lida) forwards; }
+  .wa-lida { animation: tick-surge 200ms linear var(--lida) both; }
+
   .stagger > * { animation: folha-entra 260ms var(--ease) both; }
   .stagger > *:nth-child(2) { animation-delay: 40ms; }
   .stagger > *:nth-child(3) { animation-delay: 80ms; }

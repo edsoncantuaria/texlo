@@ -1,12 +1,30 @@
-/* Texlo — landing: abertura em uma coluna, ciclo da mensagem e três capacidades. */
+/* Texlo — landing: abertura com conversa de exemplo, ciclo da mensagem e três capacidades. */
 body.landing { display: flex; flex-direction: column; }
 .land-inner { width: 100%; max-width: 1080px; margin: 0 auto; padding-left: var(--s6); padding-right: var(--s6); }
 .land-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s3); padding-top: var(--s4); padding-bottom: var(--s4); }
 .land-acoes { display: flex; align-items: center; gap: var(--s3); margin-left: auto; }
 
-.abertura { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s5); padding-top: var(--s9); padding-bottom: var(--s9); }
+.abertura { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); align-items: center; gap: var(--s8); padding-top: var(--s9); padding-bottom: var(--s9); }
+.abertura-texto { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s5); }
 .abertura h1 { max-width: 20ch; font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.18; }
-.abertura p { max-width: 56ch; font-size: 1.125rem; line-height: 1.6; color: var(--tinta-2); }
+.abertura-texto p { max-width: 56ch; font-size: 1.125rem; line-height: 1.6; color: var(--tinta-2); }
+
+/* Conversa de exemplo do hero. Os valores base são o estado final. */
+.wa { margin: 0; }
+.wa figcaption { margin-top: var(--s2); font-size: 0.8125rem; color: var(--tinta-2); text-align: right; }
+.wa-painel { overflow: hidden; background: var(--superficie-sutil); border: 1px solid var(--linha-forte); border-radius: var(--r-painel); }
+.wa-topo { display: flex; flex-direction: column; padding: var(--s3) var(--s4); background: var(--superficie); border-bottom: 1px solid var(--linha); line-height: 1.3; }
+.wa-topo span { font-size: 0.8125rem; color: var(--tinta-2); }
+.wa-msgs { display: flex; flex-direction: column; gap: var(--s3); margin: 0; padding: var(--s4); list-style: none; }
+.wa-msg { display: flex; flex-direction: column; gap: var(--s1); max-width: 85%; padding: var(--s2) var(--s3); border: 1px solid var(--linha); border-radius: var(--r); }
+.wa-cliente { align-self: flex-start; background: var(--superficie); }
+.wa-empresa { align-self: flex-end; background: var(--acento-suave); }
+.wa-meta { display: flex; align-items: center; justify-content: flex-end; gap: var(--s1); color: var(--tinta-2); }
+.wa-meta .mono { font-size: 0.6875rem; }
+.wa-ticks { display: grid; }
+.wa-tick { grid-area: 1 / 1; display: flex; opacity: 0; color: var(--tinta-2); }
+.wa-tick svg { width: 16px; height: 16px; }
+.wa-lida { opacity: 1; color: #1868C9; }
 
 /* Elemento memorável: as quatro etapas de uma mensagem, em largura total. */
 .ciclo { padding: var(--s7) 0; background: var(--superficie); border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
@@ -58,7 +76,7 @@ body.landing { display: flex; flex-direction: column; }
 
 @media (max-width: 900px) {
   .land-inner { padding-left: var(--s4); padding-right: var(--s4); }
-  .abertura { padding-top: var(--s7); padding-bottom: var(--s7); }
+  .abertura { grid-template-columns: minmax(0, 1fr); gap: var(--s7); padding-top: var(--s7); padding-bottom: var(--s7); }
   .ciclo-etapas { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s6); }
   .capacidades ul { grid-template-columns: minmax(0, 1fr); }
   .capacidades li, .capacidades li:first-child { padding: var(--s5) 0; border-left: 0; border-top: 1px solid var(--linha); }

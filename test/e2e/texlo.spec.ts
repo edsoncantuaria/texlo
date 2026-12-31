@@ -356,6 +356,66 @@ test('recuperação de senha com SMTP recusando não responde ok', async ({ brow
   await ctx.close();
 });
 
+test('hero: conversa de exemplo, ticks e estado final sem movimento', async ({ browser }) => {
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    const ctx = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+      viewport: { width: 1440, height: 900 },
+      reducedMotion,
+    });
+    const page = await ctx.newPage();
+    await page.goto(`${E2E.appUrl}/`, { waitUntil: 'networkidle' });
+    await expect(
+      page.getByRole('img', { name: /Example conversation\. Ana Souza:/ }),
+    ).toBeVisible();
+    await expect(page.locator('.wa-cliente')).toHaveCount(2);
+    await expect(page.locator('.wa-empresa .wa-ticks')).toHaveCount(2);
+    await expect(page.locator('.wa-cliente .wa-ticks')).toHaveCount(0);
+
+    const animacoes = await page.locator('.wa').evaluate((el) =>
+      el.getAnimations({ subtree: true }).map((a) => ({
+        fim: Number(a.effect!.getComputedTiming().endTime),
+        propriedades: (a.effect as KeyframeEffect)
+          .getKeyframes()
+          .flatMap((k) => Object.keys(k))
+          .filter((p) => !['offset', 'computedOffset', 'easing', 'composite'].includes(p)),
+      })),
+    );
+    if (reducedMotion === 'reduce') expect(animacoes).toEqual([]);
+    else {
+      expect(Math.max(...animacoes.map((a) => a.fim))).toBeLessThanOrEqual(4100);
+      for (const p of animacoes.flatMap((a) => a.propriedades)) {
+        expect(['opacity', 'transform']).toContain(p);
+      }
+      await page
+        .locator('.wa')
+        .evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+    }
+
+    const opacidades = (seletor: string) =>
+      page.locator(seletor).evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
+    expect(await opacidades('.wa-msg')).toEqual(['1', '1', '1', '1']);
+    expect(await opacidades('.wa-enviada')).toEqual(['0', '0']);
+    expect(await opacidades('.wa-entregue')).toEqual(['0', '0']);
+    expect(await opacidades('.wa-lida')).toEqual(['1', '1']);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const texto = (await page.locator('.abertura-texto').boundingBox())!;
+    const conversa = (await page.locator('.wa').boundingBox())!;
+    expect(conversa.y).toBeGreaterThanOrEqual(texto.y + texto.height);
+    expect(conversa.width).toBeCloseTo(texto.width, 0);
+
+    for (const [lang, legenda] of [
+      ['pt-BR', 'Conversa de exemplo'],
+      ['es', 'Conversación de ejemplo'],
+    ]) {
+      await page.goto(`${E2E.appUrl}/?lang=${lang}`);
+      await expect(page.locator('.wa figcaption')).toHaveText(legenda!);
+    }
+    await ctx.close();
+  }
+});
+
 test('idiomas: inglês por padrão, troca pela bandeira e ciclo parado sem movimento', async ({
   browser,
 }) => {
