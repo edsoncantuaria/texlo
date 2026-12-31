@@ -9,7 +9,7 @@
 
 **Texlo** is a starter codebase for developers building on the **WhatsApp Cloud API (Meta)**: Cloudflare Workers, D1, Hono and Drizzle ORM, with a signed webhook, an inbox with the 24-hour window, message templates, opt-in campaigns, keyword automations and delivery metrics already written. Clone it, set the environment variables and build your own product on top. The interface opens in English, with complete Brazilian Portuguese and Spanish versions picked by flag.
 
-![Texlo preview](docs/assets/preview.gif)
+![Texlo landing page](docs/assets/landing-desktop.png)
 
 ## Visual identity
 
@@ -143,6 +143,8 @@ npm run check
 | Landing | Inbox | Metrics |
 |---|---|---|
 | ![Landing](docs/assets/landing-desktop.png) | ![Inbox](docs/assets/inbox-desktop.png) | ![Metrics](docs/assets/metricas-desktop.png) |
+
+<p align="center"><img src="docs/assets/landing-mobile.png" alt="Texlo landing page on a phone" width="260"></p>
 
 ## More
 

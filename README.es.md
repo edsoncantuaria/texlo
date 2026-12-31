@@ -4,7 +4,9 @@
 
 **Texlo** es una base de código para que un desarrollador construya sobre la **WhatsApp Cloud API (Meta)**: Cloudflare Workers, D1, Hono y Drizzle ORM, con webhook firmado, inbox con la ventana de 24h, plantillas, campañas con opt-in, automatizaciones y métricas ya escritos. La interfaz abre en inglés y está completa en portugués de Brasil y español.
 
-![Vista previa de Texlo](docs/assets/preview.gif)
+![Página de inicio de Texlo](docs/assets/landing-desktop.png)
+
+<p align="center"><img src="docs/assets/landing-mobile.png" alt="Página de inicio de Texlo en el móvil" width="260"></p>
 
 ## Identidad visual
 
